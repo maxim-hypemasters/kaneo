@@ -15,8 +15,13 @@ import { completeShip } from "./controllers/complete-ship";
 import { failRun } from "./controllers/fail-run";
 import { heartbeatRun } from "./controllers/heartbeat-run";
 import type { RunnerRunRef } from "./controllers/load-runner-run";
+import { reportTestCase } from "./controllers/report-test-case";
 import { requireRunnerToken } from "./middleware/require-runner-token";
-import { heartbeatSchema, runContextSchema } from "./response";
+import {
+  heartbeatSchema,
+  runContextSchema,
+  testCaseReportSchema,
+} from "./response";
 import { parseRunAttempt } from "./run-attempt";
 import {
   claimBody,
@@ -25,7 +30,10 @@ import {
   runFailureBody,
   runIdParam,
   shipResultBody,
+  testCaseReportBody,
+  testCaseReportParams,
 } from "./schema";
+import { normalizeApiServerUrl } from "../utils/openapi-spec";
 
 // Mounted before user authentication: these routes accept only a workspace
 // runner token, sent as `Authorization: Bearer kar_...`.
@@ -208,6 +216,49 @@ const agentRunner = apiRouter<Variables>()
         c.req.valid("json"),
       );
       return c.json({ ok: true as const }, 200);
+    },
+  )
+  .openapi(
+    createRoute({
+      method: "post",
+      operationId: "reportAgentTestCase",
+      path: "/runs/{runId}/test-cases/{testCaseId}/report",
+      tags,
+      security,
+      summary: "Report a checked test case",
+      description:
+        "Posts Hermes Agent's report on a test case a ship run checked, as a comment on the test case with its evidence, and sets the test case's result to the last round's. Only for a test case linked to the run's bug or to its task's milestone, and before the run's ship-result. Evidence files are attached only when the instance has file storage.",
+      middleware: [...runner],
+      request: {
+        params: testCaseReportParams,
+        headers: runAttemptHeaders,
+        body: json(testCaseReportBody),
+      },
+      responses: {
+        200: jsonResponse("The posted report", testCaseReportSchema),
+        400: errorResponse(
+          "Invalid body, or an evidence file that isn't what its type says",
+        ),
+        ...runErrors,
+        404: errorResponse(
+          "AI_AGENT_RUN_NOT_FOUND, AI_AGENT_TEST_CASE_NOT_FOUND when the test case isn't linked to the run's bug or milestone, or AI_AGENT_DISABLED",
+        ),
+      },
+    }),
+    async (c) => {
+      const { runId, testCaseId } = c.req.valid("param");
+      const api = normalizeApiServerUrl(
+        process.env.KANEO_API_URL || new URL(c.req.url).origin,
+      );
+      return c.json(
+        await reportTestCase(
+          runRef({ runId }, c.req.valid("header"), c.get("runnerWorkspaceId")),
+          testCaseId,
+          c.req.valid("json"),
+          api,
+        ),
+        200,
+      );
     },
   )
   .openapi(

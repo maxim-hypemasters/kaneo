@@ -603,6 +603,13 @@
       "when": 1795786633903,
       "tag": "0085_agent_start_and_suggestions",
       "breakpoints": true
+    },
+    {
+      "idx": 86,
+      "version": "7",
+      "when": 1796673787608,
+      "tag": "0086_test_case_hermes_reports",
+      "breakpoints": true
     }
   ]
 }

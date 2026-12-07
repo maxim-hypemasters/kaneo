@@ -1,4 +1,4 @@
-import { Pencil, Trash2 } from "lucide-react";
+import { BotIcon, Pencil, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import CommentEditor from "@/components/activity/comment-editor";
@@ -22,7 +22,7 @@ const editClass =
 const actionClass = "size-6 rounded-md p-0 text-muted-foreground";
 
 // One comment. Its author, while they may still work on test cases, can edit
-// or delete it.
+// or delete it. Hermes Agent's report from a Ship has no author to do so.
 export function TestCaseCommentCard({
   comment,
   projectId,
@@ -53,11 +53,15 @@ export function TestCaseCommentCard({
     selection?.collapseToEnd();
   }, [editing]);
   const busy = update.isPending || uploading;
+  const agent = comment.externalSource === "hermes";
   const own =
+    !agent &&
     Boolean(user?.id) &&
     user?.id === comment.author?.id &&
     canUpdateTestCases();
-  const name = comment.author?.name || t("common:people.someone");
+  const name = agent
+    ? "Hermes Agent"
+    : comment.author?.name || t("common:people.someone");
   const cancel = () => {
     setDraft(null);
     update.reset();
@@ -81,12 +85,21 @@ export function TestCaseCommentCard({
     <article className="group relative w-full rounded-lg border border-border/80 bg-foreground/2">
       <header className="flex flex-wrap items-center gap-2 px-3 pt-3 pr-16">
         <Avatar className="size-5">
-          <AvatarImage src={comment.author?.image ?? ""} alt="" />
+          {!agent && <AvatarImage src={comment.author?.image ?? ""} alt="" />}
           <AvatarFallback className="bg-muted font-semibold text-[9px]">
-            {getInitials(name)}
+            {agent ? (
+              <BotIcon className="size-3" aria-hidden="true" />
+            ) : (
+              getInitials(name)
+            )}
           </AvatarFallback>
         </Avatar>
         <span className="font-medium text-[13px] text-foreground">{name}</span>
+        {agent && (
+          <span className="rounded border px-1.5 py-0.5 text-muted-foreground text-xs">
+            {t("activity:comment.aiAgent")}
+          </span>
+        )}
         <time
           dateTime={comment.createdAt}
           title={formatDateTime(comment.createdAt)}

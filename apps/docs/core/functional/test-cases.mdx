@@ -24,9 +24,11 @@ Links stay inside the project. Moving a Bug to another project removes it from i
 
 Select a test case to open it. It takes the whole screen: its texts and comments on the left, and its **Result**, **Milestone** and **Bug** on the right. Close it to return to the page you were on. Change **Result** after each run. **Preconditions**, **Steps** and **Expected result** use the same editor as a task description: click one to edit it, then **Save** or **Cancel**. Type **@** in them to mention a member of the project; people newly mentioned are notified as they are for a mention in a comment. The project's **Test cases** page can be searched by title and filtered by result, and shows how many test cases have each result.
 
+When [Hermes Agent ships](/core/integrations/ai-agent#test-cases) a Bug, it checks the test cases linked to the Bug; when it ships a task in a milestone, it checks the milestone's test cases that its change affects. It fixes the work until they pass, for up to 5 rounds, then sets each one's **Result** and comments on it with its report and evidence.
+
 ## Comment on a test case
 
-**Comments**, below the texts, holds the discussion about a test case, oldest first. Write in the box and send it with the arrow button. You can edit or delete your own comments. New comments appear for everyone who has the test case open.
+**Comments**, below the texts, holds the discussion about a test case, oldest first. Write in the box and send it with the arrow button. You can edit or delete your own comments. New comments appear for everyone who has the test case open. A report by Hermes Agent is marked **AI agent**, and nobody can edit or delete it.
 
 Type **@** to mention a member of the project. They get a notification in their inbox that opens the test case, and through their own [notification channels](/core/functional/account-notifications), unless they turned off **Comments and mentions**. Only members who can read test cases are notified, and a mention added by editing a comment doesn't notify.
 

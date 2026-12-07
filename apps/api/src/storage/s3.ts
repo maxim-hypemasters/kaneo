@@ -593,6 +593,33 @@ export async function copyTaskAssetObject({
   return key;
 }
 
+/**
+ * Stores a file the API received itself rather than one a browser sent
+ * straight to storage, such as the evidence a runner reports for a Ship.
+ * Returns the object's key.
+ */
+export async function putTaskAssetObject(
+  context: TaskImageUploadContext,
+  body: Uint8Array,
+): Promise<string> {
+  validateTaskAssetUploadInput(context.contentType, body.byteLength);
+  const config = getStorageConfig();
+  const client = getClient(config);
+  const key = applyKeyPrefix(config.keyPrefix, buildObjectKey(context));
+
+  await client.send(
+    new PutObjectCommand({
+      Bucket: config.bucket,
+      Key: key,
+      Body: body,
+      ContentType: context.contentType,
+      ContentLength: body.byteLength,
+    }),
+  );
+
+  return key;
+}
+
 export async function deleteS3Object(key: string): Promise<void> {
   const config = getStorageConfig();
   const client = getClient(config);

@@ -113,6 +113,7 @@ export function testConfig(root: string, overrides: Partial<RunnerConfig>) {
     hermesUser: null,
     assessToolsets: ["file"],
     shipToolsets: ["file", "terminal"],
+    chromiumPath: null,
     workDir: path.join(root, "work"),
     assessConcurrency: 1,
     shipConcurrency: 1,
@@ -138,6 +139,13 @@ export function fakeKaneo() {
     },
     shipResult: async (run, result) =>
       void calls.push(["shipResult", run.id, result]),
+    testCaseReport: async (run, testCaseId, report) => {
+      calls.push(["testCaseReport", run.id, testCaseId, report]);
+      return {
+        commentId: `comment-${testCaseId}`,
+        attached: report.rounds.flatMap((round) => round.evidence).length,
+      };
+    },
     fail: async (run, failure) => void calls.push(["fail", run.id, failure]),
   };
   return { client, calls, assessmentReplies };
@@ -170,6 +178,7 @@ export function claimFor(kind: AgentRunKind): RunClaim {
       branchName: "hub-7",
       resultSchema: kind === "assess" ? { type: "object" } : null,
       planning: null,
+      testCases: null,
     },
   };
 }

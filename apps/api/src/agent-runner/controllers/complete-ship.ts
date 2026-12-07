@@ -9,13 +9,9 @@ import { publishAgentUpdate } from "../../agent/controllers/publish-agent-update
 import db from "../../database";
 import { externalLinkTable } from "../../database/schema";
 import { publishEvent } from "../../events";
+import { pullRequestTitle } from "../pull-request-title";
 import { finishRun } from "./finish-run";
 import { loadRunnerRun, type RunnerRunRef } from "./load-runner-run";
-
-function pullRequestTitle(prUrl: string) {
-  const number = prUrl.match(/\/pull\/(\d+)/)?.[1];
-  return number ? `Pull request #${number}` : "Pull request";
-}
 
 function resultComment(kind: string, result: ShipResult) {
   const pullRequest = `[${pullRequestTitle(result.prUrl)}](${result.prUrl})`;

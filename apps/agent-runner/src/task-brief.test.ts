@@ -29,6 +29,11 @@ const context: RunContext = {
   branchName: "hub-7",
   resultSchema: { type: "object" },
   planning: null,
+  testCases: null,
+};
+const shipOptions = {
+  evidenceDir: "/work/runs/r1-1/evidence",
+  chromiumPath: null,
 };
 
 const planning: PlanningContext = {
@@ -96,6 +101,7 @@ describe("prompts", () => {
 
   it("ship prompt forbids pushing and explains needs_input", () => {
     const prompt = buildShipPrompt(context, {
+      ...shipOptions,
       branch: "hub-7",
       branchState: "new",
     });
@@ -106,7 +112,11 @@ describe("prompts", () => {
 
   it("ship prompt says what the branch already holds", () => {
     const start = (branchState: BranchState) =>
-      buildShipPrompt(context, { branch: "hub-7", branchState });
+      buildShipPrompt(context, {
+        ...shipOptions,
+        branch: "hub-7",
+        branchState,
+      });
     expect(start("continued")).toContain(
       "It continues the existing branch hub-7, which already has earlier work on this task; build on it.",
     );
@@ -114,5 +124,47 @@ describe("prompts", () => {
       "It is on the branch hub-7, started from main, with no work on it yet.",
     );
     expect(start("empty")).not.toContain("earlier work");
+  });
+
+  it("ship prompt has Hermes check test cases only when Kaneo sends some", () => {
+    const options = {
+      ...shipOptions,
+      branch: "hub-7",
+      branchState: "new" as const,
+    };
+    const without = buildShipPrompt(context, options);
+    expect(without).not.toContain("kaneo-test-results");
+    expect(without).toContain("4. Commit your work");
+
+    const prompt = buildShipPrompt(
+      {
+        ...context,
+        testCases: {
+          source: "bug",
+          milestoneTitle: null,
+          total: 1,
+          cases: [
+            {
+              id: "tc1",
+              title: "Sign in",
+              preconditions: "",
+              steps: "Open /login",
+              expectedResult: "The board opens",
+              status: "not_run",
+            },
+          ],
+        },
+      },
+      options,
+    );
+    expect(prompt).toContain(
+      "4. Check the Kaneo test cases below as described there, fixing the work until they pass.\n5. Commit your work",
+    );
+    expect(prompt.indexOf("Test case tc1: Sign in")).toBeGreaterThan(
+      prompt.indexOf("6. Finish with"),
+    );
+    expect(prompt.indexOf("Test case tc1: Sign in")).toBeLessThan(
+      prompt.indexOf('"needs_input"'),
+    );
   });
 });

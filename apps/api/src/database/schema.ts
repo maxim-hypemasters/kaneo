@@ -1295,6 +1295,9 @@ export const testCaseCommentTable = pgTable(
       onDelete: "set null",
       onUpdate: "cascade",
     }),
+    // "hermes" for the report Hermes Agent posts after a Ship, which has no
+    // user; null for a person's comment.
+    externalSource: text("external_source"),
     content: text("content").notNull(),
     createdAt: timestamp("created_at", { mode: "date" })
       .default(utcNow)

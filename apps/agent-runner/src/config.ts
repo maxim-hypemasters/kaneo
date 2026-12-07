@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { type GitHubAuth, loadGitHubAuth } from "./github/github-auth";
 import type { HermesUser } from "./isolation/hermes-user";
 
@@ -22,6 +23,8 @@ export type RunnerConfig = {
   hermesUser: HermesUser | null;
   assessToolsets: string[];
   shipToolsets: string[];
+  // The Chromium the image installed, named in Ship prompts for screenshots.
+  chromiumPath: string | null;
   workDir: string;
   assessConcurrency: number;
   shipConcurrency: number;
@@ -33,6 +36,9 @@ export type RunnerConfig = {
 };
 
 type Env = Record<string, string | undefined>;
+
+// Written by the image's build, next to the Chromium Hermes's browser uses.
+const CHROMIUM_PATH_FILE = "/etc/hermes/chromium-executable-path";
 
 function required(env: Env, key: string): string {
   const value = env[key]?.trim();
@@ -55,6 +61,14 @@ function list(raw: string | undefined, fallback: string[]) {
     .map((item) => item.trim())
     .filter(Boolean);
   return items.length ? items : fallback;
+}
+
+function readChromiumPath(file: string): string | null {
+  try {
+    return readFileSync(file, "utf8").trim() || null;
+  } catch {
+    return null;
+  }
 }
 
 /** Kaneo serves its API under /api, whether bundled or hosted apart. */
@@ -84,6 +98,7 @@ function hermesUser(
 export function loadConfig(
   env: Env = process.env,
   currentUid: number | undefined = process.getuid?.(),
+  chromiumPathFile = CHROMIUM_PATH_FILE,
 ): RunnerConfig {
   const workDir = env.WORK_DIR?.trim() || "/work";
   return {
@@ -101,7 +116,13 @@ export function loadConfig(
     hermesProvider: env.HERMES_PROVIDER?.trim() || "openrouter",
     hermesUser: hermesUser(env, currentUid),
     assessToolsets: list(env.ASSESS_TOOLSETS, ["file"]),
-    shipToolsets: list(env.SHIP_TOOLSETS, ["file", "terminal", "todo"]),
+    shipToolsets: list(env.SHIP_TOOLSETS, [
+      "file",
+      "terminal",
+      "todo",
+      "browser",
+    ]),
+    chromiumPath: readChromiumPath(chromiumPathFile),
     workDir,
     assessConcurrency: integer(env, "ASSESS_CONCURRENCY", 2, 0),
     shipConcurrency: integer(env, "SHIP_CONCURRENCY", 1, 0),

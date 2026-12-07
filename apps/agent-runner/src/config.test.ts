@@ -1,3 +1,6 @@
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 import { loadConfig, normalizeApiUrl } from "./config";
 
@@ -53,7 +56,7 @@ describe("loadConfig", () => {
       gitRemoteBase: "https://github.com",
       shipConcurrency: 1,
       shipTimeoutMs: 60 * 60_000,
-      shipToolsets: ["file", "terminal", "todo"],
+      shipToolsets: ["file", "terminal", "todo", "browser"],
       gitAuthorName: "Hermes Agent",
     });
   });
@@ -71,6 +74,24 @@ describe("loadConfig", () => {
     expect(() => loadConfig({ ...env, HERMES_UID: "0" }, 0)).toThrow(
       "HERMES_UID",
     );
+  });
+
+  it("reads the image's Chromium path when the file is there", async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), "runner-config-"));
+    try {
+      const file = path.join(dir, "chromium-executable-path");
+      await writeFile(file, "/opt/hermes/tools/chrome\n");
+      expect(loadConfig(env, undefined, file).chromiumPath).toBe(
+        "/opt/hermes/tools/chrome",
+      );
+      await writeFile(file, " \n");
+      expect(loadConfig(env, undefined, file).chromiumPath).toBeNull();
+      expect(
+        loadConfig(env, undefined, path.join(dir, "missing")).chromiumPath,
+      ).toBeNull();
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 
   it("rejects bad numbers", () => {

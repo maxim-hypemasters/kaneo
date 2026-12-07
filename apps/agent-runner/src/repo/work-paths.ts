@@ -14,9 +14,10 @@ export function runWorkId(run: { id: string; attempt: number }) {
 }
 
 /**
- * One run's directories. Hermes works in repo, scratch and out, with a
- * Hermes home of its own in hermes; pushRepo is the runner's own copy it
- * pushes from, outside anything Hermes can reach.
+ * One run's directories. Hermes works in repo, scratch and out, saves a
+ * Ship's test case evidence in evidence, outside the repository so it is
+ * never committed, and has a Hermes home of its own in hermes; pushRepo is
+ * the runner's own copy it pushes from, outside anything Hermes can reach.
  */
 export function runPaths(workDir: string, runId: string) {
   const root = path.join(workDir, "runs", runId);
@@ -25,6 +26,7 @@ export function runPaths(workDir: string, runId: string) {
     repo: path.join(root, "repo"),
     scratch: path.join(root, "scratch"),
     out: path.join(root, "out"),
+    evidence: path.join(root, "evidence"),
     hermes: path.join(root, "hermes"),
     pushRepo: path.join(workDir, "push", `${runId}.git`),
   };
