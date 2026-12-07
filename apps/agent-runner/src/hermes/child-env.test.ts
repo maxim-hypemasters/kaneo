@@ -37,4 +37,8 @@ describe("buildHermesConfig", () => {
   it("keeps Hermes in English, whose wording marks an abnormal ending", () => {
     expect(buildHermesConfig()).toContain("display:\n  language: en\n");
   });
+
+  it("starts no language servers, which hold gigabytes on a large repository", () => {
+    expect(buildHermesConfig()).toContain("lsp:\n  enabled: false\n");
+  });
 });

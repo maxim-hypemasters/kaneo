@@ -357,8 +357,9 @@ exit 1`,
   it("pushes nothing for a completed turn without a real answer", async () => {
     // Hermes settles these as completed (exit code 0): a stream cut short,
     // with its explanation after the fragment; a model that gave up after a
-    // tool call; Hermes's own error notice; narration recovered after an
-    // empty reply; an empty reply with Hermes's file-edit footer.
+    // tool call; Hermes's own error notice; its notice for a turn that
+    // stopped with a tool result pending; an empty reply with Hermes's
+    // file-edit footer.
     const endings: Array<[streamed: string, text: string]> = [
       [
         "Now i18n, store test",
@@ -370,7 +371,10 @@ exit 1`,
         "Done with the store.",
         "Hermes hit an internal error while handling the reply and stopped this turn.",
       ],
-      ["", "Now i18n, store test, and route wiring."],
+      [
+        "",
+        "No reply: the turn stopped while a tool result was still pending. Send `continue` to let the model summarize.",
+      ],
       [
         "",
         "(empty)\\n\\n⚠️ File-mutation verifier: 1 file edit(s) FAILED this turn",
@@ -424,6 +428,42 @@ echo '{"type":"result","exit_code":0,"text":"${text}"}'`,
 
       expect(called(ctx, "fail")).toBeUndefined();
       expect(called(ctx, "shipResult")).toBeDefined();
+    }
+  });
+
+  it("ships the model's answer, wherever in the session it was streamed", async () => {
+    // A completed turn can end on an answer that more of the session
+    // followed, as a todo_list round or a later reply that restates it, or
+    // that Hermes repainted after a replay gap, behind a notice of its own.
+    const answer = "## HUB-7: Fix login\\n\\nThe form submits again.";
+    const endings = [
+      `printf '%s\\n' '{"type":"text","text":"${answer}"}'
+echo '{"type":"tool_use","name":"todo_list"}'
+echo '{"type":"tool_result","name":"todo_list","output":"ok"}'
+printf '%s\\n' '{"type":"result","exit_code":0,"text":"${answer}"}'`,
+      `printf '%s\\n' '{"type":"text","text":"${answer}"}'
+printf '%s\\n' '{"type":"text","text":"\\n\\nThe hook passed.\\n\\n${answer}"}'
+printf '%s\\n' '{"type":"result","exit_code":0,"text":"The hook passed.\\n\\n${answer}"}'`,
+      `echo '{"type":"text","text":"Let me commit."}'
+printf '%s\\n' '{"type":"text","text":"\\n[output resumed]\\n${answer}"}'
+printf '%s\\n' '{"type":"result","exit_code":0,"text":"${answer}"}'`,
+    ];
+    for (const ending of endings) {
+      const ctx = await setup(
+        () => `${FIND_DIR}
+cat > /dev/null
+echo fixed > "$dir/login.txt"
+echo '{"type":"tool_use","name":"terminal","input":{"command":"git commit"}}'
+echo '{"type":"tool_result","name":"terminal","output":"ok"}'
+${ending}`,
+      );
+      await runShip(ctx.deps, claimFor("ship"));
+
+      expect(called(ctx, "fail")).toBeUndefined();
+      expect(called(ctx, "shipResult")?.[2]).toMatchObject({
+        summary: expect.stringContaining("The form submits again."),
+      });
+      expect(await ctx.remote.branches()).toContain("hub-7");
     }
   });
 

@@ -168,7 +168,7 @@ Go to **Settings → Workspace → AI agent** and choose **Create token**. Copy 
 
 ### 2. Run the agent runner
 
-The runner image bundles Hermes Agent, git and the GitHub CLI. With the Docker Compose setup, set these in your `.env` and start the `agent` profile:
+The runner image bundles Hermes Agent, git, the GitHub CLI and Corepack, which runs the pnpm or Yarn version a repository's `packageManager` field names. With the Docker Compose setup, set these in your `.env` and start the `agent` profile:
 
 ```bash .env
 KANEO_RUNNER_TOKEN=kar_...
@@ -299,4 +299,4 @@ To turn the agent off for the whole instance, set `DISABLE_AI_AGENT=true` on Kan
 - **"Hermes failed: credentials or agent init failed"**: the provider key is missing or wrong for `HERMES_PROVIDER`.
 - **A run failed after "The runner stopped reporting progress"**: the runner restarted twice during the same run. Ship the task again.
 - **Ship fails because Hermes made no changes**: Hermes committed nothing, so nothing was pushed; the message is Hermes's explanation. After a Start, its empty commit doesn't count as work.
-- **Ship fails with "Hermes didn't finish, so nothing was pushed"**: Hermes's session ended before a final answer, so the runner kept its partial work to itself. The rest of the message says why. "Stopped before finishing its turn, for example at its turn limit" means Hermes used up `SHIP_MAX_TURNS`: raise it, or split the task. "Gateway connection/read failed" or "ended before its result" means Hermes's process was killed, often because the runner ran out of memory during a build or typecheck: give the runner more memory, or name lighter checks in the project's instructions for Hermes. "Ended its turn without a final answer" means the model gave no reply or its stream broke off: Ship the task again, or switch models.
+- **Ship fails with "Hermes didn't finish, so nothing was pushed"**: Hermes's session ended before a final answer, so the runner kept its partial work to itself. The rest of the message says why. "Stopped before finishing its turn, for example at its turn limit" means Hermes used up `SHIP_MAX_TURNS`: raise it, or split the task. "Gateway disconnected", "Gateway connection/read failed" or "ended before its result" means Hermes's process was killed, often because the runner ran out of memory during an install, build, test run or typecheck: give the runner more memory, or name lighter checks in the project's instructions for Hermes. "Ended its turn without a final answer" means the model gave no reply or its stream broke off: Ship the task again, or switch models.
