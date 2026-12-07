@@ -18,6 +18,14 @@ FROM nousresearch/hermes-agent:v0.23.4
 RUN apt-get update \
   && apt-get install -y --no-install-recommends gh tini \
   && rm -rf /var/lib/apt/lists/*
+# Corepack, which Node no longer ships, runs the pnpm or Yarn a repository's
+# packageManager names, so Hermes can install, test and commit through the
+# repository's hooks. It downloads that version on first use, without asking,
+# and never writes a version into a repository's package.json.
+RUN npm install --global --prefix /usr/local --no-audit --no-fund corepack@0.36.0 \
+  && corepack enable --install-directory /usr/local/bin \
+  && npm cache clean --force
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0 COREPACK_ENABLE_AUTO_PIN=0
 # Nothing that runs as the hermes user may hold the container's environment,
 # which has the runner's tokens. The runner doesn't run under the image's
 # s6-overlay: with s6 as PID 1, Hermes serves every chat from the gateway s6

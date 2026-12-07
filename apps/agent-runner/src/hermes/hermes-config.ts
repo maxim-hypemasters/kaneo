@@ -21,6 +21,11 @@ export function buildHermesConfig(): string {
     '    - "gh *"',
     "gateway:",
     "  unmanaged_idle_exit_seconds: 60",
+    // No language servers: on a large repository tsserver alone holds
+    // gigabytes for the rest of the run, and each run would install them
+    // anew. Hermes runs the repository's own checks instead.
+    "lsp:",
+    "  enabled: false",
     // The runner recognises an abnormal ending by Hermes's English
     // explanation of it.
     "display:",
