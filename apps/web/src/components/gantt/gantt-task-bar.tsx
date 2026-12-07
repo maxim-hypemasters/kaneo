@@ -841,7 +841,9 @@ export function GanttTaskBar({
               : ariaLabel
           }
           aria-describedby={describedBy}
-          title={exactTiming ?? undefined}
+          // Hover shows the name, which a narrow bar can truncate. The exact
+          // timing stays in the aria-describedby text above.
+          title={task.title}
           className={cn(
             "relative z-10 min-h-[44px] min-w-0 flex-1 touch-manipulation px-2 text-left sm:min-h-0 sm:px-2.5",
             // Clipped without becoming a scroll box, which would hold a

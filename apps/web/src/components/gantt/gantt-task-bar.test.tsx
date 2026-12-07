@@ -177,7 +177,18 @@ describe("GanttTaskBar", () => {
       name: "tasks:gantt.taskAriaLabel(title=Checkout)",
     });
     expect(button).toHaveTextContent(/^Checkout$/);
-    expect(button).not.toHaveAccessibleDescription();
+    // The native tooltip names the task; with nothing else to describe it,
+    // that is also its accessible description.
+    expect(button).toHaveAttribute("title", "Checkout");
+    expect(button).toHaveAccessibleDescription("Checkout");
+  });
+
+  it("titles a bug's bar with its bare name, without the aria-label's prefix", () => {
+    show(task("2026-09-03", "2026-09-05", { type: "bug" }));
+
+    expect(
+      screen.getByRole("button", { name: /title=Checkout/ }),
+    ).toHaveAttribute("title", "Checkout");
   });
 
   it("fills the days planned work runs on, with exact-time accessible text", () => {
@@ -201,6 +212,7 @@ describe("GanttTaskBar", () => {
     const button = screen.getByRole("button", {
       name: "tasks:gantt.taskAriaLabel(title=Checkout)",
     });
+    expect(button).toHaveAttribute("title", "Checkout");
     expect(button).toHaveAccessibleDescription(
       `${first.start.toLocaleString()} – ${first.end.toLocaleString()}; ${second.start.toLocaleString()} – ${second.end.toLocaleString()}`,
     );
@@ -336,12 +348,12 @@ describe("GanttTaskBar", () => {
       }),
     );
     expect(milestoneBar()).not.toHaveTextContent("milestoneBar.progress");
-    expect(milestoneBar()).not.toHaveAccessibleDescription();
+    expect(milestoneBar()).toHaveAccessibleDescription("Checkout");
     cleanup();
 
     show(milestone("2026-09-03", "2026-09-05", { subtaskCounts: undefined }));
     expect(milestoneBar()).not.toHaveTextContent("milestoneBar.progress");
-    expect(milestoneBar()).not.toHaveAccessibleDescription();
+    expect(milestoneBar()).toHaveAccessibleDescription("Checkout");
   });
 
   it("draws an end clipped by the visible range flat", () => {
@@ -937,7 +949,7 @@ describe("GanttTaskBar", () => {
       const { bar } = show(task("2026-09-03", "2026-09-05"));
 
       expect(avatar(bar)).toBeNull();
-      expect(taskBar()).not.toHaveAccessibleDescription();
+      expect(taskBar()).toHaveAccessibleDescription("Checkout");
     });
   });
 
@@ -988,7 +1000,7 @@ describe("GanttTaskBar", () => {
     it("leaves bars clear of days away unmarked", () => {
       const { bar } = show(task("2026-09-08", "2026-09-10"), { away });
       expect(marks(bar)).toEqual([]);
-      expect(taskBar()).not.toHaveAccessibleDescription();
+      expect(taskBar()).toHaveAccessibleDescription("Checkout");
     });
 
     it("moves the marks with a drag, and says why the dates won't save", () => {

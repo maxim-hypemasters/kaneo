@@ -338,7 +338,7 @@ describe("Gantt dependencies", () => {
     expect(bar("Build")).toHaveAccessibleDescription(
       "tasks:gantt.dependencies.startsBeforeBlocker:Design",
     );
-    expect(bar("Design")).not.toHaveAccessibleDescription();
+    expect(bar("Design")).toHaveAccessibleDescription("Design");
   });
 
   it("shortens a task from its end handle, leaving its start alone", () => {
