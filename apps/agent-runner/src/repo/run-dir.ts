@@ -13,8 +13,8 @@ import { runPaths } from "./work-paths";
 
 /**
  * A fresh directory for one run. The runner owns it; the slot's user owns
- * only the scratch and out directories and its Hermes home inside, and the
- * checkout once it is cloned, each closed to every other user.
+ * only the scratch, out and evidence directories and its Hermes home inside,
+ * and the checkout once it is cloned, each closed to every other user.
  */
 export async function prepareRunDir(config: RunnerConfig, runId: string) {
   const paths = runPaths(config.workDir, runId);
@@ -23,6 +23,7 @@ export async function prepareRunDir(config: RunnerConfig, runId: string) {
   await ensureDir(paths.root, 0o755, user ? ROOT : null);
   await ensureDir(paths.scratch, 0o700, user);
   await ensureDir(paths.out, 0o700, user);
+  await ensureDir(paths.evidence, 0o700, user);
   await prepareHermesHome(paths.hermes, user);
   return paths;
 }

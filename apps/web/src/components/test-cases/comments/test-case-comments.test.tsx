@@ -93,11 +93,13 @@ const comment = (
   id: string,
   authorId: string | null,
   content: string,
+  externalSource: string | null = null,
 ): TestCaseComment => ({
   id,
   testCaseId: "tc",
   content,
   author: authorId ? { id: authorId, name: authorId, image: null } : null,
+  externalSource,
   createdAt: "2026-11-25T10:00:00.000Z",
   updatedAt: "2026-11-25T10:00:00.000Z",
 });
@@ -183,6 +185,21 @@ describe("TestCaseComments", () => {
     expect(mocks.remove).not.toHaveBeenCalled();
     fireEvent.click(screen.getByText("common:actions.delete"));
     expect(mocks.remove).toHaveBeenCalledWith("c1", expect.anything());
+  });
+
+  it("shows Hermes Agent's report as the AI agent's, which nobody edits", () => {
+    mocks.comments = [
+      comment("c4", null, "**Passed** after 2 rounds", "hermes"),
+    ];
+    thread();
+    const report = card("**Passed** after 2 rounds");
+    expect(report.getByText("Hermes Agent")).toBeInTheDocument();
+    expect(report.getByText("activity:comment.aiAgent")).toBeInTheDocument();
+    expect(report.queryByText("common:people.someone")).toBeNull();
+    expect(report.queryByLabelText("activity:comment.edit")).toBeNull();
+    expect(
+      report.queryByLabelText("tasks:testCases.comments.delete"),
+    ).toBeNull();
   });
 
   it("is read-only for members who can't update test cases", () => {

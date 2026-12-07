@@ -16,6 +16,7 @@ describe("work paths", () => {
       repo: "/work/runs/r1/repo",
       scratch: "/work/runs/r1/scratch",
       out: "/work/runs/r1/out",
+      evidence: "/work/runs/r1/evidence",
       hermes: "/work/runs/r1/hermes",
       pushRepo: "/work/push/r1.git",
     });

@@ -26,7 +26,14 @@ export const testCaseCommentSchema = z
         image: z.string().nullable(),
       })
       .nullable()
-      .openapi({ description: "Null once the author's account is deleted." }),
+      .openapi({
+        description:
+          "Null once the author's account is deleted, and for a report by Hermes Agent.",
+      }),
+    externalSource: z.string().nullable().openapi({
+      description:
+        "`hermes` for the report Hermes Agent posted after checking the test case in a Ship; null for a person's comment.",
+    }),
     createdAt: responseTimestamp,
     updatedAt: responseTimestamp,
   })

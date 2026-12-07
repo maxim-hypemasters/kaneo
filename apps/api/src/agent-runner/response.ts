@@ -1,5 +1,6 @@
 import { AGENT_RUN_KINDS, FIELD_SUGGESTION_KINDS } from "../agent/agent-types";
 import { z } from "../openapi";
+import { TEST_CASE_STATUSES } from "../test-case/test-case-status";
 
 export const planningContextSchema = z
   .object({
@@ -35,6 +36,29 @@ export const planningContextSchema = z
   .openapi("AgentPlanningContext");
 
 export type PlanningContext = z.infer<typeof planningContextSchema>;
+
+export const shipTestCasesSchema = z
+  .object({
+    source: z.enum(["bug", "milestone"]).openapi({
+      description:
+        "bug: the test cases linked to the bug, all to be checked. milestone: the test cases of the task's milestone, of which only those the change affects are checked.",
+    }),
+    milestoneTitle: z.string().nullable(),
+    total: z.number().int().openapi({
+      description: "How many test cases the source has; at most 50 are listed",
+    }),
+    cases: z.array(
+      z.object({
+        id: z.string(),
+        title: z.string(),
+        preconditions: z.string(),
+        steps: z.string(),
+        expectedResult: z.string(),
+        status: z.enum(TEST_CASE_STATUSES),
+      }),
+    ),
+  })
+  .openapi("AgentShipTestCases");
 
 export const runContextSchema = z
   .object({
@@ -90,8 +114,22 @@ export const runContextSchema = z
         description:
           "For assess runs, the candidates for the task's empty fields; null otherwise",
       }),
+      testCases: shipTestCasesSchema.nullable().openapi({
+        description:
+          "For ship runs, the test cases to check after the work and report on; null otherwise, or when there are none",
+      }),
     }),
   })
   .openapi("AgentRunClaim");
 
 export const heartbeatSchema = z.object({ cancelRequested: z.boolean() });
+
+export const testCaseReportSchema = z
+  .object({
+    commentId: z.string(),
+    attached: z.number().int().openapi({
+      description:
+        "Evidence files attached to the report; none when the instance has no file storage",
+    }),
+  })
+  .openapi("AgentTestCaseReport");

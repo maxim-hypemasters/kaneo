@@ -8,6 +8,7 @@ export async function readTestCaseComments(where: SQL) {
     .select({
       id: testCaseCommentTable.id,
       testCaseId: testCaseCommentTable.testCaseId,
+      externalSource: testCaseCommentTable.externalSource,
       content: testCaseCommentTable.content,
       createdAt: testCaseCommentTable.createdAt,
       updatedAt: testCaseCommentTable.updatedAt,

@@ -803,6 +803,9 @@
               },
               "planning": {
                 "$ref": "#/components/schemas/AgentPlanningContext"
+              },
+              "testCases": {
+                "$ref": "#/components/schemas/AgentShipTestCases"
               }
             },
             "required": [
@@ -813,7 +816,8 @@
               "project",
               "branchName",
               "resultSchema",
-              "planning"
+              "planning",
+              "testCases"
             ]
           }
         },
@@ -951,6 +955,79 @@
           "testCaseTarget"
         ],
         "description": "For assess runs, the candidates for the task's empty fields; null otherwise"
+      },
+      "AgentShipTestCases": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "bug",
+              "milestone"
+            ],
+            "description": "bug: the test cases linked to the bug, all to be checked. milestone: the test cases of the task's milestone, of which only those the change affects are checked."
+          },
+          "milestoneTitle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "total": {
+            "type": "integer",
+            "description": "How many test cases the source has; at most 50 are listed"
+          },
+          "cases": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "preconditions": {
+                  "type": "string"
+                },
+                "steps": {
+                  "type": "string"
+                },
+                "expectedResult": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "not_run",
+                    "passed",
+                    "failed",
+                    "blocked"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "preconditions",
+                "steps",
+                "expectedResult",
+                "status"
+              ]
+            }
+          }
+        },
+        "required": [
+          "source",
+          "milestoneTitle",
+          "total",
+          "cases"
+        ],
+        "description": "For ship runs, the test cases to check after the work and report on; null otherwise, or when there are none"
       },
       "AgentRunnerClaimInput": {
         "type": "object",
@@ -1116,6 +1193,105 @@
           "prUrl",
           "branch",
           "summary"
+        ]
+      },
+      "AgentTestCaseReport": {
+        "type": "object",
+        "properties": {
+          "commentId": {
+            "type": "string"
+          },
+          "attached": {
+            "type": "integer",
+            "description": "Evidence files attached to the report; none when the instance has no file storage"
+          }
+        },
+        "required": [
+          "commentId",
+          "attached"
+        ]
+      },
+      "AgentTestCaseReportInput": {
+        "type": "object",
+        "properties": {
+          "pullRequestUrl": {
+            "type": "string",
+            "maxLength": 500,
+            "format": "uri"
+          },
+          "branch": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250
+          },
+          "rounds": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "passed",
+                    "failed",
+                    "blocked"
+                  ]
+                },
+                "summary": {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                "evidence": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "filename": {
+                        "type": "string",
+                        "pattern": "^[\\w-][\\w.-]{0,99}$"
+                      },
+                      "contentType": {
+                        "type": "string",
+                        "enum": [
+                          "image/png",
+                          "image/jpeg",
+                          "image/gif",
+                          "image/webp",
+                          "text/plain"
+                        ]
+                      },
+                      "data": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 6990508,
+                        "pattern": "^[A-Za-z0-9+/]+={0,2}$",
+                        "description": "The file, base64-encoded; at most 5 MiB"
+                      }
+                    },
+                    "required": [
+                      "filename",
+                      "contentType",
+                      "data"
+                    ]
+                  },
+                  "maxItems": 4
+                }
+              },
+              "required": [
+                "status",
+                "summary",
+                "evidence"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 5,
+            "description": "Each round of checking, oldest first: a fix came between two rounds. The last round's status becomes the test case's result."
+          }
+        },
+        "required": [
+          "pullRequestUrl",
+          "branch",
+          "rounds"
         ]
       },
       "AgentRunFailureInput": {
@@ -4744,7 +4920,14 @@
               "name",
               "image"
             ],
-            "description": "Null once the author's account is deleted."
+            "description": "Null once the author's account is deleted, and for a report by Hermes Agent."
+          },
+          "externalSource": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`hermes` for the report Hermes Agent posted after checking the test case in a Ship; null for a person's comment."
           },
           "createdAt": {
             "type": "string",
@@ -4760,6 +4943,7 @@
           "testCaseId",
           "content",
           "author",
+          "externalSource",
           "createdAt",
           "updatedAt"
         ]
@@ -12807,6 +12991,114 @@
           },
           "404": {
             "description": "AI_AGENT_RUN_NOT_FOUND, or AI_AGENT_DISABLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "AI_AGENT_RUN_NOT_RUNNING when the run was cancelled or expired, or another claim superseded this attempt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agent-runner/runs/{runId}/test-cases/{testCaseId}/report": {
+      "post": {
+        "operationId": "reportAgentTestCase",
+        "tags": [
+          "AI agent runner"
+        ],
+        "security": [
+          {
+            "runnerToken": []
+          }
+        ],
+        "summary": "Report a checked test case",
+        "description": "Posts Hermes Agent's report on a test case a ship run checked, as a comment on the test case with its evidence, and sets the test case's result to the last round's. Only for a test case linked to the run's bug or to its task's milestone, and before the run's ship-result. Evidence files are attached only when the instance has file storage.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "runId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "testCaseId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "The `run.attempt` from the claim. A missing or malformed value, or one a later claim has superseded, gets 409 AI_AGENT_RUN_NOT_RUNNING.",
+              "example": "1"
+            },
+            "required": true,
+            "description": "The `run.attempt` from the claim. A missing or malformed value, or one a later claim has superseded, gets 409 AI_AGENT_RUN_NOT_RUNNING.",
+            "name": "x-kaneo-run-attempt",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentTestCaseReportInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The posted report",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentTestCaseReport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body, or an evidence file that isn't what its type says",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AI_AGENT_RUNNER_UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "AI_AGENT_RUN_NOT_FOUND, AI_AGENT_TEST_CASE_NOT_FOUND when the test case isn't linked to the run's bug or milestone, or AI_AGENT_DISABLED",
             "content": {
               "application/json": {
                 "schema": {

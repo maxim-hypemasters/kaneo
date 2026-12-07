@@ -76,6 +76,39 @@ echo fixed > "$dir/login.txt"
 echo '{"type":"text","text":"Fixed it."}'
 echo '{"type":"result","exit_code":0,"text":"Fixed it."}'`;
 
+// Hermes's stream for a final answer, which may hold line breaks and quotes.
+const finalAnswer = (text: string) =>
+  [
+    { type: "text", text },
+    { type: "result", exit_code: 0, text },
+  ]
+    .map(
+      (event) =>
+        `printf '%s\\n' '${JSON.stringify(event).replaceAll("'", "'\\''")}'`,
+    )
+    .join("\n");
+
+// A Ship of a bug with two linked test cases.
+const withTestCases = (claim: ReturnType<typeof claimFor>) => ({
+  ...claim,
+  context: {
+    ...claim.context,
+    testCases: {
+      source: "bug" as const,
+      milestoneTitle: null,
+      total: 2,
+      cases: ["tc1", "tc2"].map((id) => ({
+        id,
+        title: id === "tc1" ? "Sign in with email" : "Sign out",
+        preconditions: "",
+        steps: "Open /login",
+        expectedResult: "The board opens",
+        status: "not_run" as const,
+      })),
+    },
+  },
+});
+
 // The draft Start opened for the branch.
 const STARTED_DRAFT = {
   url: "https://github.com/acme/app/pull/5",
@@ -616,6 +649,140 @@ echo '{"type":"result","exit_code":0,"text":"Nothing to do."}'`,
       { code: "no_changes" },
     ]);
     expect(await ctx.remote.branches()).toEqual(["main"]);
+  });
+
+  it("reports each checked test case with its evidence, after the pull request and before the result", async () => {
+    const results = {
+      test_results: [
+        {
+          id: "tc1",
+          rounds: [
+            {
+              status: "failed",
+              summary: "Submit did nothing; fixed the handler",
+              evidence: ["round-1-vitest.log"],
+            },
+            {
+              status: "passed",
+              summary: "Signed in",
+              evidence: ["round-2-page.png", "missing.png"],
+            },
+          ],
+        },
+        {
+          id: "not-in-the-claim",
+          rounds: [{ status: "passed", summary: "", evidence: [] }],
+        },
+      ],
+    };
+    const ctx = await setup(
+      (root) => `${FIND_DIR}
+cat > ${root}/prompt.txt
+evidence="$HERMES_WRITE_SAFE_ROOT/evidence/tc1"
+mkdir -p "$evidence"
+echo "FAIL login ghp_testtokentesttokentesttoken" > "$evidence/round-1-vitest.log"
+printf '\\211PNG\\r\\n\\032\\npixels' > "$evidence/round-2-page.png"
+echo fixed > "$dir/login.txt"
+${finalAnswer(`Fixed the login form.\n\n\`\`\`kaneo-test-results\n${JSON.stringify(results)}\n\`\`\``)}`,
+    );
+    await runShip(ctx.deps, withTestCases(claimFor("ship")));
+
+    expect(called(ctx, "fail")).toBeUndefined();
+    const summary =
+      "Fixed the login form.\n\nTest cases: 1 passed (1 after a fix). Each one's report is on the test case in Kaneo.";
+    expect(ctx.kaneo.calls.filter(([name]) => name !== "events")).toEqual([
+      [
+        "testCaseReport",
+        "run-ship",
+        "tc1",
+        {
+          pullRequestUrl: "https://github.com/acme/app/pull/12",
+          branch: "hub-7",
+          rounds: [
+            {
+              status: "failed",
+              summary: "Submit did nothing; fixed the handler",
+              evidence: [
+                {
+                  filename: "round-1-vitest.log",
+                  contentType: "text/plain",
+                  data: Buffer.from("FAIL login [redacted]\n").toString(
+                    "base64",
+                  ),
+                },
+              ],
+            },
+            {
+              status: "passed",
+              summary: "Signed in\n\nNot attached: `missing.png`.",
+              evidence: [
+                {
+                  filename: "round-2-page.png",
+                  contentType: "image/png",
+                  data: Buffer.from([
+                    0x89,
+                    0x50,
+                    0x4e,
+                    0x47,
+                    0x0d,
+                    0x0a,
+                    0x1a,
+                    0x0a,
+                    ...Buffer.from("pixels"),
+                  ]).toString("base64"),
+                },
+              ],
+            },
+          ],
+        },
+      ],
+      [
+        "shipResult",
+        "run-ship",
+        {
+          prUrl: "https://github.com/acme/app/pull/12",
+          branch: "hub-7",
+          summary,
+        },
+      ],
+    ]);
+
+    const prompt = await readFile(path.join(ctx.root, "prompt.txt"), "utf8");
+    expect(prompt).toContain("Test case tc1: Sign in with email");
+    expect(prompt).toContain(
+      `${path.join(ctx.config.workDir, "runs", "run-ship-1", "evidence")}/<test case id>/`,
+    );
+    const body = await readFile(
+      path.join(ctx.root, "gh-create-body.txt"),
+      "utf8",
+    );
+    expect(body).toContain(summary);
+    expect(body).not.toContain("kaneo-test-results");
+    expect(body).not.toContain("Signed in");
+    expect(eventMessages(ctx)).toContain("Reporting 1 test case result");
+    const pushed = await runCommand(
+      "git",
+      ["-C", ctx.remote.bare, "ls-tree", "-r", "--name-only", "hub-7"],
+      { check: true },
+    );
+    expect(pushed.stdout.trim().split("\n")).toEqual([
+      "README.md",
+      "login.txt",
+    ]);
+  });
+
+  it("says so when Hermes reports none of the test cases", async () => {
+    const ctx = await setup(FIXES_IT);
+    await runShip(ctx.deps, withTestCases(claimFor("ship")));
+    expect(called(ctx, "testCaseReport")).toBeUndefined();
+    expect(called(ctx, "shipResult")).toMatchObject([
+      "shipResult",
+      "run-ship",
+      { summary: "Fixed it." },
+    ]);
+    expect(eventMessages(ctx)).toContain(
+      "Hermes reported no test case results",
+    );
   });
 });
 

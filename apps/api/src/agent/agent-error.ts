@@ -15,6 +15,10 @@ const ERRORS = {
   AI_AGENT_NO_ACTIVE_RUN: [409, "The AI agent is not working on this task"],
   AI_AGENT_RUN_NOT_FOUND: [404, "Agent run not found"],
   AI_AGENT_RUN_NOT_RUNNING: [409, "The agent run is no longer running"],
+  AI_AGENT_TEST_CASE_NOT_FOUND: [
+    404,
+    "The test case is not linked to this Ship's bug or milestone",
+  ],
   AI_AGENT_RUNNER_UNAUTHORIZED: [401, "Invalid or revoked runner token"],
 } as const satisfies Record<string, [ContentfulStatusCode, string]>;
 

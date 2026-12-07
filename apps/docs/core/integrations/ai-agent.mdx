@@ -94,6 +94,19 @@ Hermes implements the task on the branch the GitHub integration expects (`featur
 
 A later Ship of the same task continues the same branch and pull request, even after the task's title changes, as long as the branch still matches the project's branch pattern. After a Start, Ship continues the branch Start pushed: once Hermes's work is pushed, the runner marks the draft pull request ready for review and replaces Start's placeholder description with Hermes's summary, keeping anything people added to the description. It does this only for a draft that Start opened; a draft someone else opened stays a draft. Start's empty commit doesn't count as work: when Hermes adds nothing on top of it, the run fails as having no changes, and nothing is pushed.
 
+#### Test cases
+
+Once the work is done, Hermes also checks its [test cases](/core/functional/test-cases):
+
+- For a Bug, every test case linked to it.
+- For a task in a milestone, the milestone's test cases that its change affects. Hermes leaves the others alone. A task without a milestone has none to check.
+
+Hermes follows a test case's steps in a browser when it can run the app in the runner, and takes screenshots. When it can't, it reproduces the steps with a focused automated test and says so. When a test case fails, Hermes fixes the work and checks it again, for up to 5 rounds. A test case it can check neither way is Blocked, with the reason.
+
+Once the pull request is open, Hermes Agent comments on each test case it checked: the result, how many rounds it took, the pull request, and each round's summary and evidence, with screenshots shown inline and logs attached. Kaneo sets the test case's **Result** to the last round's. A test case that still fails after the last round doesn't hold back the pull request. The pull request description and Hermes's comment on the task only count the results, since a pull request leaves Kaneo and not everyone who reads the task can read its test cases.
+
+Evidence files are attached only when the instance has [file storage](/core/installation/object-storage-and-image-uploads); without it, a report says its files weren't attached. Hermes gets the first 50 test cases, oldest first.
+
 ### Copy prompt
 
 **Copy prompt**, in the **Ship with AI** menu, hands the task to a coding agent you run yourself. It puts a prompt on the clipboard and moves the task to In Progress. It queues nothing and opens no pull request.
@@ -241,7 +254,7 @@ With Docker Compose, set these in `.env` with an `AGENT_` prefix, such as `AGENT
 | `ASSESS_CONCURRENCY`, `SHIP_CONCURRENCY` | `2`, `1` | Runs at once of each kind. A runner with GitHub credentials also takes one Start run at a time. |
 | `ASSESS_TIMEOUT_MS`, `SHIP_TIMEOUT_MS` | 10 minutes, 60 minutes | Longer runs are stopped and reported. Start runs stop after 10 minutes. |
 | `ASSESS_MAX_TURNS`, `SHIP_MAX_TURNS` | `40`, `200` | Tool-call limit per run. |
-| `SHIP_TOOLSETS` | `file,terminal,todo` | Hermes toolsets for Ship. Add `web` to let it read documentation online. |
+| `SHIP_TOOLSETS` | `file,terminal,todo,browser` | Hermes toolsets for Ship. `browser` lets Hermes check [test cases](#test-cases) in the image's Chromium, which takes memory on top of the builds and tests it runs; without it, Hermes checks them with automated tests only. Add `web` to let it read documentation online. |
 | `HERMES_UID`, `HERMES_GID` | `10000` | The image's `hermes` user, which gets these IDs at startup. Hermes runs as users above it, one for each run at the same time: `HERMES_UID`+1 up to `HERMES_UID` plus `ASSESS_CONCURRENCY` plus `SHIP_CONCURRENCY`. With `HERMES_UID` set, the runner must run as root. |
 
 One runner serves one workspace. Run another with its own token for each workspace.
@@ -265,6 +278,7 @@ Hermes runs commands that it decides on from task text, comments and repository 
 - **Hermes runs as a separate user.** The runner runs as root in its container and starts Hermes, and every git command in Hermes's checkout, as an unprivileged user, a different one for each run at the same time. That user can't read the runner's environment, which holds its GitHub credentials and runner token, or the runner's git mirrors. Run users are separate from root, from the image's own `hermes` user and from each other, so none of them can read another user's process environment. No process gets the tokens on a run's behalf either: the image doesn't run the Hermes dashboard or its supervised gateway, which would run as the image's `hermes` user with the container's environment, and it runs Hermes's startup setup without the tokens. Hermes's own environment has neither token, and its config refuses `git push` and `gh` even in unattended mode.
 - **Only the runner pushes, to the task's branch.** When Hermes finishes, its commits are packed into a git bundle as the run's user. The runner fetches that bundle into a fresh copy of the repository that only it can write, checks that the commits build on the branch the run started from, and pushes from there to the repository's GitHub URL. Hooks or git configuration that Hermes left in its checkout never run with the token. A Start run doesn't run Hermes at all: the runner adds the empty commit in its own copy and pushes it.
 - **Readiness checks are read-only.** Hermes gets file tools that can't write outside a scratch directory, and no shell or web access. Tasks synced from public issue trackers can contain prompt injection, which is why only a person's Ship starts code changes, and why field suggestions only take effect when a person applies them.
+- **Test case reports stay on the Ship's own test cases.** Kaneo accepts a report only for a test case linked to the shipped Bug or to the shipped task's milestone, and checks the link itself, so text in a task or test case can't steer a report to another one. It removes mentions from Hermes's text, so a report can't notify anyone. The runner reads evidence only from the run's own directory, outside the repository, so it is never committed, and removes the runner's tokens and provider keys from logs before sending them.
 - **Checks see only the candidates they need.** For field suggestions, Kaneo gives a check the names of the people who can work in the project and how many open tasks each has in that project, never their email addresses, and the project's Features, milestones and upcoming releases, each only while the matching field is empty. It keeps only suggestions that name an item from those lists, and removes mentions from Hermes's text, so a suggestion can't notify anyone.
 - **A copied prompt carries task text to your own agent.** It includes the description and comments, which can contain prompt injection. The prompt tells the agent they can't change its rules, but review what your agent does as you would Hermes's work.
 - **The container is the sandbox.** Ship runs Hermes without command approvals inside the runner container. Don't mount the Docker socket or host directories into the runner.
@@ -298,5 +312,7 @@ To turn the agent off for the whole instance, set `DISABLE_AI_AGENT=true` on Kan
 - **The runner exits with "Set GH_TOKEN or a GitHub App …, not both"**: keep one of them.
 - **"Hermes failed: credentials or agent init failed"**: the provider key is missing or wrong for `HERMES_PROVIDER`.
 - **A run failed after "The runner stopped reporting progress"**: the runner restarted twice during the same run. Ship the task again.
+- **A Ship shows "Hermes reported no test case results"**: Hermes didn't end its answer with its test case results, so no test case got a report. For a task, Hermes may have found no milestone test case its change affects.
+- **A test case report says its files were "too large to send"**: a proxy between the runner and Kaneo refused the request, so the runner sent the report without its evidence. Let the proxy accept request bodies of 25 MB, as Kaneo's image does, or point the runner at Kaneo directly.
 - **Ship fails because Hermes made no changes**: Hermes committed nothing, so nothing was pushed; the message is Hermes's explanation. After a Start, its empty commit doesn't count as work.
 - **Ship fails with "Hermes didn't finish, so nothing was pushed"**: Hermes's session ended before a final answer, so the runner kept its partial work to itself. The rest of the message says why. "Stopped before finishing its turn, for example at its turn limit" means Hermes used up `SHIP_MAX_TURNS`: raise it, or split the task. "Gateway disconnected", "Gateway connection/read failed" or "ended before its result" means Hermes's process was killed, often because the runner ran out of memory during an install, build, test run or typecheck: give the runner more memory, or name lighter checks in the project's instructions for Hermes. "Ended its turn without a final answer" means the model gave no reply or its stream broke off: Ship the task again, or switch models.

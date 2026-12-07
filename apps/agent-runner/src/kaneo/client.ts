@@ -1,5 +1,5 @@
 import type { AgentRunnerAppType } from "@kaneo/api";
-import { hc, type InferResponseType } from "hono/client";
+import { hc, type InferRequestType, type InferResponseType } from "hono/client";
 import { RUNNER_VERSION } from "../version";
 
 export class KaneoError extends Error {
@@ -32,6 +32,9 @@ export type AgentRunKind = RunClaim["run"]["kind"];
 // The claim a run-scoped request speaks for.
 export type RunRef = Pick<RunClaim["run"], "id" | "attempt">;
 export type ProgressEvent = { kind: "step" | "tool" | "log"; message: string };
+type ReportRoute =
+  Hono["agent-runner"]["runs"][":runId"]["test-cases"][":testCaseId"]["report"]["$post"];
+export type TestCaseReport = InferRequestType<ReportRoute>["json"];
 export type QuestionInput = {
   text: string;
   options: string[];
@@ -107,6 +110,21 @@ export function createKaneoClient(
       result: { prUrl: string; branch: string; summary: string },
     ) {
       await ok(await run["ship-result"].$post({ ...scope(ref), json: result }));
+    },
+    /** One checked test case's report, sent before the run's ship result. */
+    async testCaseReport(
+      ref: RunRef,
+      testCaseId: string,
+      report: TestCaseReport,
+    ): Promise<{ commentId: string; attached: number }> {
+      const response = await ok(
+        await run["test-cases"][":testCaseId"].report.$post({
+          param: { runId: ref.id, testCaseId },
+          header: { "x-kaneo-run-attempt": String(ref.attempt) },
+          json: report,
+        }),
+      );
+      return (await response.json()) as { commentId: string; attached: number };
     },
     async fail(
       ref: RunRef,

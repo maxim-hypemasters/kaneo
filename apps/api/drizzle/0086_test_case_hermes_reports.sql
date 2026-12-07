@@ -1,0 +1,1 @@
+ALTER TABLE "test_case_comment" ADD COLUMN "external_source" text;

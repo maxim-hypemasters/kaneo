@@ -19,6 +19,19 @@ export type Claim = {
     branchName: string;
     resultSchema: Record<string, unknown> | null;
     planning: unknown;
+    testCases: null | {
+      source: string;
+      milestoneTitle: string | null;
+      total: number;
+      cases: Array<{
+        id: string;
+        title: string;
+        preconditions: string;
+        steps: string;
+        expectedResult: string;
+        status: string;
+      }>;
+    };
   };
 };
 
@@ -156,7 +169,13 @@ export async function setupAgentWorkspace() {
   const runCall = (
     token: string,
     claimed: Claim,
-    action: "heartbeat" | "events" | "assessment" | "ship-result" | "fail",
+    action:
+      | "heartbeat"
+      | "events"
+      | "assessment"
+      | "ship-result"
+      | "fail"
+      | `test-cases/${string}/report`,
     body?: unknown,
   ) =>
     runnerCall(
@@ -274,6 +293,31 @@ export async function setupAgentWorkspace() {
     claim,
     assess,
   };
+}
+
+type AgentWorkspace = Awaited<ReturnType<typeof setupAgentWorkspace>>;
+
+/**
+ * A workspace whose bug was judged ready and shipped, with the Ship queued
+ * for the runner. `prepare` changes the task before the check.
+ */
+export async function readyToShip(
+  prepare?: (ctx: AgentWorkspace) => Promise<void>,
+) {
+  const ctx = await setupAgentWorkspace();
+  await prepare?.(ctx);
+  await ctx.enable();
+  const token = await ctx.createRunnerToken();
+  await ctx.call(ctx.member, "POST", `/agent/task/${ctx.task.id}/assess`);
+  await ctx.assess(token, READY_ASSESSMENT);
+  const shipped = await ctx.call(
+    ctx.member,
+    "POST",
+    `/agent/task/${ctx.task.id}/ship`,
+  );
+  expect(shipped.status).toBe(200);
+  expect(await ctx.taskStatus()).toBe("in-progress");
+  return { ...ctx, token };
 }
 
 export async function expectError(

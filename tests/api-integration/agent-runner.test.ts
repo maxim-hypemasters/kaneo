@@ -13,6 +13,7 @@ import {
   addPlanningCandidates,
   expectError,
   READY_ASSESSMENT,
+  readyToShip,
   setupAgentWorkspace,
 } from "./helpers/agent";
 import { resetTestDatabase } from "./helpers/database";
@@ -27,22 +28,6 @@ beforeEach(async () => {
   await resetTestDatabase();
 });
 afterEach(() => vi.unstubAllEnvs());
-
-async function readyToShip() {
-  const ctx = await setupAgentWorkspace();
-  await ctx.enable();
-  const token = await ctx.createRunnerToken();
-  await ctx.call(ctx.member, "POST", `/agent/task/${ctx.task.id}/assess`);
-  await ctx.assess(token, READY_ASSESSMENT);
-  const shipped = await ctx.call(
-    ctx.member,
-    "POST",
-    `/agent/task/${ctx.task.id}/ship`,
-  );
-  expect(shipped.status).toBe(200);
-  expect(await ctx.taskStatus()).toBe("in-progress");
-  return { ...ctx, token };
-}
 
 const expireLease = (runId: string) =>
   db

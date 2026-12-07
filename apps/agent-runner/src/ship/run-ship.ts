@@ -16,7 +16,10 @@ import { buildShipPrompt } from "./build-ship-prompt";
 import { markPullRequestReady } from "./mark-pull-request-ready";
 import { openPullRequest } from "./open-pull-request";
 import { parseNeedsInput } from "./parse-needs-input";
+import { parseTestResults } from "./parse-test-results";
 import { pullRequestBody } from "./pull-request-body";
+import { reportTestCases } from "./report-test-cases";
+import { testResultsLine } from "./test-results-line";
 
 const BRANCH_STEP: Record<BranchState, (branch: string) => string> = {
   new: (branch) => `Working on new branch ${branch}`,
@@ -82,6 +85,8 @@ export async function runShip(deps: RunDeps, claim: RunClaim) {
       prompt: buildShipPrompt(context, {
         branch,
         branchState: checkout.branchState,
+        evidenceDir: paths.evidence,
+        chromiumPath: config.chromiumPath,
       }),
       cwd: checkout.dir,
       hermesHome: paths.hermes,
@@ -94,7 +99,11 @@ export async function runShip(deps: RunDeps, claim: RunClaim) {
     });
     if (await reportStop(kaneo, run, session)) return;
 
-    const { summary, questions } = parseNeedsInput(redact(outcome.text));
+    const checked = parseTestResults(
+      redact(outcome.text),
+      new Set(context.testCases?.cases.map((item) => item.id)),
+    );
+    const { summary, questions } = parseNeedsInput(checked.text);
     if (questions.length) {
       await kaneo.fail(run, {
         code: "needs_input",
@@ -160,7 +169,10 @@ export async function runShip(deps: RunDeps, claim: RunClaim) {
 
     if (await reportStop(kaneo, run, session)) return;
     step("Opening the pull request");
-    const body = pullRequestBody(context, summary);
+    const resultsLine = testResultsLine(checked.results);
+    const withResults = (text: string) =>
+      [text, resultsLine].filter(Boolean).join("\n\n");
+    const body = pullRequestBody(context, withResults(summary));
     const prToken = await writeToken();
     const pullRequest = await openPullRequest(config, {
       repository,
@@ -180,11 +192,27 @@ export async function runShip(deps: RunDeps, claim: RunClaim) {
       step,
     });
     if (await reportStop(kaneo, run, session)) return;
+
+    // Kaneo takes reports only while the run is going, so before its result.
+    const reports = checked.results.length;
+    if (reports) {
+      step(`Reporting ${reports} test case result${reports === 1 ? "" : "s"}`);
+      await reportTestCases(deps, run, {
+        results: checked.results,
+        pullRequest: { url: pullRequest.url, branch },
+        evidenceDir: paths.evidence,
+        owner: config.hermesUser,
+        stopped: () => session.stopReason() !== null,
+      });
+      if (await reportStop(kaneo, run, session)) return;
+    } else if (context.testCases?.cases.length)
+      step("Hermes reported no test case results");
     await session.events.flush();
     await kaneo.shipResult(run, {
       prUrl: pullRequest.url,
       branch,
-      summary: summary.slice(0, 8000),
+      // Cut before the counts go on, so a long summary keeps them.
+      summary: withResults(summary.slice(0, 7800)),
     });
   } catch (error) {
     if (!(await reportStop(kaneo, run, session)))
