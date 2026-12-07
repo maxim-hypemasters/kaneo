@@ -3715,8 +3715,7 @@
 				"dueThisWeek": "Срок на этой неделе",
 				"dueNextWeek": "Срок на следующей неделе",
 				"noDueDate": "Без срока"
-			},
-			"moveAllSuccess": "{{count}} задач перемещено в «К выполнению»"
+			}
 		},
 		"sort": {
 			"direction": "Направление",
@@ -3887,7 +3886,6 @@
 			"success_few": "{{count}} задачи архивированы",
 			"success_many": "{{count}} задач архивировано",
 			"success_other": "{{count}} задач архивировано",
-			"success": "{{count}} задач архивировано",
 			"confirmTitle_one": "Архивировать {{count}} завершённую задачу?",
 			"confirmTitle_few": "Архивировать {{count}} завершённые задачи?",
 			"confirmTitle_many": "Архивировать {{count}} завершённых задач?",
@@ -3994,18 +3992,11 @@
 			"noActionsFound": "Действия не найдены.",
 			"changeStatus": "Изменить статус",
 			"selectedCount": "{{count}} выбрано",
-			"moveToBacklogSuccess": "{{count}} задач перемещено в бэклог",
-			"moveToBoardSuccess": "{{count}} задач перемещено на доску",
 			"deleteConfirmTitle_one": "Удалить {{count}} задачу?",
 			"deleteConfirmTitle_few": "Удалить {{count}} задачи?",
 			"deleteConfirmTitle_many": "Удалить {{count}} задач?",
 			"deleteConfirmTitle_other": "Удалить {{count}} задачи?",
 			"deleteConfirmDescription": "Выбранные задачи и все их данные будут безвозвратно удалены. Это действие нельзя отменить.",
-			"deleteSuccess": "{{count}} задач удалено",
-			"archiveSuccess": "{{count}} задач архивировано",
-			"updateSuccess": "{{count}} задач обновлено",
-			"assignSuccess": "{{count}} задач назначено",
-			"addLabelSuccess": "Метка добавлена к {{count}} задачам",
 			"clearSelection": "Снять выделение",
 			"selectAll": "Выбрать все",
 			"moreActions": "Другие действия",
