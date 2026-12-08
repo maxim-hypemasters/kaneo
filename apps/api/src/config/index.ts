@@ -1,3 +1,5 @@
+import { getGoogleEnvCredentials } from "../google-sso/google-env-credentials";
+import { resolveGoogleSso } from "../google-sso/resolve-google-sso";
 import { apiRouter, createRoute, jsonResponse } from "../openapi";
 import getSettings from "../utils/get-settings";
 import { configSchema } from "./response";
@@ -18,8 +20,19 @@ const getConfigRoute = createRoute({
   },
 });
 
-const config = apiRouter().openapi(getConfigRoute, (c) =>
-  c.json(getSettings(), 200),
+// The login screen must render even when the database is unreachable, so a
+// failed read falls back to the environment's Google credentials.
+async function hasGoogleSignIn(): Promise<boolean> {
+  try {
+    return (await resolveGoogleSso()).enabled;
+  } catch (error) {
+    console.error("Reading Google sign-in settings failed:", error);
+    return getGoogleEnvCredentials() !== null;
+  }
+}
+
+const config = apiRouter().openapi(getConfigRoute, async (c) =>
+  c.json({ ...getSettings(), hasGoogleSignIn: await hasGoogleSignIn() }, 200),
 );
 
 export default config;

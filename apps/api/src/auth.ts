@@ -44,6 +44,9 @@ import {
 import db, { schema } from "./database";
 import { authDatabaseAdapter } from "./database/auth-adapter";
 import { publishEvent } from "./events";
+import { autoJoinGoogleUser } from "./google-sso/auto-join-google-user";
+import { googleRequestKind } from "./google-sso/google-request-kind";
+import { prepareGoogleProvider } from "./google-sso/prepare-google-provider";
 import { applyInvitationProjectAccess } from "./project-access/apply-invitation-project-access";
 import { resolveInvitationProjectAccess } from "./project-access/resolve-invitation-project-access";
 import { clearMemberProjectAccess } from "./project-access/clear-member-project-access";
@@ -330,6 +333,8 @@ export const auth = betterAuth({
       clientSecret: githubSso.clientSecret,
       scope: ["user:email"],
     },
+    // prepareGoogleProvider replaces these before every Google request with
+    // the settings in effect (env, else the admin page).
     google: {
       clientId: process.env.GOOGLE_CLIENT_ID || "",
       clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
@@ -752,10 +757,11 @@ export const auth = betterAuth({
                 ctx?.body?.invitationId ||
                 ctx?.query?.invitationId ||
                 ctx?.headers?.get("x-invitation-id"),
+              viaGoogle: googleRequestKind(ctx) !== null,
             },
           );
         },
-        after: async (user) => {
+        after: async (user, ctx) => {
           // The anonymous() plugin creates ephemeral users for guest
           // access; never promote one to instance admin even if no
           // real admin exists yet. `isAnonymous` is contributed by the
@@ -767,6 +773,9 @@ export const auth = betterAuth({
           }
 
           await promoteInitialAdministrator(user.id);
+          if (googleRequestKind(ctx) !== null) {
+            await autoJoinGoogleUser(user.id);
+          }
         },
       },
     },
@@ -821,6 +830,11 @@ export const auth = betterAuth({
             code: "CAPTCHA_FAILED",
             message: verdict.reason,
           });
+      }
+
+      const googleRequest = googleRequestKind(ctx);
+      if (googleRequest) {
+        await prepareGoogleProvider(ctx.context.socialProviders, googleRequest);
       }
 
       if (

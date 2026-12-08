@@ -211,6 +211,12 @@ export function buildSettingsNav({
               to: "/dashboard/settings/admin/workspaces",
               icon: Building2,
             },
+            {
+              id: "admin-authentication",
+              label: t("settings:adminAuthentication.title"),
+              to: "/dashboard/settings/admin/authentication",
+              icon: KeyRound,
+            },
           ],
         }
       : null,

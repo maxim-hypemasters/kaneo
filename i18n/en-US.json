@@ -318,7 +318,8 @@
 				"account_not_linked": "This identity could not be linked to the existing account. Sign in by email to verify the account, then try SSO again. If email sign-in is unavailable, contact your administrator.",
 				"oauth_code_verification_failed": "OAuth verification failed. Please try again.",
 				"registration_is_currently_disabled_you_need_a_valid_invitation_to_create_an_account_": "Registration is currently disabled. You need a valid invitation to create an account.",
-				"use_a_permanent_email_address_disposable_addresses_cannot_create_accounts_": "Use a permanent email address. Disposable addresses cannot create accounts."
+				"use_a_permanent_email_address_disposable_addresses_cannot_create_accounts_": "Use a permanent email address. Disposable addresses cannot create accounts.",
+				"unable_to_get_user_info": "Google didn't return an account this instance accepts. If sign-in is limited to company accounts, choose one from an allowed domain."
 			},
 			"instanceStatusError": "Couldn't reach the server. Please retry in a moment.",
 			"heading": "Sign in to Kaneo",
@@ -928,6 +929,82 @@
 				"removeError": "Failed to remove member",
 				"ownershipTransferred": "Ownership transferred",
 				"transferError": "Failed to transfer ownership"
+			}
+		},
+		"adminAuthentication": {
+			"title": "Authentication",
+			"subtitle": "How people sign in to this Kaneo instance.",
+			"loadError": "Authentication settings could not be loaded.",
+			"google": {
+				"sectionTitle": "Google sign-in",
+				"sectionDescription": "Let people sign in with their Google account. Create an OAuth client of type Web application in Google Cloud Console and add the redirect URI below.",
+				"envNote": "The client ID and secret come from GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET. Change them there. The sign-in rules below still apply.",
+				"enabledLabel": "Allow Google sign-in",
+				"enabledDescription": "Shows Continue with Google on the sign-in page. Changes apply to the next sign-in.",
+				"enabledFromEnv": "Always on while the environment variables are set.",
+				"callbackLabel": "Authorized redirect URI",
+				"callbackDescription": "Add this to the OAuth client's authorized redirect URIs in Google Cloud Console.",
+				"copyCallback": "Copy redirect URI",
+				"clientIdLabel": "Client ID",
+				"clientIdDescription": "From the OAuth client in Google Cloud Console.",
+				"clientIdFromEnv": "Set by GOOGLE_CLIENT_ID.",
+				"clientSecretLabel": "Client secret",
+				"clientSecretPlaceholder": "Paste the client secret",
+				"clientSecretSaved": "Saved ({{hint}}). Leave blank to keep it.",
+				"clientSecretUnreadable": "The saved secret can no longer be read, usually because AUTH_SECRET changed. Enter it again.",
+				"clientSecretRequired": "Stored encrypted and never shown again."
+			},
+			"access": {
+				"sectionTitle": "Who can sign in",
+				"sectionDescription": "Limit Google sign-in to your organization and decide what happens to new accounts.",
+				"domainsLabel": "Allowed domains",
+				"domainsDescription": "Only Google Workspace accounts from these domains can sign in with Google. Personal Gmail accounts are refused.",
+				"domainsHint": "One per line. Leave empty to allow any Google account.",
+				"signUpLabel": "Let these domains sign up",
+				"signUpDescription": "People from the allowed domains can create an account with Google without an invitation, even though registration is disabled.",
+				"signUpOpen": "Registration is open on this instance, so anyone can already sign up. This takes effect once DISABLE_REGISTRATION is set.",
+				"needsDomain": "Add an allowed domain first.",
+				"autoJoinLabel": "Add new users to a workspace",
+				"autoJoinDescription": "People who create their account with Google join this workspace right away.",
+				"workspaceLabel": "Workspace",
+				"workspaceDescription": "New Google users join this workspace.",
+				"workspacePlaceholder": "Search workspaces",
+				"searching": "Searching…",
+				"workspacesError": "Workspaces could not be loaded.",
+				"noWorkspaces": "No workspaces found.",
+				"roleLabel": "Role",
+				"roleDescription": "Their role in that workspace. They can see every project.",
+				"pickWorkspace": "Pick a workspace for new users, or turn auto-join off."
+			},
+			"form": {
+				"save": "Save",
+				"saving": "Saving…"
+			},
+			"toast": {
+				"saved": "Authentication settings saved",
+				"removed": "Google settings removed",
+				"removeFailed": "Google settings could not be removed."
+			},
+			"errors": {
+				"credentialsRequired": "Enter a client ID and client secret to turn Google sign-in on.",
+				"domainsRequired": "Add at least one allowed domain to let people sign up or join a workspace.",
+				"workspaceNotFound": "That workspace no longer exists. Pick another one.",
+				"roleInvalid": "That role isn't available in the workspace. Pick another one.",
+				"managedByEnv": "The client ID and secret are set by environment variables and can't be changed here.",
+				"clientIdFormat": "Enter a client ID of up to 256 characters.",
+				"clientSecretFormat": "Enter a client secret of up to 512 characters.",
+				"domainFormat": "Enter up to 20 domains such as example.com.",
+				"saveFailed": "Settings could not be saved. Try again."
+			},
+			"remove": {
+				"sectionTitle": "Remove",
+				"title": "Remove Google settings",
+				"description": "Deletes the saved client ID, secret, allowed domains and auto-join. Linked Google accounts stay.",
+				"button": "Remove",
+				"dialogTitle": "Remove Google settings?",
+				"dialogDescription": "Google sign-in turns off unless GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are set. People who used Google can still sign in another way.",
+				"confirm": "Remove settings",
+				"removing": "Removing…"
 			}
 		},
 		"informationPage": {

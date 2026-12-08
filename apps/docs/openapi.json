@@ -10177,6 +10177,155 @@
           "joinedAt"
         ]
       },
+      "GoogleSsoSettings": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "env",
+              "database",
+              "none"
+            ],
+            "description": "Where the credentials come from: env when GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are set (they win), database when saved on this page, none otherwise."
+          },
+          "saved": {
+            "type": "boolean",
+            "description": "Whether settings are saved on the admin page."
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether the sign-in page offers Google: on, with a client ID and a readable secret."
+          },
+          "clientId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "clientSecretHint": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Last characters of the saved secret; the secret itself is never returned."
+          },
+          "clientSecretUnreadable": {
+            "type": "boolean",
+            "description": "The saved secret can no longer be decrypted (AUTH_SECRET changed) and must be entered again."
+          },
+          "allowedDomains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "allowDomainSignUp": {
+            "type": "boolean"
+          },
+          "autoJoin": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "workspaceId": {
+                "type": "string"
+              },
+              "workspaceName": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "workspaceId",
+              "workspaceName",
+              "role"
+            ]
+          },
+          "callbackUrl": {
+            "type": "string",
+            "description": "Authorized redirect URI to add to the OAuth client in Google Cloud Console."
+          }
+        },
+        "required": [
+          "source",
+          "saved",
+          "enabled",
+          "clientId",
+          "clientSecretHint",
+          "clientSecretUnreadable",
+          "allowedDomains",
+          "allowDomainSignUp",
+          "autoJoin",
+          "callbackUrl"
+        ]
+      },
+      "UpdateGoogleSsoSettings": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether people can sign in with Google. Always on while the environment provides the credentials."
+          },
+          "clientId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "OAuth client ID from Google Cloud Console. Leave it out to keep the saved one."
+          },
+          "clientSecret": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512,
+            "description": "OAuth client secret. Encrypted at rest and never returned; leave it out to keep the saved one."
+          },
+          "allowedDomains": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$"
+            },
+            "maxItems": 20,
+            "description": "Google Workspace domains (the hd claim) allowed to sign in with Google. Empty allows any Google account."
+          },
+          "allowDomainSignUp": {
+            "type": "boolean",
+            "description": "Let people from the allowed domains create an account without an invitation, even when registration is disabled."
+          },
+          "autoJoin": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "workspaceId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100,
+                "description": "A built-in role (viewer, member, admin) or one of the workspace's custom roles; never owner."
+              }
+            },
+            "required": [
+              "workspaceId",
+              "role"
+            ],
+            "description": "Workspace that new users who sign up with Google join, or null."
+          }
+        },
+        "required": [
+          "enabled",
+          "allowedDomains",
+          "allowDomainSignUp",
+          "autoJoin"
+        ]
+      },
       "AssistantStatus": {
         "type": "object",
         "properties": {
@@ -50100,6 +50249,167 @@
           },
           "404": {
             "description": "Workspace or member not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/admin/google-sso": {
+      "get": {
+        "operationId": "getGoogleSsoSettings",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Get Google sign-in settings",
+        "description": "The instance's Google sign-in settings: where the credentials come from, the client ID, the secret's last four characters, allowed domains, domain sign-up and auto-join. The secret itself is never returned. Requires an instance administrator session; API keys are rejected.",
+        "responses": {
+          "200": {
+            "description": "Google sign-in settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoogleSsoSettings"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is not an instance administrator or is authenticated with an API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateGoogleSsoSettings",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Save Google sign-in settings",
+        "description": "Save the instance's Google sign-in settings. They apply to the next sign-in without a restart. The client secret is encrypted at rest and never returned; leave it out to keep the saved one. While GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are set, only the domain, sign-up and auto-join settings can change. Domain sign-up and auto-join need at least one allowed domain.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateGoogleSsoSettings"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The saved settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoogleSsoSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body; GOOGLE_SSO_MANAGED_BY_ENV; GOOGLE_SSO_CREDENTIALS_REQUIRED; GOOGLE_SSO_DOMAINS_REQUIRED; GOOGLE_SSO_AUTO_JOIN_WORKSPACE_NOT_FOUND; GOOGLE_SSO_AUTO_JOIN_ROLE_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is not an instance administrator or is authenticated with an API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body is too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteGoogleSsoSettings",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Remove Google sign-in settings",
+        "description": "Remove the saved Google credentials, allowed domains, domain sign-up and auto-join. Google sign-in stays on only while GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are set. Linked Google accounts are kept.",
+        "responses": {
+          "200": {
+            "description": "The settings after removal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoogleSsoSettings"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller is not an instance administrator or is authenticated with an API key",
             "content": {
               "application/json": {
                 "schema": {

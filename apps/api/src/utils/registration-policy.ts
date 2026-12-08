@@ -1,4 +1,5 @@
 import { APIError } from "better-auth/api";
+import { resolveGoogleSso } from "../google-sso/resolve-google-sso";
 import {
   checkRegistrationAllowed,
   userExistsByEmail,
@@ -58,7 +59,7 @@ export async function assertUserRegistrationAllowed(
     emailVerified?: boolean;
     isAnonymous?: boolean | null;
   },
-  context?: { path?: string; invitationId?: unknown },
+  context?: { path?: string; invitationId?: unknown; viaGoogle?: boolean },
 ): Promise<void> {
   if (user.isAnonymous) {
     await assertGuestRegistrationAllowed();
@@ -76,6 +77,15 @@ export async function assertUserRegistrationAllowed(
         "Local account registration is disabled. Please use a configured social or OIDC sign-in method.",
     });
   }
+  // Google sign-in has already checked the account's Workspace domain (hd)
+  // against the allowed list before the user is created.
+  if (
+    context?.viaGoogle &&
+    user.emailVerified === true &&
+    process.env.DISABLE_REGISTRATION === "true" &&
+    (await resolveGoogleSso()).allowDomainSignUp
+  )
+    return;
   const verifiedEmailFlow =
     isOAuthCallbackPath(context?.path) ||
     context?.path === "/sign-in/email-otp" ||
