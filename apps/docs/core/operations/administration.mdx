@@ -1,11 +1,11 @@
 ---
 title: "Administer users and workspaces"
-description: "Manage every account and workspace on your instance as an instance administrator."
+description: "Manage every account and workspace on your instance, and how people sign in, as an instance administrator."
 ---
 
 Instance administrators manage the whole Kaneo instance, not just the workspaces they belong to. The first account created on a new instance becomes an instance administrator, and an administrator can give the role to others from **User management**.
 
-Both pages live under **Settings → Administration** and are only visible to instance administrators.
+These pages live under **Settings → Administration** and are only visible to instance administrators.
 
 ## Manage users
 
@@ -26,3 +26,7 @@ From the members list you can:
 - **Change project access.** Use the member's **Projects** entry to limit them to selected projects, the same way workspace admins can from **Members**. See [Members and roles](/core/functional/collaborate-with-team#limit-a-member-to-selected-projects).
 
 The only owner can't be removed or given another role. Transfer ownership to someone else first.
+
+## Configure sign-in
+
+Open **Settings → Administration → Authentication** to set up Google sign-in without editing `.env` or restarting Kaneo. You can turn it on or off, enter the OAuth client, limit it to your Google Workspace domains, let people from those domains sign up without an invitation, and add new Google users to a workspace with a role. See [Sign in with Google](/core/social-providers/google).

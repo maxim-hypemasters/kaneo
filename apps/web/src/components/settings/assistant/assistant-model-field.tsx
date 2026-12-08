@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/autocomplete";
 import type { AssistantModel } from "@/fetchers/assistant/get-assistant-models";
 import { useAssistantModels } from "@/hooks/queries/assistant/use-assistant-models";
-import { AssistantFieldRow } from "./assistant-field-row";
+import { SettingsFieldRow } from "@/components/settings/settings-field-row";
 import {
   type AssistantModelGroup,
   groupAssistantModels,
@@ -73,7 +73,7 @@ export function AssistantModelField({
       : t("settings:assistantPage.form.modelsNoMatch");
 
   return (
-    <AssistantFieldRow
+    <SettingsFieldRow
       id={id}
       label={t("settings:assistantPage.form.modelLabel")}
       error={error}
@@ -148,6 +148,6 @@ export function AssistantModelField({
           </AutocompleteStatus>
         </AutocompletePopup>
       </Autocomplete>
-    </AssistantFieldRow>
+    </SettingsFieldRow>
   );
 }

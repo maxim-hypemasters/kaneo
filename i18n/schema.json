@@ -1274,13 +1274,17 @@
 								},
 								"use_a_permanent_email_address_disposable_addresses_cannot_create_accounts_": {
 									"type": "string"
+								},
+								"unable_to_get_user_info": {
+									"type": "string"
 								}
 							},
 							"required": [
 								"account_not_linked",
 								"oauth_code_verification_failed",
 								"registration_is_currently_disabled_you_need_a_valid_invitation_to_create_an_account_",
-								"use_a_permanent_email_address_disposable_addresses_cannot_create_accounts_"
+								"use_a_permanent_email_address_disposable_addresses_cannot_create_accounts_",
+								"unable_to_get_user_info"
 							]
 						},
 						"instanceStatusError": {
@@ -3716,6 +3720,309 @@
 						"addMember",
 						"confirm",
 						"toast"
+					]
+				},
+				"adminAuthentication": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"subtitle": {
+							"type": "string"
+						},
+						"loadError": {
+							"type": "string"
+						},
+						"google": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"sectionTitle": {
+									"type": "string"
+								},
+								"sectionDescription": {
+									"type": "string"
+								},
+								"envNote": {
+									"type": "string"
+								},
+								"enabledLabel": {
+									"type": "string"
+								},
+								"enabledDescription": {
+									"type": "string"
+								},
+								"enabledFromEnv": {
+									"type": "string"
+								},
+								"callbackLabel": {
+									"type": "string"
+								},
+								"callbackDescription": {
+									"type": "string"
+								},
+								"copyCallback": {
+									"type": "string"
+								},
+								"clientIdLabel": {
+									"type": "string"
+								},
+								"clientIdDescription": {
+									"type": "string"
+								},
+								"clientIdFromEnv": {
+									"type": "string"
+								},
+								"clientSecretLabel": {
+									"type": "string"
+								},
+								"clientSecretPlaceholder": {
+									"type": "string"
+								},
+								"clientSecretSaved": {
+									"type": "string"
+								},
+								"clientSecretUnreadable": {
+									"type": "string"
+								},
+								"clientSecretRequired": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"sectionTitle",
+								"sectionDescription",
+								"envNote",
+								"enabledLabel",
+								"enabledDescription",
+								"enabledFromEnv",
+								"callbackLabel",
+								"callbackDescription",
+								"copyCallback",
+								"clientIdLabel",
+								"clientIdDescription",
+								"clientIdFromEnv",
+								"clientSecretLabel",
+								"clientSecretPlaceholder",
+								"clientSecretSaved",
+								"clientSecretUnreadable",
+								"clientSecretRequired"
+							]
+						},
+						"access": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"sectionTitle": {
+									"type": "string"
+								},
+								"sectionDescription": {
+									"type": "string"
+								},
+								"domainsLabel": {
+									"type": "string"
+								},
+								"domainsDescription": {
+									"type": "string"
+								},
+								"domainsHint": {
+									"type": "string"
+								},
+								"signUpLabel": {
+									"type": "string"
+								},
+								"signUpDescription": {
+									"type": "string"
+								},
+								"signUpOpen": {
+									"type": "string"
+								},
+								"needsDomain": {
+									"type": "string"
+								},
+								"autoJoinLabel": {
+									"type": "string"
+								},
+								"autoJoinDescription": {
+									"type": "string"
+								},
+								"workspaceLabel": {
+									"type": "string"
+								},
+								"workspaceDescription": {
+									"type": "string"
+								},
+								"workspacePlaceholder": {
+									"type": "string"
+								},
+								"searching": {
+									"type": "string"
+								},
+								"workspacesError": {
+									"type": "string"
+								},
+								"noWorkspaces": {
+									"type": "string"
+								},
+								"roleLabel": {
+									"type": "string"
+								},
+								"roleDescription": {
+									"type": "string"
+								},
+								"pickWorkspace": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"sectionTitle",
+								"sectionDescription",
+								"domainsLabel",
+								"domainsDescription",
+								"domainsHint",
+								"signUpLabel",
+								"signUpDescription",
+								"signUpOpen",
+								"needsDomain",
+								"autoJoinLabel",
+								"autoJoinDescription",
+								"workspaceLabel",
+								"workspaceDescription",
+								"workspacePlaceholder",
+								"searching",
+								"workspacesError",
+								"noWorkspaces",
+								"roleLabel",
+								"roleDescription",
+								"pickWorkspace"
+							]
+						},
+						"form": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"save": {
+									"type": "string"
+								},
+								"saving": {
+									"type": "string"
+								}
+							},
+							"required": ["save", "saving"]
+						},
+						"toast": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"saved": {
+									"type": "string"
+								},
+								"removed": {
+									"type": "string"
+								},
+								"removeFailed": {
+									"type": "string"
+								}
+							},
+							"required": ["saved", "removed", "removeFailed"]
+						},
+						"errors": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"credentialsRequired": {
+									"type": "string"
+								},
+								"domainsRequired": {
+									"type": "string"
+								},
+								"workspaceNotFound": {
+									"type": "string"
+								},
+								"roleInvalid": {
+									"type": "string"
+								},
+								"managedByEnv": {
+									"type": "string"
+								},
+								"clientIdFormat": {
+									"type": "string"
+								},
+								"clientSecretFormat": {
+									"type": "string"
+								},
+								"domainFormat": {
+									"type": "string"
+								},
+								"saveFailed": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"credentialsRequired",
+								"domainsRequired",
+								"workspaceNotFound",
+								"roleInvalid",
+								"managedByEnv",
+								"clientIdFormat",
+								"clientSecretFormat",
+								"domainFormat",
+								"saveFailed"
+							]
+						},
+						"remove": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"sectionTitle": {
+									"type": "string"
+								},
+								"title": {
+									"type": "string"
+								},
+								"description": {
+									"type": "string"
+								},
+								"button": {
+									"type": "string"
+								},
+								"dialogTitle": {
+									"type": "string"
+								},
+								"dialogDescription": {
+									"type": "string"
+								},
+								"confirm": {
+									"type": "string"
+								},
+								"removing": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"sectionTitle",
+								"title",
+								"description",
+								"button",
+								"dialogTitle",
+								"dialogDescription",
+								"confirm",
+								"removing"
+							]
+						}
+					},
+					"required": [
+						"title",
+						"subtitle",
+						"loadError",
+						"google",
+						"access",
+						"form",
+						"toast",
+						"errors",
+						"remove"
 					]
 				},
 				"informationPage": {
@@ -11476,6 +11783,7 @@
 				"apiKeys",
 				"adminUsers",
 				"adminWorkspaces",
+				"adminAuthentication",
 				"informationPage",
 				"notificationsPage",
 				"preferencesPage",

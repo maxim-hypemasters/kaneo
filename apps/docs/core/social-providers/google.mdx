@@ -1,6 +1,6 @@
 ---
 title: "Sign in with Google"
-description: "Let people use their Google account to sign in to Kaneo."
+description: "Let people use their Google account to sign in to Kaneo, and limit it to your organization's domains."
 ---
 
 This sets up sign-in for your instance. It does not connect a repository or send project notifications.
@@ -15,13 +15,23 @@ For a bundled Kaneo deployment at `https://kaneo.example.com`, the callback is:
 https://kaneo.example.com/api/auth/callback/google
 ```
 
-Use your own hostname. If the API is hosted separately, use its public origin instead. The callback path is `/api/auth/callback/google`; do not append a second `/api` when your API URL already includes it.
+Use your own hostname. If the API is hosted separately, use its public origin instead. The callback path is `/api/auth/callback/google`; do not append a second `/api` when your API URL already includes it. The admin page described below shows the exact address for your instance with a copy button.
 
 For provider-specific options, see the [official OAuth guide](https://developers.google.com/identity/protocols/oauth2/web-server).
 
 ## Configure Kaneo
 
-Add the values from the provider to your server's `.env`:
+There are two ways to give Kaneo the client ID and secret. Use one of them.
+
+### From the admin settings
+
+As an [instance administrator](/core/operations/administration), open **Settings → Administration → Authentication**. Turn on **Allow Google sign-in**, paste the client ID and client secret, and save. The change applies to the next sign-in, without restarting Kaneo.
+
+The client secret is stored encrypted with a key derived from `AUTH_SECRET` and is never shown again. To keep the saved secret, leave the field blank when you save other changes. If you change `AUTH_SECRET`, the saved secret can no longer be read; the page says so, and you need to enter it again.
+
+### With environment variables
+
+Add the values to your server's `.env`:
 
 ```env
 GOOGLE_CLIENT_ID=your-client-id
@@ -34,12 +44,26 @@ Apply the change to the bundled deployment:
 docker compose up -d --force-recreate kaneo
 ```
 
+When both variables are set, they take precedence: Google sign-in is always on, and the admin page shows the client ID as managed by the environment. You can still set the sign-in rules below from the admin page.
+
+## Limit who can sign in
+
+On the same **Authentication** page, under **Who can sign in**:
+
+- **Allowed domains.** Enter your Google Workspace domains, one per line. Only accounts that belong to one of these Workspace domains can sign in with Google; personal Gmail accounts and accounts from other organizations are refused. Kaneo checks the hosted domain (`hd`) that Google reports for the account, not just the email address. With exactly one domain, Google's account picker also only offers accounts from that domain. Leave the list empty to allow any Google account.
+- **Let these domains sign up.** People from the allowed domains can create an account with Google without an invitation, even when `DISABLE_REGISTRATION=true`. Everyone else still needs an invitation.
+- **Add new users to a workspace.** People who create their account with Google join the workspace you pick, with the role you pick. They can see every project in it. This applies only to new accounts; existing users are not changed. If the workspace is later deleted, the setting is cleared and sign-up keeps working.
+
+Signing up and joining a workspace both need at least one allowed domain, so that these options never open the instance to every Google account.
+
 ## Test sign-in
 
 Open Kaneo in a private browser window and choose the Google sign-in option. Complete authorization and confirm you return to Kaneo.
 
-If the provider reports a redirect mismatch, compare the full URL, including the scheme, hostname, port, and path. If sign-in succeeds but joining a workspace fails, check the invitation email and instance registration settings.
+If the provider reports a redirect mismatch, compare the full URL, including the scheme, hostname, port, and path. If Kaneo says Google didn't return an account it accepts, the account is outside the allowed domains. If sign-in succeeds but joining a workspace fails, check the invitation email and instance registration settings.
 
 ## Turn it off
 
-Remove the two environment variables and recreate Kaneo. Make sure people have another way to sign in before disabling the provider. Review [access settings](/core/installation/environment-variables#access-control) before enforcing SSO-only access.
+Turn off **Allow Google sign-in** on the Authentication page, or choose **Remove** to delete the saved client, domains and auto-join. If you use environment variables, remove them and recreate Kaneo instead.
+
+Make sure people have another way to sign in before disabling the provider. Review [access settings](/core/installation/environment-variables#access-control) before enforcing SSO-only access.

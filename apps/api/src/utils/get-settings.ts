@@ -22,9 +22,6 @@ function getSettings() {
     hasSmtp: isSmtpConfigured(),
     hasImageUploads: isStorageConfigured(),
     hasGithubSignIn: isGithubSsoConfigured(),
-    hasGoogleSignIn:
-      Boolean(process.env.GOOGLE_CLIENT_ID) &&
-      Boolean(process.env.GOOGLE_CLIENT_SECRET),
     hasDiscordSignIn:
       Boolean(process.env.DISCORD_CLIENT_ID) &&
       Boolean(process.env.DISCORD_CLIENT_SECRET),

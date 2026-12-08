@@ -2505,6 +2505,45 @@ export const workspaceAssistantSettingTable = pgTable(
   ],
 );
 
+// The instance's Google sign-in settings, edited by instance admins: a single
+// row with id 'google'. The client secret is sealed with utils/secret-box;
+// only its hint is ever returned. GOOGLE_CLIENT_ID/SECRET, when set, win over
+// the stored credentials.
+export const googleSsoSettingTable = pgTable(
+  "google_sso_setting",
+  {
+    id: text("id").primaryKey().default("google"),
+    enabled: boolean("enabled").notNull().default(false),
+    clientId: text("client_id"),
+    clientSecretCiphertext: text("client_secret_ciphertext"),
+    clientSecretHint: text("client_secret_hint"),
+    allowedDomains: text("allowed_domains")
+      .array()
+      .default(sql`'{}'::text[]`)
+      .notNull(),
+    allowDomainSignUp: boolean("allow_domain_sign_up").notNull().default(false),
+    autoJoinWorkspaceId: text("auto_join_workspace_id").references(
+      () => workspaceTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    autoJoinRole: text("auto_join_role"),
+    updatedByUserId: text("updated_by_user_id").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date" })
+      .default(utcNow)
+      .notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" })
+      .default(utcNow)
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    check("google_sso_setting_id_check", sql`${table.id} = 'google'`),
+  ],
+);
+
 // Chats are private to their author. busy_until and busy_token form the
 // lease that lets only one turn run per chat.
 export const assistantChatTable = pgTable(

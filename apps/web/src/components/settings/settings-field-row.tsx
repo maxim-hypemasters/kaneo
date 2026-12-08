@@ -5,7 +5,7 @@ import {
 } from "@/components/import/connect-forms/field-ids";
 import { Label } from "@/components/ui/label";
 
-type AssistantFieldRowProps = {
+type SettingsFieldRowProps = {
   // The control's id; the description and error ids derive from it, so the
   // control can point aria-describedby at them with fieldDescribedBy.
   id: string;
@@ -15,13 +15,13 @@ type AssistantFieldRowProps = {
   children: ReactNode;
 };
 
-export function AssistantFieldRow({
+export function SettingsFieldRow({
   id,
   label,
   description,
   error,
   children,
-}: AssistantFieldRowProps) {
+}: SettingsFieldRowProps) {
   return (
     <div className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
       <div className="min-w-0 space-y-1">

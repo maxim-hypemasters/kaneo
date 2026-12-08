@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { SecretInput } from "@/components/import/connect-forms/secret-input";
 import { AssistantExternalLink } from "./assistant-external-link";
-import { AssistantFieldRow } from "./assistant-field-row";
+import { SettingsFieldRow } from "@/components/settings/settings-field-row";
 import { OPENROUTER_KEYS_URL } from "./assistant-links";
 
 type AssistantKeyFieldProps = {
@@ -35,7 +35,7 @@ export function AssistantKeyField({
       : t("settings:assistantPage.form.keyHintRequired");
 
   return (
-    <AssistantFieldRow
+    <SettingsFieldRow
       id={id}
       label={label}
       error={error}
@@ -58,6 +58,6 @@ export function AssistantKeyField({
         placeholder={t("settings:assistantPage.form.keyPlaceholder")}
         invalid={Boolean(error)}
       />
-    </AssistantFieldRow>
+    </SettingsFieldRow>
   );
 }
