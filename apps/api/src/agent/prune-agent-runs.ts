@@ -1,9 +1,12 @@
-import { and, asc, eq, inArray, lt, sql } from "drizzle-orm";
+import { and, asc, inArray, lt, sql } from "drizzle-orm";
 import db from "../database";
 import { agentRunTable } from "../database/schema";
 import { ASSESS_RUN_RETENTION_MS } from "./constants";
 
-/** Deletes finished assessment runs past retention; Ship runs stay as history. */
+/**
+ * Deletes finished assessment and ask runs past retention; their chat lines
+ * stay with the task. Ship runs stay as history.
+ */
 export async function pruneAgentRuns() {
   const cutoff = new Date(Date.now() - ASSESS_RUN_RETENTION_MS);
   const deadline = Date.now() + 60_000;
@@ -14,7 +17,7 @@ export async function pruneAgentRuns() {
         .from(agentRunTable)
         .where(
           and(
-            eq(agentRunTable.kind, "assess"),
+            inArray(agentRunTable.kind, ["assess", "ask"]),
             sql`${agentRunTable.status} in ('succeeded', 'failed', 'cancelled')`,
             lt(agentRunTable.createdAt, cutoff),
           ),

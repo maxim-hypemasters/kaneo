@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
+import { createRedactor } from "../redact";
 import { parseRecord, toProgressEvent } from "./parse-stream-json";
 
 describe("parseRecord", () => {
@@ -48,5 +49,29 @@ describe("toProgressEvent", () => {
       toProgressEvent({ type: "tool_result", name: "terminal", output: "ok" }),
     ).toBeNull();
     expect(toProgressEvent({ type: "text", text: "thinking" })).toBeNull();
+  });
+
+  it("redacts a line before cutting it, so a secret across the cut is masked whole", () => {
+    const secret = "s3cret-value-that-is-long";
+    const redact = createRedactor([secret]);
+    const command = `${"x".repeat(190)} --token ${secret}`;
+    const tool = toProgressEvent(
+      { type: "tool_use", name: "terminal", input: { command } },
+      redact,
+    );
+    expect(tool?.message).toBe(
+      `terminal: ${"x".repeat(190)} --token [redacted]`.slice(0, 210),
+    );
+    expect(tool?.message).not.toContain("s3cret");
+    const failed = toProgressEvent(
+      {
+        type: "tool_result",
+        name: "terminal",
+        output: `${"x".repeat(195)} ${secret}`,
+        is_error: true,
+      },
+      redact,
+    );
+    expect(failed?.message).not.toContain("s3cr");
   });
 });

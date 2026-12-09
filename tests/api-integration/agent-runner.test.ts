@@ -95,6 +95,7 @@ describe("agent runner protocol", () => {
     expect((await ctx.getAgent()).runner).toEqual({
       configured: true,
       online: false,
+      canChat: false,
     });
     await ctx.claim(token);
     expect((await ctx.getAgent()).runner.online).toBe(true);

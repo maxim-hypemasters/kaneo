@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vite-plus/test";
-import { parseTestResults } from "./parse-test-results";
+import {
+  latestTestResults,
+  parseTestResults,
+  type TestResult,
+} from "./parse-test-results";
 
 const ids = new Set(["tc1", "tc2"]);
 const block = (value: unknown) =>
@@ -164,6 +168,17 @@ describe("parseTestResults", () => {
     });
   });
 
+  it("drops a block the reply ends inside", () => {
+    const cut = `Fixed the form.\n\n\`\`\`kaneo-test-results\n{"test_results": [{"id": "tc1", "rounds": [{"status": "passed", "summary": "Open /login and sign in`;
+    expect(parseTestResults(cut, ids)).toEqual({
+      text: "Fixed the form.",
+      results: [],
+    });
+    expect(parseTestResults("Fixed it.\n```kaneo-test-results", ids).text).toBe(
+      "Fixed it.",
+    );
+  });
+
   it("doesn't end the block at a fence inside a summary", () => {
     const { text, results } = parseTestResults(
       `Summary\n${block({
@@ -175,5 +190,22 @@ describe("parseTestResults", () => {
     );
     expect(text).toBe("Summary");
     expect(results[0]?.rounds[0]?.summary).toBe("Ran ```pnpm test```");
+  });
+});
+
+describe("latestTestResults", () => {
+  const result = (id: string, summary: string): TestResult => ({
+    id,
+    rounds: [{ status: "passed", summary, evidence: [] }],
+  });
+
+  it("keeps the latest result of each test case across replies", () => {
+    expect(
+      latestTestResults([
+        [result("tc1", "Failed first"), result("tc2", "Signed out")],
+        [],
+        [result("tc1", "Fixed")],
+      ]),
+    ).toEqual([result("tc2", "Signed out"), result("tc1", "Fixed")]);
   });
 });

@@ -8,6 +8,7 @@ import {
 } from "../../database/schema";
 import { TRIAGE_STATUS } from "../../triage/triage-status";
 import { agentError } from "../agent-error";
+import { loadTaskChatState } from "../chat/load-task-chat-state";
 import { agentBranchName } from "../branch-name";
 import { computeShipBlockers } from "../compute-ship-blockers";
 import {
@@ -99,9 +100,19 @@ export async function getTaskAgent(taskId: string, can: PermissionCheck) {
     loadWorkBranch(taskId),
   ]);
 
+  const inTriage = task.status === TRIAGE_STATUS;
+  const branchName = agentBranchName({
+    pattern: setting.branchPattern,
+    projectSlug: task.projectSlug,
+    taskNumber: task.number,
+    taskTitle: task.title,
+    taskType: task.type,
+    workBranch,
+  });
   const shownRun = active ?? last;
-  const [events, suggestions] = await Promise.all([
-    shownRun
+  const [events, suggestions, chat] = await Promise.all([
+    // A run with chat writes the thread instead of progress lines.
+    shownRun && !shownRun.chat
       ? db
           .select({
             id: agentRunEventTable.id,
@@ -122,6 +133,14 @@ export async function getTaskAgent(taskId: string, can: PermissionCheck) {
           can,
         })
       : [],
+    loadTaskChatState({
+      taskId,
+      archived: task.archived,
+      inTriage,
+      repository: setting.repository,
+      runner,
+      branchName,
+    }),
   ]);
 
   // The project's current threshold applies, even if it changed after the
@@ -134,7 +153,6 @@ export async function getTaskAgent(taskId: string, can: PermissionCheck) {
       questions: assessment.questions,
     }),
   };
-  const inTriage = task.status === TRIAGE_STATUS;
   const blockers = computeShipBlockers({
     enabled: setting.enabled,
     repository: setting.repository,
@@ -190,7 +208,11 @@ export async function getTaskAgent(taskId: string, can: PermissionCheck) {
           : null,
       createdAt: item.createdAt,
     })),
-    runner: { configured: runner !== null, online: isRunnerOnline(runner) },
+    runner: {
+      configured: runner !== null,
+      online: isRunnerOnline(runner),
+      canChat: runner?.canChat ?? false,
+    },
     workflow: {
       todoStatus: workflow.todo?.slug ?? null,
       inProgress: workflow.inProgress,
@@ -208,17 +230,11 @@ export async function getTaskAgent(taskId: string, can: PermissionCheck) {
       blockers,
       repository: setting.repository,
       baseBranch: setting.baseBranch,
-      branchName: agentBranchName({
-        pattern: setting.branchPattern,
-        projectSlug: task.projectSlug,
-        taskNumber: task.number,
-        taskTitle: task.title,
-        taskType: task.type,
-        workBranch,
-      }),
+      branchName,
       activeRun: active ? toAgentRun(active) : null,
       lastRun: last ? toAgentRun(last) : null,
       events,
     },
+    chat,
   };
 }

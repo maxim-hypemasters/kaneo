@@ -973,6 +973,21 @@ subscribeToEvent<{ projectId: string; taskId: string; initiatorId?: string }>(
   },
 );
 
+// Open task views fetch only the new part of the task's chat thread. Ids only:
+// the thread is read through the API, which checks the reader. The sender's
+// own window gets it too, since its message changes as Hermes takes it.
+subscribeToEvent<{ projectId: string; taskId: string }>(
+  "agent.chat_updated",
+  async ({ projectId, taskId }) => {
+    if (projectId && taskId)
+      broadcastToProject(projectId, {
+        type: "TASK_AGENT_CHAT_UPDATED",
+        projectId,
+        taskId,
+      });
+  },
+);
+
 // Settings changed for the whole project: every open task view refetches.
 subscribeToEvent<{ projectId: string }>(
   "agent.settings_changed",

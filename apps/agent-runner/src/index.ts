@@ -1,3 +1,4 @@
+import { runAsk } from "./ask/run-ask";
 import { runAssess } from "./assess/run-assess";
 import { loadConfig } from "./config";
 import { createGitHubTokens } from "./github/github-tokens";
@@ -5,7 +6,7 @@ import { type AgentRunKind, createKaneoClient } from "./kaneo/client";
 import { dispatchRun, type RunHandler } from "./loop/dispatch-run";
 import { pollLoop } from "./loop/poll-loop";
 import { ensureSlotUsers, slotUser } from "./isolation/slot-users";
-import { createRedactor } from "./redact";
+import { createRedactor, secretEnvValues } from "./redact";
 import { prepareWorkDir } from "./repo/prepare-work-dir";
 import type { RunDeps } from "./run-deps";
 import { runShip } from "./ship/run-ship";
@@ -13,6 +14,7 @@ import { runStart } from "./start/run-start";
 import { RUNNER_VERSION } from "./version";
 
 const RUN_HANDLERS = {
+  ask: runAsk,
   assess: runAssess,
   ship: runShip,
   start: runStart,
@@ -40,11 +42,13 @@ async function main() {
         ]
       : []),
     ...PROVIDER_KEYS.map((key) => process.env[key] ?? null),
+    ...secretEnvValues(process.env),
   ]);
   const log = (message: string) =>
     console.log(`[agent-runner] ${redact(message)}`);
 
-  const slots = config.assessConcurrency + config.shipConcurrency;
+  const slots =
+    config.assessConcurrency + config.shipConcurrency + config.askConcurrency;
   if (config.hermesUser) {
     await ensureSlotUsers(config.hermesUser, slots);
     const first = slotUser(config.hermesUser, 0).uid;
@@ -72,6 +76,7 @@ async function main() {
     config,
     kaneo: createKaneoClient(config.apiUrl, config.runnerToken, {
       canPush: config.github !== null,
+      canChat: config.askConcurrency > 0,
     }),
     github: createGitHubTokens(config.github, config.githubHost),
     redact,
@@ -99,7 +104,11 @@ async function main() {
     );
   };
   let nextSlot = 0;
-  const startSlots = (count: number, kind: "assess" | "ship") => {
+  const startSlots = (
+    count: number,
+    kind: "assess" | "ship" | "ask",
+    refusedNote?: string,
+  ) => {
     for (let index = 0; index < count; index++) {
       const slot = nextSlot++;
       // Each slot runs Hermes as a user of its own.
@@ -112,7 +121,7 @@ async function main() {
             },
           }
         : deps;
-      startLoop(slotDeps, kind);
+      startLoop(slotDeps, kind, refusedNote);
     }
   };
   startSlots(config.assessConcurrency, "assess");
@@ -132,11 +141,18 @@ async function main() {
     );
   } else
     log(
-      "No GitHub credentials: assessing only; Start only moves tasks, and Ship runs wait for a runner that can push",
+      `No GitHub credentials: ${config.askConcurrency > 0 ? "assessing and answering asks" : "assessing"} only; Start only moves tasks, and Ship runs wait for a runner that can push`,
     );
+  // Asks only read, so they need no GitHub credentials. Their slots come
+  // last, so the others keep their users.
+  startSlots(
+    config.askConcurrency,
+    "ask",
+    `Kaneo refused to hand out ask runs, as a Kaneo older than runner v${RUNNER_VERSION} does; chat stays off until Kaneo is updated, and the ask loop keeps asking`,
+  );
 
   log(
-    `v${RUNNER_VERSION} polling ${config.apiUrl} with ${config.hermesProvider}/${config.hermesModel} (${config.assessConcurrency} assess, ${config.github ? config.shipConcurrency : 0} ship, ${config.github ? 1 : 0} start)`,
+    `v${RUNNER_VERSION} polling ${config.apiUrl} with ${config.hermesProvider}/${config.hermesModel} (${config.assessConcurrency} assess, ${config.github ? config.shipConcurrency : 0} ship, ${config.github ? 1 : 0} start, ${config.askConcurrency} ask)`,
   );
   await Promise.all(loops);
 }

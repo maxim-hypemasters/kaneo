@@ -22,6 +22,7 @@ import { featureWorkspaceKey } from "@/hooks/queries/feature/use-feature-workspa
 import { projectDocumentCommentsKey } from "@/hooks/queries/document-comment/document-comment-keys";
 import { projectDocumentsKey } from "@/hooks/queries/project-document/project-document-keys";
 import { projectLinksKey } from "@/hooks/queries/project-link/project-links-key";
+import type { TaskAgent } from "@/fetchers/agent/get-task-agent";
 import { agentKeys } from "@/hooks/queries/agent/agent-keys";
 import { invalidateTestCaseSuggestions } from "@/hooks/queries/agent/invalidate-test-case-suggestions";
 import {
@@ -181,6 +182,30 @@ export function useProjectWebSocket(projectId: string) {
           invalidateTestCaseSuggestions(queryClient);
         testCaseSuggestionsDirty = false;
       }, RELEASES_REFRESH_DELAY_MS);
+    }
+    // Hermes writes to a thread about once a second while he works. A fetch
+    // of it on its way is never cancelled for the next message, or a slow
+    // link would never finish one; messages that arrive meanwhile fetch it
+    // once more after that.
+    const chatsToRefreshAgain = new Set<string>();
+    function refreshChat(taskId: string | undefined) {
+      const queryKey = taskId ? agentKeys.chat(taskId) : agentKeys.chats;
+      const fetching = queryClient.isFetching({ queryKey }) > 0;
+      const refreshed = queryClient.invalidateQueries(
+        { queryKey },
+        { cancelRefetch: false },
+      );
+      const key = taskId ?? "";
+      if (!fetching || chatsToRefreshAgain.has(key)) return;
+      chatsToRefreshAgain.add(key);
+      void refreshed.finally(() => {
+        chatsToRefreshAgain.delete(key);
+        if (!disposed)
+          void queryClient.invalidateQueries(
+            { queryKey },
+            { cancelRefetch: false },
+          );
+      });
     }
     let workflowDirty = false;
     const milestoneOwnersDirty = new Set<string>();
@@ -444,6 +469,10 @@ export function useProjectWebSocket(projectId: string) {
             { queryKey: agentKeys.tasks },
             { cancelRefetch: false },
           );
+          void queryClient.invalidateQueries(
+            { queryKey: agentKeys.chats },
+            { cancelRefetch: false },
+          );
         }
         offlineSince = null;
         needsReconcile = true;
@@ -502,6 +531,23 @@ export function useProjectWebSocket(projectId: string) {
                 ? agentKeys.task(message.taskId)
                 : agentKeys.tasks,
             });
+            return;
+          }
+          // Only the thread refetches, from its newest entry on; the agent
+          // state has its own message. Except for a thread's first line: the
+          // agent state says whether there is a thread, which decides whether
+          // people who can't write to Hermes see it at all.
+          if (message.type === "TASK_AGENT_CHAT_UPDATED") {
+            refreshChat(message.taskId);
+            if (
+              message.taskId &&
+              queryClient.getQueryData<TaskAgent>(
+                agentKeys.task(message.taskId),
+              )?.chat.hasThread === false
+            )
+              void queryClient.invalidateQueries({
+                queryKey: agentKeys.task(message.taskId),
+              });
             return;
           }
           if (

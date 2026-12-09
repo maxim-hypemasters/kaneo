@@ -13,6 +13,8 @@ import {
 } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { AgentRunKind } from "../../agent/agent-types";
+import { settleTaskChat } from "../../agent/chat/settle-task-chat";
+import { sweepTaskChats } from "../../agent/chat/sweep-task-chats";
 import {
   MAX_RUN_ATTEMPTS,
   RUN_LEASE_MS,
@@ -30,15 +32,22 @@ import {
   workspaceAgentRunnerTable,
 } from "../../database/schema";
 import { buildRunContext } from "./build-run-context";
+import { cancelChatRuns } from "./cancel-chat-runs";
 import { failOutdatedShip } from "./fail-outdated-ship";
+import { loadChatContext } from "./load-chat-context";
+import { recordChatRunStart } from "./record-chat-run-start";
 
 const utcNow = sql`(now() AT TIME ZONE 'utc')`;
 const leaseEnd = sql`(now() AT TIME ZONE 'utc') + ${`${RUN_LEASE_MS} milliseconds`}::interval`;
 
-type RunnerReport = { runnerVersion?: string; canPush: boolean };
+export type RunnerReport = {
+  runnerVersion?: string;
+  canPush: boolean;
+  canChat: boolean;
+};
 
 // A change in what the runner can do is written at once, so Start offers a
-// draft pull request as soon as the runner can open one.
+// draft pull request, and the chat its composer, as soon as the runner can.
 async function markSeen(workspaceId: string, runner: RunnerReport) {
   await db
     .update(workspaceAgentRunnerTable)
@@ -46,6 +55,7 @@ async function markSeen(workspaceId: string, runner: RunnerReport) {
       lastSeenAt: utcNow,
       runnerVersion: runner.runnerVersion ?? null,
       canPush: runner.canPush,
+      canChat: runner.canChat,
     })
     .where(
       and(
@@ -57,6 +67,7 @@ async function markSeen(workspaceId: string, runner: RunnerReport) {
             sql`(now() AT TIME ZONE 'utc') - ${`${RUNNER_SEEN_THROTTLE_MS} milliseconds`}::interval`,
           ),
           ne(workspaceAgentRunnerTable.canPush, runner.canPush),
+          ne(workspaceAgentRunnerTable.canChat, runner.canChat),
         ),
       ),
     );
@@ -127,6 +138,7 @@ export async function claimRun(
       status: "failed",
       errorCode: "lease_expired",
       error: "The runner stopped reporting progress",
+      phase: null,
       leaseExpiresAt: null,
       finishedAt: utcNow,
     })
@@ -139,9 +151,15 @@ export async function claimRun(
     )
     .returning({ taskId: agentRunTable.taskId });
   for (const run of expired) {
+    await settleTaskChat(run.taskId);
     const loaded = await loadAgentTask(run.taskId);
     if (loaded) await publishAgentUpdate(run.taskId, loaded.task.projectId);
   }
+  // A runner that can't chat never takes asks or follow-ups, so they and
+  // their messages would wait for good.
+  if (!runner.canChat) await cancelChatRuns(allWorkspaceRuns(workspaceId));
+  // Messages whose run ended on a path that did not settle them.
+  await sweepTaskChats(workspaceId);
 
   // One assessment per task at a time, so an older one never lands last.
   const sibling = alias(agentRunTable, "sibling");
@@ -165,6 +183,13 @@ export async function claimRun(
           ),
         ),
         workspaceRuns(workspaceId),
+        // Asks and follow-ups read people's messages while they work.
+        runner.canChat
+          ? undefined
+          : and(
+              ne(agentRunTable.kind, "ask"),
+              eq(agentRunTable.followUp, false),
+            ),
         sql`not ${exists(
           db
             .select({ id: sibling.id })
@@ -193,6 +218,11 @@ export async function claimRun(
       attempts: sql`${agentRunTable.attempts} + 1`,
       leaseExpiresAt: leaseEnd,
       startedAt: sql`coalesce(${agentRunTable.startedAt}, ${utcNow})`,
+      chat: runner.canChat
+        ? sql`${agentRunTable.kind} in ('ask', 'ship')`
+        : false,
+      // A new attempt starts over.
+      phase: null,
     })
     .where(inArray(agentRunTable.id, candidate))
     .returning();
@@ -200,8 +230,13 @@ export async function claimRun(
 
   const context = await buildRunContext(run);
   if (!context) return null;
-  // Only Ship carries out the assessed text; Start works from any version.
-  if (run.kind === "ship" && context.inputHash !== run.inputHash) {
+  // Only Ship carries out the assessed text; Start works from any version,
+  // and a follow-up from what people said in the chat.
+  if (
+    run.kind === "ship" &&
+    !run.followUp &&
+    context.inputHash !== run.inputHash
+  ) {
     await failOutdatedShip(run, context.projectId);
     return null;
   }
@@ -212,9 +247,13 @@ export async function claimRun(
       .set({ inputHash: context.inputHash })
       .where(eq(agentRunTable.id, run.id));
   }
+  // Seeded before its own start line, which it has no use for.
+  const chat = run.chat ? await loadChatContext(run) : undefined;
+  if (run.chat) await recordChatRunStart(run, context.projectId);
   await publishAgentUpdate(run.taskId, context.projectId);
   return {
     run: { id: run.id, kind: run.kind, attempt: run.attempts },
-    context: context.payload,
+    // Absent for a run without chat, so an older runner sees what it knows.
+    context: chat ? { ...context.payload, chat } : context.payload,
   };
 }

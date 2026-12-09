@@ -32,6 +32,7 @@ export function useShipTask() {
     onSettled: (_data, _error, { taskId, projectId }) => {
       invalidateTaskStatusChange(queryClient, { id: taskId, projectId });
       void queryClient.invalidateQueries({ queryKey: agentKeys.task(taskId) });
+      void queryClient.invalidateQueries({ queryKey: agentKeys.chat(taskId) });
     },
   });
 }

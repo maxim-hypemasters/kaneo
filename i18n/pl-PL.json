@@ -5911,7 +5911,14 @@
 				"startFailed": "The runner couldn't open a draft pull request.",
 				"starting": "Opening a draft pull request…",
 				"startQueued": "Waiting for the runner to open a draft pull request…",
-				"startSucceeded": "The runner opened a draft pull request."
+				"startSucceeded": "The runner opened a draft pull request.",
+				"continuing": "Hermes is continuing the work…",
+				"finishing": "Hermes is pushing the work…",
+				"followUpQueued": "Queued for Hermes to continue the work…",
+				"followUpSucceeded": "Hermes updated the pull request.",
+				"needsInput": "Hermes stopped with questions for you.",
+				"noChanges": "Hermes replied without changing the code.",
+				"waitingReply": "Hermes is waiting for your reply"
 			},
 			"runnerOffline": "The runner is offline. Work starts when it reconnects.",
 			"sectionLabel": "AI agent",
@@ -5998,7 +6005,107 @@
 				"title": "Copy the prompt"
 			},
 			"shipMenuLabel": "More ways to start",
-			"startTask": "Start task"
+			"startTask": "Start task",
+			"chat": {
+				"announce": "Hermes: {{text}}",
+				"blockers": {
+					"archived": "Hermes doesn't take messages on archived tasks.",
+					"inTriage": "Accept this task from Triage before Hermes works on it again.",
+					"noRepository": "Set a repository in the project's AI agent settings so Hermes can continue the work.",
+					"runnerCannotChat": "Update the runner to chat with Hermes.",
+					"runnerMissing": "Set up a runner in workspace settings to chat with Hermes.",
+					"startInProgress": "The runner is opening a draft pull request. Send your message once it's open.",
+					"stopping": "Hermes is stopping. Send your message once he has stopped."
+				},
+				"composer": {
+					"counter": "{{used}} / {{max}}",
+					"label": "Message to Hermes",
+					"placeholder": "Ask Hermes about this task…",
+					"send": "Send",
+					"shortcut": "{{modifier}}+Enter sends.",
+					"tooLong": "Messages can be at most {{max}} characters."
+				},
+				"dropReason": {
+					"agentDisabled": "The AI agent was turned off for this project.",
+					"cancelled": "The run stopped before Hermes read it.",
+					"notDelivered": "Hermes's runs ended before he read it."
+				},
+				"empty": "No messages yet.",
+				"errors": {
+					"blocked": "Hermes can't take messages on this task right now",
+					"loadEarlier": "Couldn't load earlier messages",
+					"queueFull": "Too many messages are waiting for Hermes. Send yours once he has read them.",
+					"send": "Couldn't send your message"
+				},
+				"formerMember": "Former member",
+				"fullHeight": "Full height",
+				"hermes": "Hermes",
+				"hint": {
+					"answer": "Hermes answers from the task and the code, without changing anything.",
+					"followUp": "Starts follow-up work on the same branch and pull request. If nothing needs to change, Hermes just replies.",
+					"followUpOpenQuestions": "Starts follow-up work on the same branch and pull request. It doesn't answer the open questions; answer them under Open questions.",
+					"interrupt": "Hermes stops at his current step, reads your message and continues.",
+					"queued": "Hermes reads it when the run starts, or right after he pushes.",
+					"reply": "Your reply lets Hermes continue his work right away."
+				},
+				"jumpToLatest": "Jump to latest",
+				"loadError": "Couldn't load the chat.",
+				"loading": "Loading the chat…",
+				"loadingEarlier": "Loading earlier messages…",
+				"message": {
+					"notDelivered": "Not delivered",
+					"sendAgain": "Send again",
+					"sending": "Sending…",
+					"waiting": "Waiting for Hermes"
+				},
+				"messageSent": "Message sent",
+				"ranTools_few": "Ran {{count}} tools",
+				"ranTools_many": "Ran {{count}} tools",
+				"ranTools_one": "Ran {{count}} tool",
+				"ranTools_other": "Ran {{count}} tools",
+				"reading": "Hermes is reading…",
+				"showEarlier": "Show earlier messages",
+				"system": {
+					"answered": "Hermes finished answering",
+					"askCancelled": "Hermes stopped answering",
+					"askFailed": "Hermes couldn't answer",
+					"cancelled": "Hermes stopped before finishing",
+					"failed": "Hermes couldn't finish this work",
+					"finishing": "Hermes is pushing the work",
+					"interrupted_few": "Hermes paused to read {{count}} messages",
+					"interrupted_many": "Hermes paused to read {{count}} messages",
+					"interrupted_one": "Hermes paused to read {{count}} message",
+					"interrupted_other": "Hermes paused to read {{count}} messages",
+					"needsInput_few": "Hermes has {{count}} questions:",
+					"needsInput_many": "Hermes has {{count}} questions:",
+					"needsInput_one": "Hermes has a question:",
+					"needsInput_other": "Hermes has {{count}} questions:",
+					"noReply": "Hermes finished without a reply",
+					"pullRequestOpened": "Hermes opened pull request #{{number}}",
+					"pullRequestUpdated": "Pull request #{{number}} updated",
+					"pushed": "Hermes pushed his work",
+					"repliedWithoutChanges": "Hermes replied without changing the code",
+					"resumed": "Hermes continued",
+					"runRestarted": "The run started over (attempt {{attempt}})",
+					"runStartedAsk": "Hermes started reading the task and the code",
+					"runStartedFollowUp": "Hermes started follow-up work",
+					"runStartedShip": "Hermes started working on this task",
+					"sessionRestarted": "Hermes started a new session and checked the work so far",
+					"stoppedWithQuestions_few": "Hermes stopped with {{count}} open questions",
+					"stoppedWithQuestions_many": "Hermes stopped with {{count}} open questions",
+					"stoppedWithQuestions_one": "Hermes stopped with {{count}} open question",
+					"stoppedWithQuestions_other": "Hermes stopped with {{count}} open questions",
+					"truncated": "Hermes wrote more than the thread keeps, so the rest of this run isn't shown",
+					"waitingReply": "Waiting for your reply until {{time}}"
+				},
+				"threadLabel": "Messages with Hermes",
+				"title": "Chat with Hermes",
+				"toolFailed": "Failed",
+				"toolsLabel": "Tools Hermes ran",
+				"tryAgain": "Try again",
+				"refreshError": "Couldn't load the newest messages.",
+				"tryingAgain": "Trying again…"
+			}
 		}
 	},
 	"press": {

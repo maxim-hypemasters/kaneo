@@ -68,4 +68,98 @@ describe("startRunSession", () => {
     expect(run.stopReason()).toBe("cancelled");
     await run.end();
   });
+
+  it("stops when asked, as through the chat inbox, and keeps the first reason", async () => {
+    vi.useFakeTimers({ now: 1_000_000 });
+    const { run } = session(async () => ({ cancelRequested: false }));
+    expect(run.deadline).toBe(1_000_000 + 60 * 60_000);
+    run.stop("cancelled");
+    run.stop("timeout");
+    expect(run.stopReason()).toBe("cancelled");
+    expect(run.signal.aborted).toBe(true);
+    await run.end();
+  });
+
+  it("posts the thread so far before it reports a stop", async () => {
+    vi.useFakeTimers();
+    const kaneo = fakeKaneo();
+    const run = startRunSession(
+      kaneo.client,
+      { id: "run-1", attempt: 1 },
+      {
+        timeoutMs: 60 * 60_000,
+        redact: (text) => text,
+        shutdown: new AbortController().signal,
+        log: () => {},
+      },
+    );
+    expect(await run.reportStop()).toBe(false);
+    run.transcript.push({ kind: "hermes", body: "Half done." });
+    run.stop("cancelled");
+    expect(await run.reportStop()).toBe(true);
+    expect(kaneo.calls.map(([name]) => name)).toEqual([
+      "appendTranscript",
+      "fail",
+    ]);
+    await run.end();
+  });
+
+  it("reports a stop after 30 s though Kaneo never takes the thread", async () => {
+    vi.useFakeTimers();
+    const kaneo = fakeKaneo();
+    kaneo.client.appendTranscript = async () => {
+      throw new KaneoError(500, "{}");
+    };
+    const run = startRunSession(
+      kaneo.client,
+      { id: "run-1", attempt: 1 },
+      {
+        timeoutMs: 60 * 60_000,
+        redact: (text) => text,
+        shutdown: new AbortController().signal,
+        log: () => {},
+      },
+    );
+    run.transcript.push({ kind: "hermes", body: "Half done." });
+    run.stop("cancelled");
+    let reported = false;
+    void run.reportStop().then(() => {
+      reported = true;
+    });
+    await vi.advanceTimersByTimeAsync(29_999);
+    expect(reported).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(reported).toBe(true);
+    expect(kaneo.calls.map(([name]) => name)).toEqual(["fail"]);
+    let flushed = false;
+    run.transcript.push({ kind: "hermes", body: "More." });
+    void run.flushThread().then(() => {
+      flushed = true;
+    });
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(flushed).toBe(true);
+    await run.end();
+  });
+
+  it("stops writing the thread of a lost run", async () => {
+    vi.useFakeTimers();
+    const kaneo = fakeKaneo();
+    const shutdown = new AbortController();
+    const run = startRunSession(
+      kaneo.client,
+      { id: "run-1", attempt: 1 },
+      {
+        timeoutMs: 60 * 60_000,
+        redact: (text) => text,
+        shutdown: shutdown.signal,
+        log: () => {},
+      },
+    );
+    run.transcript.push({ kind: "hermes", body: "Half done." });
+    shutdown.abort();
+    expect(run.stopReason()).toBe("lost");
+    expect(await run.reportStop()).toBe(true);
+    expect(kaneo.calls).toEqual([]);
+    await run.end();
+  });
 });

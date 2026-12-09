@@ -10,6 +10,8 @@ function run(
     id: "r1",
     kind,
     status,
+    followUp: false,
+    phase: null,
     requestedBy: null,
     cancelRequested: false,
     result: null,

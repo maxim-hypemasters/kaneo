@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
     setQueryData: vi.fn(),
     getQueriesData: vi.fn().mockReturnValue([]),
     invalidateQueries: vi.fn(),
+    isFetching: vi.fn(),
     cancelQueries: vi.fn().mockResolvedValue(undefined),
   },
 }));
@@ -48,7 +49,9 @@ const invalidatedKeys = () =>
 beforeEach(() => {
   vi.useFakeTimers();
   vi.stubGlobal("WebSocket", Socket);
-  mocks.client.invalidateQueries.mockReset();
+  mocks.client.invalidateQueries.mockReset().mockResolvedValue(undefined);
+  mocks.client.isFetching.mockReset().mockReturnValue(0);
+  mocks.client.getQueryData.mockReset();
   // A board that is still loading queues board messages; agent state must
   // not wait behind it.
   mocks.client.getQueryState.mockReturnValue({ fetchStatus: "fetching" });
@@ -73,6 +76,84 @@ it("refreshes every task's agent state when the project settings change", async 
   await vi.advanceTimersByTimeAsync(1000);
 
   expect(invalidatedKeys()).toEqual([["task-agent"]]);
+});
+
+it("refreshes only that task's chat thread, not its agent state", async () => {
+  renderHook(() => useProjectWebSocket("p"));
+  Socket.current.message({ type: "TASK_AGENT_CHAT_UPDATED", taskId: "t1" });
+  await vi.advanceTimersByTimeAsync(1000);
+
+  expect(invalidatedKeys()).toEqual([["task-agent-chat", "t1"]]);
+});
+
+it("never cancels a thread fetch on its way, and fetches once more after it", async () => {
+  let fetched = () => {};
+  mocks.client.isFetching.mockReturnValue(1);
+  mocks.client.invalidateQueries.mockReturnValueOnce(
+    new Promise<void>((done) => {
+      fetched = done;
+    }),
+  );
+  renderHook(() => useProjectWebSocket("p"));
+  // Hermes works: a message about every second, while one fetch is slow.
+  for (let message = 0; message < 3; message += 1)
+    Socket.current.message({ type: "TASK_AGENT_CHAT_UPDATED", taskId: "t1" });
+  await vi.advanceTimersByTimeAsync(1000);
+  expect(mocks.client.invalidateQueries).toHaveBeenCalledTimes(3);
+
+  mocks.client.isFetching.mockReturnValue(0);
+  fetched();
+  await vi.advanceTimersByTimeAsync(0);
+
+  expect(invalidatedKeys()).toEqual(
+    Array.from({ length: 4 }, () => ["task-agent-chat", "t1"]),
+  );
+  for (const [, options] of mocks.client.invalidateQueries.mock.calls)
+    expect(options).toEqual({ cancelRefetch: false });
+});
+
+it("refreshes the agent state for a thread's first line, which shows the thread to readers", async () => {
+  const cached = (hasThread: boolean) => (key: readonly unknown[]) =>
+    key[0] === "task-agent" ? { chat: { hasThread } } : undefined;
+  mocks.client.getQueryData.mockImplementation(cached(false));
+  renderHook(() => useProjectWebSocket("p"));
+  Socket.current.message({ type: "TASK_AGENT_CHAT_UPDATED", taskId: "t1" });
+  await vi.advanceTimersByTimeAsync(1000);
+
+  expect(invalidatedKeys()).toEqual([
+    ["task-agent-chat", "t1"],
+    ["task-agent", "t1"],
+  ]);
+
+  mocks.client.invalidateQueries.mockClear();
+  mocks.client.getQueryData.mockImplementation(cached(true));
+  Socket.current.message({ type: "TASK_AGENT_CHAT_UPDATED", taskId: "t1" });
+  await vi.advanceTimersByTimeAsync(1000);
+
+  expect(invalidatedKeys()).toEqual([["task-agent-chat", "t1"]]);
+});
+
+it("refreshes every chat thread for a chat message without a task", async () => {
+  renderHook(() => useProjectWebSocket("p"));
+  Socket.current.message({ type: "TASK_AGENT_CHAT_UPDATED" });
+  await vi.advanceTimersByTimeAsync(1000);
+
+  expect(invalidatedKeys()).toEqual([["task-agent-chat"]]);
+});
+
+it("refreshes agent state and chat threads after reconnecting, keeping fetches on their way", async () => {
+  renderHook(() => useProjectWebSocket("p"));
+  Socket.current.onopen?.();
+  Socket.current.onclose?.();
+  await vi.advanceTimersByTimeAsync(1000);
+  mocks.client.invalidateQueries.mockClear();
+  Socket.current.onopen?.();
+
+  for (const queryKey of [["task-agent"], ["task-agent-chat"]])
+    expect(mocks.client.invalidateQueries).toHaveBeenCalledWith(
+      { queryKey },
+      { cancelRefetch: false },
+    );
 });
 
 it("refreshes the task views offering test cases when test cases change", async () => {

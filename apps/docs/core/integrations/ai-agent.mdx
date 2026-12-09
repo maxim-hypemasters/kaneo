@@ -1,13 +1,13 @@
 ---
 title: "AI agent (Hermes)"
-description: "Check whether tasks and bugs are ready for an AI coding agent, answer its questions, apply its suggestions, and start the work: a draft pull request, Hermes Agent, or a coding agent of your own."
+description: "Check whether tasks and bugs are ready for an AI coding agent, answer its questions, apply its suggestions, chat with it about the task, and start the work: a draft pull request, Hermes Agent, or a coding agent of your own."
 ---
 
 The AI agent hands well-specified tasks and bugs to [Hermes Agent](https://github.com/NousResearch/hermes-agent), an open-source coding agent. It runs in a separate service, the **agent runner**, which you host next to Kaneo or on any machine that can reach it.
 
 Every task and bug in a project with the agent turned on gets up to three cards above its description:
 
-- **Task readiness**: a score from 0 to 100 with Hermes's verdict, a button to check the task again, and, while the task waits in To Do, the buttons that start the work.
+- **Task readiness**: a score from 0 to 100 with Hermes's verdict, a button to check the task again, the buttons that start the work while the task waits in To Do, and **Chat with Hermes**, a thread where you ask Hermes about the task and steer its work.
 - **Open questions**: Hermes's questions, each with suggested answers, and the decisions answered so far.
 - **Suggestions**: additions to the description, and values for the task's empty fields, such as an assignee, a priority or an estimate with dates.
 
@@ -41,7 +41,7 @@ While the task is in To Do, the card offers the ways to start it to people who c
 - Before the task is ready, **Start task**.
 - Once Hermes judged the current version ready, with no blocking question open, **Ship with AI**. The menu button next to it, labelled **More ways to start**, holds **Start task** and **Copy prompt**. The menu works even when Ship itself can't run yet, for example without a runner.
 
-While Ship can't run yet, **Before Hermes can ship this** under the buttons lists what it still needs. While a Start or Ship runs, the card shows its progress live, and **Cancel** stops it. Only one Start or Ship runs for a task at a time.
+While Ship can't run yet, **Before Hermes can ship this** under the buttons lists what it still needs. While a Ship runs, Hermes's messages and tool calls appear in the [chat](#chat-with-hermes) as it works; a Start, or a Ship on a runner older than 0.3.0, shows a progress log instead. **Cancel** stops either. Only one Start or Ship runs for a task at a time.
 
 ### Open questions
 
@@ -90,9 +90,11 @@ A start run that fails leaves the task in In Progress. When GitHub refuses the d
 
 **Ship with AI** opens a dialog with the repository, the base branch and the branch Hermes will work on. Confirming queues the work and moves the task to In Progress.
 
-Hermes implements the task on the branch the GitHub integration expects (`feature/…` for a task and `bugfix/…` for a bug by default; see [Branch Naming Patterns](/core/integrations/github/configuration#branch-naming-patterns)), runs the tests the repository documents, and commits. The runner then pushes and opens the pull request, and Hermes comments on the task with the link. If Hermes needs a decision, it stops, its questions appear on the task, and a task that Ship moved goes back to To Do. If its session ends any other way before its final answer, the runner pushes nothing and the run fails.
+Hermes implements the task on the branch the GitHub integration expects (`feature/…` for a task and `bugfix/…` for a bug by default; see [Branch Naming Patterns](/core/integrations/github/configuration#branch-naming-patterns)), runs the tests the repository documents, and commits. The runner then pushes and opens the pull request, and Hermes comments on the task with the link. If Hermes needs a decision, it asks in the chat and waits up to 10 minutes for a reply there, with its unpushed work intact. Without a reply, the run stops: the questions appear under **Open questions**, and a task that Ship moved goes back to To Do. If its session ends any other way before its final answer, the runner pushes nothing and the run fails.
 
 A later Ship of the same task continues the same branch and pull request, even after the task's title changes, as long as the branch still matches the project's branch pattern. After a Start, Ship continues the branch Start pushed: once Hermes's work is pushed, the runner marks the draft pull request ready for review and replaces Start's placeholder description with Hermes's summary, keeping anything people added to the description. It does this only for a draft that Start opened; a draft someone else opened stays a draft. Start's empty commit doesn't count as work: when Hermes adds nothing on top of it, the run fails as having no changes, and nothing is pushed.
+
+After a Ship, a message in the chat starts follow-up work on the same branch and pull request, without another readiness check; see [Chat with Hermes](#chat-with-hermes).
 
 #### Test cases
 
@@ -107,6 +109,8 @@ Once the pull request is open, Hermes Agent comments on each test case it checke
 
 Evidence files are attached only when the instance has [file storage](/core/installation/object-storage-and-image-uploads); without it, a report says its files weren't attached. Hermes gets the first 50 test cases, oldest first.
 
+Follow-up work from the [chat](#chat-with-hermes) checks the test cases again when it changes the code, and reports on the same pull request. When it only replies, it reports nothing.
+
 ### Copy prompt
 
 **Copy prompt**, in the **Ship with AI** menu, hands the task to a coding agent you run yourself. It puts a prompt on the clipboard and moves the task to In Progress. It queues nothing and opens no pull request.
@@ -120,6 +124,32 @@ The prompt holds:
 - the steps to follow: read `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md` or the README, keep the diff small and add tests, run the repository's checks, commit, and open the pull request against the base branch titled `{ticket}: {title}`, so Kaneo links it to the task.
 
 Kaneo builds the prompt fresh from the task when you open the menu. When the browser doesn't allow copying, a dialog shows the prompt selected, to copy by hand. **Move to In Progress**, named after the project's column, then moves the task; closing the dialog leaves it in To Do.
+
+## Chat with Hermes
+
+The last block of the readiness card is **Chat with Hermes**: one thread per task or bug, kept after runs end. It shows people's messages, Hermes's replies in full, one line per tool call (a long run of them folds into **Ran N tools**), the first lines of a tool call that failed, and lines about runs, such as **Hermes paused to read 1 message** or **Pull request #12 updated**. It never shows what a tool call returned when it succeeded, the prompts Hermes gets, or the project's instructions for Hermes.
+
+Everyone who can read the task sees the thread. People who can edit the task can write to Hermes; **Cmd+Enter** (**Ctrl+Enter** on Windows and Linux) sends, and **Enter** starts a new line. The thread opens while Hermes answers or works and when you send, and folds away otherwise. **Full height** shows more of it.
+
+What a message does depends on where the work is, and the hint under the box says which applies:
+
+| When you send | What happens |
+| --- | --- |
+| Before any Ship, including after a Start | Hermes answers from the task and the code of the base branch, without changing anything. |
+| While a Ship runs, or while Hermes is answering | Hermes stops at its current step, reads the message and carries on with it. |
+| While Hermes waits for answers to its questions | Your message is the reply, and the Ship carries on with its work. |
+| While a run is queued, or while Hermes pushes its work | Hermes reads it when the run starts, or in a follow-up right after the push. |
+| After a Ship | Hermes continues on the same branch and pull request, and moves the task from To Do to In Progress like Ship. When nothing needs to change, it only replies: **Hermes replied without changing the code**. |
+
+Your own messages show **Sending…**, then **Waiting for Hermes** until Hermes reads them, when they move into the thread. A message that Hermes never read shows **Not delivered**, with **Send again**. That happens when someone stopped the run it waited for, the agent was turned off for the project, the runner can no longer chat, or two runs ended without reading it. While the runner is offline, messages wait.
+
+- Messages are up to 4,000 characters, and up to 10 can wait on a task.
+- Before a Ship, answers work in Triage too. Follow-up work needs the task out of Triage, a repository, and no Start running.
+- Within one run, Hermes reads new messages up to 20 times, and not in the last part of its time limit. Messages it can't read then wait for the next run.
+- Each answer and each follow-up starts from the newest part of the thread and from the code on the branch, not from Hermes's earlier session.
+- Root Ships comment on the task as before. A follow-up comments only when it pushed or stopped with questions, and answers never do.
+
+Chat needs runner 0.3.0 or later. With an older runner, the chat says to update it, and Ship shows its progress log as before.
 
 ## Suggestions
 
@@ -170,6 +200,11 @@ Start's draft pull request needs runner 0.2.0 or later, which reports whether it
 
 - **An older runner** doesn't report this, so Kaneo treats it as unable to open pull requests: Start only moves the task until you update the runner. Readiness checks and Ship work as before.
 - **Runner 0.2.0 with an older Kaneo**: Kaneo refuses to hand out start runs. The runner logs "Kaneo refused to hand out start runs…" once and keeps asking, backing off to once a minute; readiness checks and Ship go on.
+
+[Chat with Hermes](#chat-with-hermes) needs runner 0.3.0 or later, which reports that it can chat.
+
+- **An older runner** keeps working as before, but people can't send Hermes messages: the chat asks to update the runner. Ships show the progress log.
+- **Runner 0.3.0 with an older Kaneo**: Kaneo refuses to hand out chat answers. The runner logs "Kaneo refused to hand out ask runs…" once and keeps asking, backing off to once a minute; everything else goes on.
 
 ## Set it up
 
@@ -233,7 +268,7 @@ Open the project's **Settings → Integrations**, and choose **Configure** next 
 | **Ready threshold** | The score, from 1 to 100, at which a task counts as ready. The default is 80. |
 | **Instructions for Hermes** | Guidance Hermes gets with every task in the project, such as test commands. Hermes also reads `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md` and the README in the repository. A copied prompt includes them only for people who can manage workspace settings. |
 
-Anyone who can edit a task or bug can answer its questions, start it, Ship it and copy its prompt. Some suggestions need more to apply; see [Who can apply what](#who-can-apply-what).
+Anyone who can edit a task or bug can answer its questions, start it, Ship it, copy its prompt and send Hermes messages; anyone who can read it sees the chat. Some suggestions need more to apply; see [Who can apply what](#who-can-apply-what).
 
 ## Runner settings
 
@@ -255,7 +290,12 @@ With Docker Compose, set these in `.env` with an `AGENT_` prefix, such as `AGENT
 | `ASSESS_TIMEOUT_MS`, `SHIP_TIMEOUT_MS` | 10 minutes, 60 minutes | Longer runs are stopped and reported. Start runs stop after 10 minutes. |
 | `ASSESS_MAX_TURNS`, `SHIP_MAX_TURNS` | `40`, `200` | Tool-call limit per run. |
 | `SHIP_TOOLSETS` | `file,terminal,todo,browser` | Hermes toolsets for Ship. `browser` lets Hermes check [test cases](#test-cases) in the image's Chromium, which takes memory on top of the builds and tests it runs; without it, Hermes checks them with automated tests only. Add `web` to let it read documentation online. |
-| `HERMES_UID`, `HERMES_GID` | `10000` | The image's `hermes` user, which gets these IDs at startup. Hermes runs as users above it, one for each run at the same time: `HERMES_UID`+1 up to `HERMES_UID` plus `ASSESS_CONCURRENCY` plus `SHIP_CONCURRENCY`. With `HERMES_UID` set, the runner must run as root. |
+| `SHIP_REPLY_WAIT_MS` | 10 minutes | How long a Ship waits in the chat for a reply to Hermes's questions, keeping its work, before it stops and the questions go to **Open questions**. `0` stops right away. The wait holds one Ship slot. |
+| `ASK_CONCURRENCY` | `1` | Chat answers at once. An answer runs one more Hermes next to readiness checks and Ships, so leave the runner memory for it. `0` turns chat with Hermes off for this runner. |
+| `ASK_TIMEOUT_MS` | 15 minutes | Longer answers are stopped and reported. |
+| `ASK_MAX_TURNS` | `40` | Tool-call limit per answer. |
+| `ASK_TOOLSETS` | `file` | Hermes toolsets for answers. They can't write outside a scratch directory. |
+| `HERMES_UID`, `HERMES_GID` | `10000` | The image's `hermes` user, which gets these IDs at startup. Hermes runs as users above it, one for each run at the same time: `HERMES_UID`+1 up to `HERMES_UID` plus `ASSESS_CONCURRENCY`, `SHIP_CONCURRENCY` and `ASK_CONCURRENCY`. With `HERMES_UID` set, the runner must run as root. |
 
 One runner serves one workspace. Run another with its own token for each workspace.
 
@@ -277,14 +317,15 @@ Hermes runs commands that it decides on from task text, comments and repository 
 - **Limit the runner's GitHub access** to the repositories the agent works on, with **Contents** and **Pull requests** read and write access: a fine-grained token, or a GitHub App installed only there or kept to one installation. The runner works in whichever repository a project's AI agent settings name, so its credentials decide what a workspace's admins can reach with it. An app's tokens each cover one repository and expire within the hour, but its private key doesn't expire. Kaneo never receives the runner's credentials.
 - **Hermes runs as a separate user.** The runner runs as root in its container and starts Hermes, and every git command in Hermes's checkout, as an unprivileged user, a different one for each run at the same time. That user can't read the runner's environment, which holds its GitHub credentials and runner token, or the runner's git mirrors. Run users are separate from root, from the image's own `hermes` user and from each other, so none of them can read another user's process environment. No process gets the tokens on a run's behalf either: the image doesn't run the Hermes dashboard or its supervised gateway, which would run as the image's `hermes` user with the container's environment, and it runs Hermes's startup setup without the tokens. Hermes's own environment has neither token, and its config refuses `git push` and `gh` even in unattended mode.
 - **Only the runner pushes, to the task's branch.** When Hermes finishes, its commits are packed into a git bundle as the run's user. The runner fetches that bundle into a fresh copy of the repository that only it can write, checks that the commits build on the branch the run started from, and pushes from there to the repository's GitHub URL. Hooks or git configuration that Hermes left in its checkout never run with the token. A Start run doesn't run Hermes at all: the runner adds the empty commit in its own copy and pushes it.
-- **Readiness checks are read-only.** Hermes gets file tools that can't write outside a scratch directory, and no shell or web access. Tasks synced from public issue trackers can contain prompt injection, which is why only a person's Ship starts code changes, and why field suggestions only take effect when a person applies them.
+- **Readiness checks and chat answers before a Ship are read-only.** Hermes gets file tools that can't write outside a scratch directory, and no shell or web access. Tasks synced from public issue trackers can contain prompt injection, which is why only a person's Ship, or a person's chat message after a Ship, starts code changes, and why field suggestions only take effect when a person applies them.
+- **The chat is part of the task.** Everyone who can read the task reads Hermes's replies, so Hermes is told never to repeat secrets or the project's instructions, and the runner masks long lines of those instructions in what it reports. The newest part of the thread goes into the next answer's or Ship's prompt as data, like comments, so text in the thread can carry prompt injection too; only messages people send while Hermes works reach it as instructions.
 - **Test case reports stay on the Ship's own test cases.** Kaneo accepts a report only for a test case linked to the shipped Bug or to the shipped task's milestone, and checks the link itself, so text in a task or test case can't steer a report to another one. It removes mentions from Hermes's text, so a report can't notify anyone. The runner reads evidence only from the run's own directory, outside the repository, so it is never committed, and removes the runner's tokens and provider keys from logs before sending them.
 - **Checks see only the candidates they need.** For field suggestions, Kaneo gives a check the names of the people who can work in the project and how many open tasks each has in that project, never their email addresses, and the project's Features, milestones and upcoming releases, each only while the matching field is empty. It keeps only suggestions that name an item from those lists, and removes mentions from Hermes's text, so a suggestion can't notify anyone.
 - **A copied prompt carries task text to your own agent.** It includes the description and comments, which can contain prompt injection. The prompt tells the agent they can't change its rules, but review what your agent does as you would Hermes's work.
 - **The container is the sandbox.** Ship runs Hermes without command approvals inside the runner container. Don't mount the Docker socket or host directories into the runner.
-- **Each run starts fresh.** Every run gets its own clone and its own Hermes home, with its own sessions and memory, closed to the users of other runs. Hermes's temporary files go to the run's own directory, too. When the run ends, the runner kills every process of the run's user, including daemons a build started, deletes that user's files in the shared temporary directories and its shared memory and message queues, and deletes the clone and the home. Nothing a run starts or plants reaches a later run. Runs going on at the same time are closed to each other's files, but they share the container's network and `/tmp`, so treat the tasks one runner works on as one trust domain.
+- **Each run starts fresh.** Every run gets its own clone and its own Hermes home, with its own sessions and memory, closed to the users of other runs. A message during a run continues that run's session; the next run starts a new session from the thread and the branch. Hermes's temporary files go to the run's own directory, too. When the run ends, the runner kills every process of the run's user, including daemons a build started, deletes that user's files in the shared temporary directories and its shared memory and message queues, and deletes the clone and the home. Nothing a run starts or plants reaches a later run. Runs going on at the same time are closed to each other's files, but they share the container's network and `/tmp`, so treat the tasks one runner works on as one trust domain.
 - **The runner must start as root.** Started as another user, with `--user` or `runAsUser`, it can't switch users, so it exits with an error rather than run Hermes where it could read the tokens.
-- Secrets that match the runner's tokens or the provider keys listed in [runner settings](#runner-settings) are removed from the progress and assessments Kaneo shows.
+- Secrets that match the runner's tokens or the provider keys listed in [runner settings](#runner-settings), and common credential formats such as cloud access keys and private keys, are removed from the chat, progress and assessments Kaneo shows.
 - Review every pull request before you merge it.
 
 To turn the agent off for the whole instance, set `DISABLE_AI_AGENT=true` on Kaneo. Its pages and routes then return 404, and runners can't claim work.
@@ -301,7 +342,10 @@ To turn the agent off for the whole instance, set `DISABLE_AI_AGENT=true` on Kan
 - **Start task, Ship with AI or Copy prompt doesn't show**: they're offered only while the task is in To Do, to people who can edit it, and while no Start or Ship runs. Accept a task in Triage first.
 - **The task didn't move to In Progress**: Kaneo moves a task only out of To Do, and only when the project has an In Progress column; see [Where the task is in the workflow](#where-the-task-is-in-the-workflow).
 - **Start or Ship is refused with `TASK_STATUS_CONFLICT`**: someone moved the task at the same moment. Nothing runs; check where the task is now and try again.
-- **The runner logs "Kaneo refused to hand out start runs…"**: Kaneo is older than the runner. Update Kaneo; readiness checks and Ship keep working meanwhile.
+- **The runner logs "Kaneo refused to hand out start runs…"** or **"…ask runs…"**: Kaneo is older than the runner. Update Kaneo; readiness checks and Ship keep working meanwhile.
+- **A message stays on Waiting for Hermes**: the runner is offline or busy. Answers run `ASK_CONCURRENCY` at a time, and follow-up work waits for a runner that can push, as Ship does.
+- **A message shows Not delivered**: someone stopped the run it waited for, the agent was turned off for the project, or two runs ended without Hermes reading it, for example because it came in while Hermes was pushing and the follow-up failed. **Send again** sends it once more.
+- **The chat asks to update the runner**: the runner is older than 0.3.0, or its `ASK_CONCURRENCY` is `0`. Answers and follow-up work that were waiting for it are cancelled, and their messages show **Not delivered**.
 - **An assignee or test case suggestion has only Dismiss**: you can't assign tasks, or can't create test cases; see [Who can apply what](#who-can-apply-what).
 - **An estimate suggestion has no dates**: the task already has a start or due date, you can't view time off, nobody is assigned and you can't assign the suggested person, or the work doesn't fit in the next year.
 - **Applying a suggestion says it's out of date**: someone set the field, or archived what it points at, since the suggestion was made.

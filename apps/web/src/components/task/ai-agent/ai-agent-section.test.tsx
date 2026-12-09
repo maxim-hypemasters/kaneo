@@ -6,12 +6,14 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 import getTaskAgent, { type TaskAgent } from "@/fetchers/agent/get-task-agent";
 import applyTaskAgentSuggestion from "@/fetchers/agent/apply-task-agent-suggestion";
 import cancelTaskShip from "@/fetchers/agent/cancel-task-ship";
+import getTaskAgentChat from "@/fetchers/agent/get-task-agent-chat";
 import getTaskAgentPrompt from "@/fetchers/agent/get-task-agent-prompt";
 import requestTaskAssessment from "@/fetchers/agent/request-task-assessment";
 import shipTask from "@/fetchers/agent/ship-task";
@@ -68,6 +70,13 @@ vi.mock("@/fetchers/agent/cancel-task-ship", () => ({ default: vi.fn() }));
 vi.mock("@/fetchers/agent/get-task-agent-prompt", () => ({
   default: vi.fn(),
 }));
+vi.mock("@/fetchers/agent/get-task-agent-chat", () => ({ default: vi.fn() }));
+vi.mock("@/hooks/queries/workspace/use-active-workspace", () => ({
+  default: () => ({ data: { slug: "acme" } }),
+}));
+vi.mock("@/fetchers/agent/send-task-agent-message", () => ({
+  default: vi.fn(),
+}));
 vi.mock("@/lib/copy-to-clipboard", () => ({ copyToClipboard: vi.fn() }));
 vi.mock("@/lib/toast", () => ({
   toast: { success: vi.fn(), error: vi.fn() },
@@ -108,7 +117,7 @@ function agent(overrides: Partial<TaskAgent> = {}): TaskAgent {
     assessScheduledAt: null,
     lastAssessFailure: null,
     clarifications: [],
-    runner: { configured: true, online: true },
+    runner: { configured: true, online: true, canChat: false },
     workflow: {
       todoStatus: "to-do",
       inProgress: { slug: "in-progress", name: "In Progress" },
@@ -123,6 +132,13 @@ function agent(overrides: Partial<TaskAgent> = {}): TaskAgent {
       activeRun: null,
       lastRun: null,
       events: [],
+    },
+    chat: {
+      hasThread: false,
+      answering: null,
+      mode: "answer",
+      blockers: [],
+      branch: null,
     },
     ...overrides,
   };
@@ -141,6 +157,8 @@ function run(
     id: "r1",
     kind,
     status,
+    followUp: false,
+    phase: null,
     requestedBy: null,
     cancelRequested: false,
     result: null,
@@ -368,6 +386,32 @@ it("shows the readiness, questions and suggestions as three cards", async () => 
   expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(3);
 });
 
+it("ends the readiness card with the chat, for people who can update the task", async () => {
+  vi.mocked(getTaskAgent).mockResolvedValue(agent());
+  const { rerender } = renderSection();
+
+  const card = (
+    await screen.findByRole("heading", { name: "tasks:aiAgent.readiness" })
+  ).closest("section");
+  if (!card) throw new Error("The readiness card is missing");
+  expect(
+    within(card).getByRole("heading", { name: "tasks:aiAgent.chat.title" }),
+  ).toBeInTheDocument();
+  expect(
+    within(card).getByRole("textbox", {
+      name: "tasks:aiAgent.chat.composer.label",
+    }),
+  ).toBeInTheDocument();
+  // Closed, the thread fetches nothing.
+  expect(getTaskAgentChat).not.toHaveBeenCalled();
+
+  state.canUpdate = false;
+  rerender(section());
+  expect(
+    screen.queryByRole("heading", { name: "tasks:aiAgent.chat.title" }),
+  ).toBeNull();
+});
+
 it("keeps suggestions after work started", async () => {
   vi.mocked(getTaskAgent).mockResolvedValue(
     agent({
@@ -509,7 +553,7 @@ it("says a runner is missing instead of checking forever", async () => {
     agent({
       assessment: null,
       assessing: true,
-      runner: { configured: false, online: false },
+      runner: { configured: false, online: false, canChat: false },
     }),
   );
   const { rerender } = renderSection();
@@ -854,7 +898,7 @@ it("keeps the menu when no runner can ship a ready task", async () => {
     agent({
       assessment: readyAssessment,
       autoAssess: false,
-      runner: { configured: false, online: false },
+      runner: { configured: false, online: false, canChat: false },
       start: {
         canStart: true,
         blockers: [],
@@ -898,7 +942,7 @@ it("describes a blocked Ship only by blockers the card lists", async () => {
     agent({
       assessment: readyAssessment,
       autoAssess: false,
-      runner: { configured: false, online: false },
+      runner: { configured: false, online: false, canChat: false },
       start: {
         canStart: true,
         blockers: [],

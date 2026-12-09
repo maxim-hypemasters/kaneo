@@ -7,6 +7,12 @@ export const agentKeys = {
   /** Under the task's key, so whatever refreshes the task's agent state
    * also marks its prompt outdated. */
   prompt: (taskId: string) => ["task-agent", taskId, "prompt"] as const,
+  /** Prefix of every task's chat thread. Apart from the agent state, so
+   * refreshing that never refetches a thread. */
+  chats: ["task-agent-chat"] as const,
+  chat: (taskId: string) => ["task-agent-chat", taskId] as const,
+  /** Mutation key: messages on their way to Hermes. */
+  chatSend: (taskId: string) => ["task-agent-chat", taskId, "send"] as const,
   /** Prefix of every project's settings, which report runnerConfigured. */
   allProjectSettings: ["agent", "project-settings"] as const,
   projectSettings: (projectId: string) =>

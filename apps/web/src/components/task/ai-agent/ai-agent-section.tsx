@@ -4,6 +4,7 @@ import { useTaskAgent } from "@/hooks/queries/agent/use-task-agent";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 import type Task from "@/types/task";
 import { AgentRunStatus } from "./agent-run-status";
+import { HermesChat } from "./chat/hermes-chat";
 import { CopyPromptDialog } from "./copy-prompt-dialog";
 import { QuestionsCard } from "./questions-card";
 import { ReadinessCard } from "./readiness-card";
@@ -100,6 +101,12 @@ export function AiAgentSection({ task }: AiAgentSectionProps) {
           agent={agent}
           canUpdate={canUpdate}
           statusRef={shipFlow.statusRef}
+        />
+        <HermesChat
+          taskId={task.id}
+          projectId={task.projectId}
+          agent={agent}
+          canUpdate={canUpdate}
         />
       </ReadinessCard>
       {showQuestions ? (

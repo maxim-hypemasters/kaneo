@@ -3,7 +3,7 @@ import { type ReactNode, useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { useStickToBottom } from "./use-stick-to-bottom";
+import { useStickToBottom } from "@/hooks/use-stick-to-bottom";
 
 type ConversationScrollerProps = {
   children: ReactNode;

@@ -183,8 +183,8 @@ gateway:
           port: 5173
 
 # Optional AI agent runner (Hermes Agent). It polls Kaneo for readiness
-# checks, Start (draft pull request) and Ship runs; nothing reaches it from
-# outside. Create a runner token in Workspace settings → AI agent, then put it
+# checks, chat answers, Start (draft pull request) and Ship runs; nothing
+# reaches it from outside. Create a runner token in Workspace settings → AI agent, then put it
 # in a Secret with the GitHub credentials that push branches and the model
 # provider key, for example:
 #   kubectl create secret generic kaneo-agent-runner \
@@ -207,6 +207,14 @@ agentRunner:
   apiUrl: ""
   model: anthropic/claude-sonnet-5.5
   provider: openrouter
+  # Other runner settings from the AI agent docs, for example:
+  # extraEnv:
+  #   # Chat answers Hermes gives at a time; 0 turns chat with Hermes off.
+  #   - name: ASK_CONCURRENCY
+  #     value: "1"
+  #   # How long a Ship waits for a reply to its questions; 0 doesn't wait.
+  #   - name: SHIP_REPLY_WAIT_MS
+  #     value: "600000"
   extraEnv: []
   resources: {}
   # The container must start as root: the runner stays root and runs Hermes

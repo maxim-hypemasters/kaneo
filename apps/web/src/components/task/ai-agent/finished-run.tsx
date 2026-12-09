@@ -20,7 +20,9 @@ export function FinishedRun({ run, events }: FinishedRunProps) {
   const { t } = useTranslation();
 
   if (run.status === "succeeded") {
-    const prUrl = run.result ? getExternalWebUrl(run.result.prUrl) : null;
+    const prUrl = run.result?.prUrl
+      ? getExternalWebUrl(run.result.prUrl)
+      : null;
     return (
       <div className="space-y-1 border-border/70 border-t px-2 pt-2 pb-1 text-sm">
         <p className="inline-flex flex-wrap items-center gap-1.5">

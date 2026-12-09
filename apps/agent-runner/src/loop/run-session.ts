@@ -1,6 +1,8 @@
+import { createTranscriptBuffer } from "../chat/transcript-buffer";
 import { KaneoError, type KaneoClient, type RunRef } from "../kaneo/client";
 import type { Redact } from "../redact";
 import { createEventBuffer } from "./event-buffer";
+import { reportStop } from "./report-stop";
 
 const FIRST_HEARTBEAT_MS = 2_000;
 const HEARTBEAT_MS = 30_000;
@@ -9,6 +11,9 @@ const HEARTBEAT_MS = 30_000;
 const LEASE_MS = 90_000;
 const LEASE_CHECK_MS = 5_000;
 const EVENT_INTERVAL_MS = 3_000;
+// The longest a run's final request waits for the thread before it, so a
+// thread Kaneo can't take never holds up the run's end.
+const FINAL_FLUSH_MS = 30_000;
 
 export type StopReason = "cancelled" | "timeout" | "lost";
 
@@ -22,10 +27,13 @@ function lostReason(error: unknown): string | null {
 }
 
 /**
- * Keeps a claimed run alive: heartbeats, batched progress, and one abort
- * signal for cancellation from Kaneo, the timeout, or a lost claim. A claim
- * is lost when Kaneo refuses the heartbeat, or when none has reached it for
- * long enough that another runner may take the run over.
+ * Keeps a claimed run alive: heartbeats, batched progress, the chat thread
+ * of a run that writes one, and one abort signal for cancellation from
+ * Kaneo, the timeout, or a lost claim. A claim is lost when Kaneo refuses
+ * the heartbeat, or when none has reached it for long enough that another
+ * runner may take the run over. The thread is flushed before each of the
+ * run's final requests, so it reaches Kaneo while the run is still going,
+ * waiting 30 s at most.
  */
 export function startRunSession(
   kaneo: KaneoClient,
@@ -38,11 +46,18 @@ export function startRunSession(
   },
 ) {
   const controller = new AbortController();
+  const deadline = Date.now() + options.timeoutMs;
+  const transcript = createTranscriptBuffer(
+    (entries) => kaneo.appendTranscript(run, entries),
+    { redact: options.redact, log: options.log },
+  );
   let stopReason: StopReason | null = null;
   const stop = (reason: StopReason, why?: string) => {
     if (stopReason) return;
     stopReason = reason;
     if (why) options.log(`Stopping run ${run.id}: ${why}`);
+    // A lost run's thread is no longer this attempt's to write.
+    if (reason === "lost") transcript.stop();
     controller.abort();
   };
 
@@ -86,10 +101,26 @@ export function startRunSession(
   return {
     signal: controller.signal,
     events,
+    transcript,
+    // When the timeout stops the run, in epoch milliseconds.
+    deadline,
     stopReason: () => stopReason,
+    stop,
+    /** Sends the thread so far before one of the run's final requests. */
+    flushThread: () => transcript.flush(FINAL_FLUSH_MS),
+    /**
+     * Ends a stopped run as reportStop does, after the thread so far.
+     * Returns false while the run is still going.
+     */
+    async reportStop(): Promise<boolean> {
+      if (!stopReason) return false;
+      await transcript.flush(FINAL_FLUSH_MS);
+      return reportStop(kaneo, run, { stopReason: () => stopReason });
+    },
     async end() {
       for (const timer of timers) clearTimeout(timer);
       options.shutdown.removeEventListener("abort", onShutdown);
+      transcript.stop();
       await events.close();
     },
   };

@@ -32,6 +32,25 @@ describe("runCommand", () => {
     expect(Date.now() - started).toBeLessThan(10_000);
   });
 
+  it("hands each line of stdout and stderr over as it comes", async () => {
+    const out: string[] = [];
+    const err: string[] = [];
+    const result = await runCommand(
+      "sh",
+      [
+        "-c",
+        "echo one; echo Session: abc >&2; printf 'two'; printf 'tail' >&2",
+      ],
+      {
+        onStdoutLine: (line) => out.push(line),
+        onStderrLine: (line) => err.push(line),
+      },
+    );
+    expect(out).toEqual(["one", "two"]);
+    expect(err).toEqual(["Session: abc", "tail"]);
+    expect(result.stderr).toBe("Session: abc\ntail");
+  });
+
   it("kills what a program left running in its group once it exits", async () => {
     const started = Date.now();
     const result = await runCommand("sh", ["-c", "sleep 30 & echo started"], {
