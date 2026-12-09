@@ -20,7 +20,7 @@ type ReadinessCardProps = {
   canManageSettings: boolean;
   /** Takes focus when the button that had it went away. */
   scoreRef: RefObject<HTMLHeadingElement | null>;
-  /** Start actions, Ship blockers and the run status. */
+  /** Start actions, Ship blockers, the run status and the chat with Hermes. */
   children?: ReactNode;
 };
 

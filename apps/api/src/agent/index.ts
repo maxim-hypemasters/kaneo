@@ -14,6 +14,13 @@ import {
   workspacePermissionChecker,
 } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
+import { sendChatMessageBody, taskChatQuery } from "./chat/chat-request";
+import {
+  sentChatMessageSchema,
+  taskAgentChatSchema,
+} from "./chat/chat-response";
+import { getTaskChat } from "./chat/get-task-chat";
+import { sendChatMessage } from "./chat/send-chat-message";
 import { applySuggestion } from "./controllers/apply-suggestion";
 import { cancelShip } from "./controllers/cancel-ship";
 import { dismissSuggestion } from "./controllers/dismiss-suggestion";
@@ -349,6 +356,72 @@ const agent = apiRouter<BaseVariables & { workspaceId: string }>()
       await cancelShip(c.req.valid("param").taskId);
       return c.json({ ok: true as const }, 200);
     },
+  )
+  .openapi(
+    createRoute({
+      method: "get",
+      operationId: "getTaskAgentChat",
+      path: "/task/{taskId}/chat",
+      tags,
+      summary: "Read the chat with Hermes",
+      description:
+        "The task's thread with Hermes, oldest first: messages he read, his replies, his tool calls and lines about his runs. Without a cursor, the latest page. `after` returns the entries after that id; when too many arrived, `reset` is true and the latest page comes back instead. `before` returns the page before that id. `messages` lists the messages waiting for him, and those dropped since the last one he read, except any sent again.",
+      middleware: [...readTask],
+      request: { params: taskIdParam, query: taskChatQuery },
+      responses: {
+        200: jsonResponse("The thread", taskAgentChatSchema),
+        ...taskErrors,
+        400: errorResponse(
+          "Invalid cursor, or AI_AGENT_NOT_WORK_ITEM for a feature",
+        ),
+      },
+    }),
+    async (c) => {
+      c.header("Cache-Control", "no-store");
+      return c.json(
+        await getTaskChat(c.req.valid("param").taskId, c.req.valid("query")),
+        200,
+      );
+    },
+  )
+  .openapi(
+    createRoute({
+      method: "post",
+      operationId: "sendTaskAgentMessage",
+      path: "/task/{taskId}/chat/messages",
+      tags,
+      summary: "Send Hermes a message",
+      description:
+        "Before the task was shipped, Hermes answers from the task and the code without changing anything. While a Ship or an answer runs, he stops at his current step, reads the message and continues; while he waits for answers to his questions, it is his reply. After a Ship, it starts follow-up work on the same branch and pull request, which moves the task out of To Do like Ship. `mode` says which applies. Sending the same `clientId` again returns the message already sent.",
+      middleware: [...changeTask],
+      request: { params: taskIdParam, body: json(sendChatMessageBody) },
+      responses: {
+        200: jsonResponse(
+          "The message, waiting for Hermes; for a repeated clientId, the message already sent, whatever became of it",
+          sentChatMessageSchema,
+        ),
+        ...changeErrors,
+        400: errorResponse(
+          "Invalid body, or AI_AGENT_NOT_WORK_ITEM for a feature",
+        ),
+        404: errorResponse(
+          "Task not found, AI_AGENT_CHAT_MESSAGE_NOT_FOUND for retryOf, or AI_AGENT_DISABLED",
+        ),
+        409: errorResponse(
+          "AI_AGENT_NOT_ENABLED, or AI_AGENT_CHAT_BLOCKED listing the blockers in issues",
+        ),
+        429: errorResponse("AI_AGENT_CHAT_QUEUE_FULL"),
+      },
+    }),
+    async (c) =>
+      c.json(
+        await sendChatMessage(
+          c.req.valid("param").taskId,
+          c.get("userId"),
+          c.req.valid("json"),
+        ),
+        200,
+      ),
   )
   .openapi(
     createRoute({

@@ -28,6 +28,7 @@ export async function finishRun(
       result: outcome.result ?? null,
       errorCode: outcome.errorCode ?? null,
       error: outcome.error ?? null,
+      phase: null,
       leaseExpiresAt: null,
       finishedAt: sql`(now() AT TIME ZONE 'utc')`,
     })

@@ -617,6 +617,13 @@
       "when": 1796737045660,
       "tag": "0087_google_sso_setting",
       "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "7",
+      "when": 1796855854902,
+      "tag": "0088_agent_chat",
+      "breakpoints": true
     }
   ]
 }

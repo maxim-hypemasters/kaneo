@@ -1,5 +1,6 @@
 import { createId } from "@paralleldrive/cuid2";
 import { eq } from "drizzle-orm";
+import { settleTaskChat } from "../../agent/chat/settle-task-chat";
 import { loadProjectAgentSetting } from "../../agent/controllers/load-project-agent-setting";
 import {
   postAgentComment,
@@ -71,12 +72,14 @@ export async function failRun(ref: RunnerRunRef, failure: Failure) {
       })
       .where(eq(taskAgentAssessmentTable.taskId, run.taskId));
   });
-  if (run.kind === "ship")
+  // Asks never comment; a follow-up only to leave its questions.
+  if (run.kind === "ship" && (!run.followUp || failure.code === "needs_input"))
     await postAgentComment({
       taskId: run.taskId,
       projectId: run.projectId,
       content: failureComment(failure),
     });
   if (failure.code === "needs_input") await restoreTaskToTodo(run);
+  await settleTaskChat(run.taskId);
   await publishAgentUpdate(run.taskId, run.projectId);
 }

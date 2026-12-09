@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import type { HermesUser } from "../isolation/hermes-user";
+import { lineSplitter } from "./line-splitter";
 
 export type CommandResult = { code: number; stdout: string; stderr: string };
 
@@ -46,6 +47,7 @@ export function runCommand(
     // Kills what the program left running in its group once it exits.
     killGroupOnExit?: boolean;
     onStdoutLine?: (line: string) => void;
+    onStderrLine?: (line: string) => void;
   } = {},
 ): Promise<CommandResult> {
   const limit = 1_000_000;
@@ -60,7 +62,9 @@ export function runCommand(
     });
     let stdout = "";
     let stderr = "";
-    let pending = "";
+    const stdoutLines = lineSplitter(options.onStdoutLine);
+    // Stdout's lines are records, kept whole; stderr's are only read.
+    const stderrLines = lineSplitter(options.onStderrLine, limit);
     const signalGroup = (signal: NodeJS.Signals) => {
       try {
         if (child.pid) process.kill(-child.pid, signal);
@@ -77,14 +81,11 @@ export function runCommand(
       child.once("exit", () => signalGroup("SIGKILL"));
     child.stdout.setEncoding("utf8").on("data", (chunk: string) => {
       if (stdout.length < limit) stdout += chunk;
-      if (!options.onStdoutLine) return;
-      pending += chunk;
-      const lines = pending.split("\n");
-      pending = lines.pop() ?? "";
-      for (const line of lines) options.onStdoutLine(line);
+      stdoutLines.push(chunk);
     });
     child.stderr.setEncoding("utf8").on("data", (chunk: string) => {
       if (stderr.length < limit) stderr += chunk;
+      stderrLines.push(chunk);
     });
     let drain: NodeJS.Timeout | undefined;
     let settled = false;
@@ -93,7 +94,8 @@ export function runCommand(
       settled = true;
       clearTimeout(drain);
       options.signal?.removeEventListener("abort", kill);
-      if (pending && options.onStdoutLine) options.onStdoutLine(pending);
+      stdoutLines.end();
+      stderrLines.end();
       const result = { code: code ?? (signal ? 128 : 1), stdout, stderr };
       if (options.check && result.code !== 0)
         reject(new CommandError([command, ...args].join(" "), result));

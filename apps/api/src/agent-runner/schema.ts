@@ -1,5 +1,12 @@
 import { AGENT_RUN_EVENT_KINDS, AGENT_RUN_KINDS } from "../agent/agent-types";
 import { runnerQuestionsSchema } from "../agent/assessment-schema";
+import { runnerSystemDataSchema } from "../agent/chat/chat-system-data";
+import { nulFreeString } from "../agent/chat/nul-free-string";
+import {
+  CHAT_ENTRY_MAX_CHARS,
+  CHAT_TOOL_LINE_MAX_CHARS,
+  CHAT_TRANSCRIPT_BATCH_MAX,
+} from "../agent/constants";
 import { z } from "../openapi";
 
 export const RUN_FAILURE_CODES = [
@@ -41,6 +48,10 @@ export const claimBody = z
       description:
         "The runner holds GitHub write credentials, so it can take start runs. Omitted counts as false.",
     }),
+    canChat: z.boolean().optional().openapi({
+      description:
+        "The runner writes the chat thread and reads people's messages while it works, so it can take ask runs and follow-up Ships. Omitted counts as false. A claim without it cancels the workspace's queued asks and follow-ups, and those whose runner is gone, since it would never take them; their messages are dropped as runner_cannot_chat.",
+    }),
   })
   .openapi("AgentRunnerClaimInput");
 
@@ -66,11 +77,59 @@ const httpsUrl = z
 
 export const shipResultBody = z
   .object({
-    prUrl: httpsUrl,
+    prUrl: httpsUrl
+      .optional()
+      .openapi({ description: "Required unless pushed is false" }),
     branch: z.string().trim().min(1).max(250),
     summary: z.string().trim().max(8000),
+    pushed: z.boolean().optional().openapi({
+      description:
+        "False when a follow-up Ship changed nothing, so nothing was pushed and no pull request is linked. Omitted counts as true.",
+    }),
+  })
+  .refine((result) => result.pushed === false || result.prUrl !== undefined, {
+    message: "prUrl is required unless pushed is false",
+    path: ["prUrl"],
   })
   .openapi("AgentShipResultInput");
+
+const seq = z.number().int().min(0).max(1_000_000).openapi({
+  description:
+    "Numbers the attempt's entries from 0; an entry already recorded is skipped, so a retried post is safe",
+});
+
+export const transcriptEntrySchema = z.discriminatedUnion("kind", [
+  z.object({
+    seq,
+    kind: z.literal("hermes"),
+    body: nulFreeString().min(1).max(CHAT_ENTRY_MAX_CHARS),
+    continued: z.boolean().optional().openapi({
+      description: "Continues the previous Hermes entry",
+    }),
+  }),
+  z.object({
+    seq,
+    kind: z.enum(["tool", "tool_failed"]),
+    body: nulFreeString().min(1).max(CHAT_TOOL_LINE_MAX_CHARS),
+  }),
+  z.object({
+    seq,
+    kind: z.literal("system"),
+    body: nulFreeString().max(CHAT_TOOL_LINE_MAX_CHARS).default(""),
+    system: runnerSystemDataSchema,
+  }),
+]);
+
+export type TranscriptEntry = z.infer<typeof transcriptEntrySchema>;
+
+export const transcriptBody = z
+  .object({
+    entries: z
+      .array(transcriptEntrySchema)
+      .min(1)
+      .max(CHAT_TRANSCRIPT_BATCH_MAX),
+  })
+  .openapi("AgentRunTranscriptInput");
 
 export const testCaseReportParams = runIdParam.extend({
   testCaseId: z

@@ -3,6 +3,7 @@ import db from "../../database";
 import { agentRunTable } from "../../database/schema";
 import { agentError } from "../agent-error";
 import { WORK_RUN_KINDS } from "../agent-types";
+import { settleTaskChat } from "../chat/settle-task-chat";
 import { cancelAbandonedRuns } from "./cancel-abandoned-runs";
 import { loadAgentTask } from "./load-agent-task";
 import { publishAgentUpdate } from "./publish-agent-update";
@@ -28,8 +29,10 @@ export async function cancelShip(taskId: string) {
     .set({ status: "cancelled", finishedAt: utcNow, errorCode: "cancelled" })
     .where(and(work, eq(agentRunTable.status, "queued")))
     .returning({ movedTask: agentRunTable.movedTask });
-  if (queued) await restoreTaskToTodo({ taskId, projectId, ...queued });
-  else {
+  if (queued) {
+    await restoreTaskToTodo({ taskId, projectId, ...queued });
+    await settleTaskChat(taskId);
+  } else {
     if ((await cancelAbandonedRuns(work)).length) return;
     const [running] = await db
       .update(agentRunTable)

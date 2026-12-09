@@ -17,10 +17,12 @@ export function useCancelTaskShip() {
       toast.error(t("tasks:aiAgent.errors.cancel"));
     },
     // Cancelling a queued run moves the task back to To Do, and the window
-    // that cancelled gets no websocket message for its own edit.
+    // that cancelled gets no websocket message for its own edit. The chat
+    // messages that waited for the run are dropped.
     onSettled: (_data, _error, { taskId, projectId }) => {
       invalidateTaskStatusChange(queryClient, { id: taskId, projectId });
       void queryClient.invalidateQueries({ queryKey: agentKeys.task(taskId) });
+      void queryClient.invalidateQueries({ queryKey: agentKeys.chat(taskId) });
     },
   });
 }

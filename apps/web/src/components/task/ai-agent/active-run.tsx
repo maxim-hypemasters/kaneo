@@ -1,4 +1,4 @@
-import { Loader2Icon } from "lucide-react";
+import { Loader2Icon, MessageCircleQuestionIcon } from "lucide-react";
 import type { RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -43,10 +43,17 @@ export function ActiveRun({
           tabIndex={-1}
           className="inline-flex min-w-0 flex-1 items-center gap-1.5 rounded-sm font-medium text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <Loader2Icon
-            aria-hidden="true"
-            className="size-4 shrink-0 animate-spin text-muted-foreground"
-          />
+          {run.phase === "waiting_reply" ? (
+            <MessageCircleQuestionIcon
+              aria-hidden="true"
+              className="size-4 shrink-0 text-muted-foreground"
+            />
+          ) : (
+            <Loader2Icon
+              aria-hidden="true"
+              className="size-4 shrink-0 animate-spin text-muted-foreground"
+            />
+          )}
           {t(runStatusKey(run))}
         </p>
         {canUpdate ? (
@@ -69,6 +76,7 @@ export function ActiveRun({
           {t("tasks:aiAgent.runnerOffline")}
         </p>
       ) : null}
+      {/* Shows nothing for a run that chats: it writes the thread below. */}
       <AgentRunLog events={events} />
     </div>
   );

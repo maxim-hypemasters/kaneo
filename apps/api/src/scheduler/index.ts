@@ -1,3 +1,4 @@
+import { pruneAgentChat } from "../agent/prune-agent-chat";
 import { pruneAgentRuns } from "../agent/prune-agent-runs";
 import { retryStorageCleanup } from "../storage/cleanup-queue";
 import { cleanupDraftUploads } from "./draft-upload-cleanup";
@@ -94,7 +95,10 @@ export function initializeScheduler(): void {
     new Cron(
       "41 * * * *",
       { protect: true },
-      withCheckIn("agent-run-prune", pruneAgentRuns),
+      withCheckIn("agent-run-prune", async () => {
+        await pruneAgentRuns();
+        await pruneAgentChat();
+      }),
     ),
   );
   console.log(

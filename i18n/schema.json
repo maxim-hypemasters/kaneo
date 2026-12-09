@@ -20514,6 +20514,27 @@
 								},
 								"startCancelled": {
 									"type": "string"
+								},
+								"followUpQueued": {
+									"type": "string"
+								},
+								"continuing": {
+									"type": "string"
+								},
+								"waitingReply": {
+									"type": "string"
+								},
+								"finishing": {
+									"type": "string"
+								},
+								"followUpSucceeded": {
+									"type": "string"
+								},
+								"noChanges": {
+									"type": "string"
+								},
+								"needsInput": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -20531,7 +20552,14 @@
 								"starting",
 								"startSucceeded",
 								"startFailed",
-								"startCancelled"
+								"startCancelled",
+								"followUpQueued",
+								"continuing",
+								"waitingReply",
+								"finishing",
+								"followUpSucceeded",
+								"noChanges",
+								"needsInput"
 							]
 						},
 						"toast": {
@@ -20666,6 +20694,412 @@
 								"notStartable",
 								"copyPrompt"
 							]
+						},
+						"chat": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"fullHeight": {
+									"type": "string"
+								},
+								"threadLabel": {
+									"type": "string"
+								},
+								"loading": {
+									"type": "string"
+								},
+								"loadError": {
+									"type": "string"
+								},
+								"tryAgain": {
+									"type": "string"
+								},
+								"tryingAgain": {
+									"type": "string"
+								},
+								"refreshError": {
+									"type": "string"
+								},
+								"empty": {
+									"type": "string"
+								},
+								"showEarlier": {
+									"type": "string"
+								},
+								"loadingEarlier": {
+									"type": "string"
+								},
+								"jumpToLatest": {
+									"type": "string"
+								},
+								"reading": {
+									"type": "string"
+								},
+								"hermes": {
+									"type": "string"
+								},
+								"formerMember": {
+									"type": "string"
+								},
+								"announce": {
+									"type": "string"
+								},
+								"messageSent": {
+									"type": "string"
+								},
+								"toolsLabel": {
+									"type": "string"
+								},
+								"ranTools_one": {
+									"type": "string"
+								},
+								"ranTools_zero": {
+									"type": "string"
+								},
+								"ranTools_two": {
+									"type": "string"
+								},
+								"ranTools_few": {
+									"type": "string"
+								},
+								"ranTools_many": {
+									"type": "string"
+								},
+								"ranTools_other": {
+									"type": "string"
+								},
+								"toolFailed": {
+									"type": "string"
+								},
+								"message": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"sending": {
+											"type": "string"
+										},
+										"waiting": {
+											"type": "string"
+										},
+										"notDelivered": {
+											"type": "string"
+										},
+										"sendAgain": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"sending",
+										"waiting",
+										"notDelivered",
+										"sendAgain"
+									]
+								},
+								"dropReason": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"cancelled": {
+											"type": "string"
+										},
+										"notDelivered": {
+											"type": "string"
+										},
+										"agentDisabled": {
+											"type": "string"
+										}
+									},
+									"required": ["cancelled", "notDelivered", "agentDisabled"]
+								},
+								"composer": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"label": {
+											"type": "string"
+										},
+										"placeholder": {
+											"type": "string"
+										},
+										"send": {
+											"type": "string"
+										},
+										"shortcut": {
+											"type": "string"
+										},
+										"counter": {
+											"type": "string"
+										},
+										"tooLong": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"label",
+										"placeholder",
+										"send",
+										"shortcut",
+										"counter",
+										"tooLong"
+									]
+								},
+								"hint": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"answer": {
+											"type": "string"
+										},
+										"interrupt": {
+											"type": "string"
+										},
+										"reply": {
+											"type": "string"
+										},
+										"queued": {
+											"type": "string"
+										},
+										"followUp": {
+											"type": "string"
+										},
+										"followUpOpenQuestions": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"answer",
+										"interrupt",
+										"reply",
+										"queued",
+										"followUp",
+										"followUpOpenQuestions"
+									]
+								},
+								"blockers": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"runnerMissing": {
+											"type": "string"
+										},
+										"runnerCannotChat": {
+											"type": "string"
+										},
+										"archived": {
+											"type": "string"
+										},
+										"stopping": {
+											"type": "string"
+										},
+										"inTriage": {
+											"type": "string"
+										},
+										"noRepository": {
+											"type": "string"
+										},
+										"startInProgress": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"runnerMissing",
+										"runnerCannotChat",
+										"archived",
+										"stopping",
+										"inTriage",
+										"noRepository",
+										"startInProgress"
+									]
+								},
+								"system": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"interrupted_one": {
+											"type": "string"
+										},
+										"interrupted_zero": {
+											"type": "string"
+										},
+										"interrupted_two": {
+											"type": "string"
+										},
+										"interrupted_few": {
+											"type": "string"
+										},
+										"interrupted_many": {
+											"type": "string"
+										},
+										"interrupted_other": {
+											"type": "string"
+										},
+										"resumed": {
+											"type": "string"
+										},
+										"finishing": {
+											"type": "string"
+										},
+										"needsInput_one": {
+											"type": "string"
+										},
+										"needsInput_zero": {
+											"type": "string"
+										},
+										"needsInput_two": {
+											"type": "string"
+										},
+										"needsInput_few": {
+											"type": "string"
+										},
+										"needsInput_many": {
+											"type": "string"
+										},
+										"needsInput_other": {
+											"type": "string"
+										},
+										"waitingReply": {
+											"type": "string"
+										},
+										"noReply": {
+											"type": "string"
+										},
+										"sessionRestarted": {
+											"type": "string"
+										},
+										"runStartedAsk": {
+											"type": "string"
+										},
+										"runStartedShip": {
+											"type": "string"
+										},
+										"runStartedFollowUp": {
+											"type": "string"
+										},
+										"runRestarted": {
+											"type": "string"
+										},
+										"answered": {
+											"type": "string"
+										},
+										"repliedWithoutChanges": {
+											"type": "string"
+										},
+										"pullRequestOpened": {
+											"type": "string"
+										},
+										"pullRequestUpdated": {
+											"type": "string"
+										},
+										"pushed": {
+											"type": "string"
+										},
+										"stoppedWithQuestions_one": {
+											"type": "string"
+										},
+										"stoppedWithQuestions_zero": {
+											"type": "string"
+										},
+										"stoppedWithQuestions_two": {
+											"type": "string"
+										},
+										"stoppedWithQuestions_few": {
+											"type": "string"
+										},
+										"stoppedWithQuestions_many": {
+											"type": "string"
+										},
+										"stoppedWithQuestions_other": {
+											"type": "string"
+										},
+										"failed": {
+											"type": "string"
+										},
+										"askFailed": {
+											"type": "string"
+										},
+										"cancelled": {
+											"type": "string"
+										},
+										"askCancelled": {
+											"type": "string"
+										},
+										"truncated": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"resumed",
+										"finishing",
+										"waitingReply",
+										"noReply",
+										"sessionRestarted",
+										"runStartedAsk",
+										"runStartedShip",
+										"runStartedFollowUp",
+										"runRestarted",
+										"answered",
+										"repliedWithoutChanges",
+										"pullRequestOpened",
+										"pullRequestUpdated",
+										"pushed",
+										"failed",
+										"askFailed",
+										"cancelled",
+										"askCancelled",
+										"truncated"
+									]
+								},
+								"errors": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"send": {
+											"type": "string"
+										},
+										"blocked": {
+											"type": "string"
+										},
+										"queueFull": {
+											"type": "string"
+										},
+										"loadEarlier": {
+											"type": "string"
+										}
+									},
+									"required": ["send", "blocked", "queueFull", "loadEarlier"]
+								}
+							},
+							"required": [
+								"title",
+								"fullHeight",
+								"threadLabel",
+								"loading",
+								"loadError",
+								"tryAgain",
+								"tryingAgain",
+								"refreshError",
+								"empty",
+								"showEarlier",
+								"loadingEarlier",
+								"jumpToLatest",
+								"reading",
+								"hermes",
+								"formerMember",
+								"announce",
+								"messageSent",
+								"toolsLabel",
+								"toolFailed",
+								"message",
+								"dropReason",
+								"composer",
+								"hint",
+								"blockers",
+								"system",
+								"errors"
+							]
 						}
 					},
 					"required": [
@@ -20698,7 +21132,8 @@
 						"copyPromptDialog",
 						"run",
 						"toast",
-						"errors"
+						"errors",
+						"chat"
 					]
 				}
 			},

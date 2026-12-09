@@ -23,16 +23,25 @@ export type RunnerConfig = {
   hermesUser: HermesUser | null;
   assessToolsets: string[];
   shipToolsets: string[];
+  askToolsets: string[];
   // The Chromium the image installed, named in Ship prompts for screenshots.
   chromiumPath: string | null;
   workDir: string;
   assessConcurrency: number;
   shipConcurrency: number;
+  // Slots for asks, which answer people's chat messages. 0 turns chat off:
+  // the runner then tells Kaneo it can't chat.
+  askConcurrency: number;
   pollIntervalMs: number;
   assessTimeoutMs: number;
   shipTimeoutMs: number;
+  askTimeoutMs: number;
   assessMaxTurns: number;
   shipMaxTurns: number;
+  askMaxTurns: number;
+  // How long a Ship that asked questions waits for a reply in the chat
+  // before it ends with them; 0 ends it at once.
+  shipReplyWaitMs: number;
 };
 
 type Env = Record<string, string | undefined>;
@@ -122,14 +131,19 @@ export function loadConfig(
       "todo",
       "browser",
     ]),
+    askToolsets: list(env.ASK_TOOLSETS, ["file"]),
     chromiumPath: readChromiumPath(chromiumPathFile),
     workDir,
     assessConcurrency: integer(env, "ASSESS_CONCURRENCY", 2, 0),
     shipConcurrency: integer(env, "SHIP_CONCURRENCY", 1, 0),
+    askConcurrency: integer(env, "ASK_CONCURRENCY", 1, 0),
     pollIntervalMs: integer(env, "POLL_INTERVAL_MS", 5_000, 500),
     assessTimeoutMs: integer(env, "ASSESS_TIMEOUT_MS", 10 * 60_000, 10_000),
     shipTimeoutMs: integer(env, "SHIP_TIMEOUT_MS", 60 * 60_000, 60_000),
+    askTimeoutMs: integer(env, "ASK_TIMEOUT_MS", 15 * 60_000, 60_000),
     assessMaxTurns: integer(env, "ASSESS_MAX_TURNS", 40, 1),
     shipMaxTurns: integer(env, "SHIP_MAX_TURNS", 200, 1),
+    askMaxTurns: integer(env, "ASK_MAX_TURNS", 40, 1),
+    shipReplyWaitMs: integer(env, "SHIP_REPLY_WAIT_MS", 10 * 60_000, 0),
   };
 }

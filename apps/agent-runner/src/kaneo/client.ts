@@ -23,11 +23,14 @@ function createHonoClient(
 }
 
 type Hono = ReturnType<typeof createHonoClient>;
+type RunRoutes = Hono["agent-runner"]["runs"][":runId"];
 export type RunClaim = InferResponseType<
   Hono["agent-runner"]["claim"]["$post"],
   200
 >;
 export type RunContext = RunClaim["context"];
+// Present when the run writes the chat thread and takes people's messages.
+export type ChatContext = NonNullable<RunContext["chat"]>;
 export type AgentRunKind = RunClaim["run"]["kind"];
 // The claim a run-scoped request speaks for.
 export type RunRef = Pick<RunClaim["run"], "id" | "attempt">;
@@ -48,6 +51,27 @@ export type FailureCode =
   | "git_failed"
   | "cancelled"
   | "internal";
+export type ShipResultInput =
+  | { prUrl: string; branch: string; summary: string; pushed?: true }
+  // A follow-up that changed nothing: no push and no pull request link.
+  | { branch: string; summary: string; pushed: false };
+export type RunInbox = InferResponseType<RunRoutes["inbox"]["$get"], 200>;
+export type TakenMessage = InferResponseType<
+  RunRoutes["messages"]["take"]["$post"],
+  200
+>["messages"][number];
+export type TranscriptEntry = InferRequestType<
+  RunRoutes["transcript"]["$post"]
+>["json"]["entries"][number];
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown
+  ? Omit<T, K>
+  : never;
+// An entry before the transcript buffer numbers it.
+export type TranscriptDraft = DistributiveOmit<TranscriptEntry, "seq">;
+export type RunnerSystemData = Extract<
+  TranscriptDraft,
+  { kind: "system" }
+>["system"];
 
 type AnyResponse = { ok: boolean; status: number; text(): Promise<string> };
 
@@ -60,12 +84,17 @@ async function ok<T extends AnyResponse>(response: T): Promise<T> {
  * The runner's side of /api/agent-runner. Every request about a run names
  * the claim's attempt, so Kaneo refuses one a later claim superseded. Every
  * claim says whether the runner can push, which decides whether Kaneo queues
- * start runs at all.
+ * start runs at all, and whether it can chat, which decides whether it gets
+ * asks and follow-up Ships, and whether its runs write the chat thread.
  */
 export function createKaneoClient(
   apiUrl: string,
   token: string,
-  options: { canPush: boolean; fetch?: typeof globalThis.fetch },
+  options: {
+    canPush: boolean;
+    canChat: boolean;
+    fetch?: typeof globalThis.fetch;
+  },
 ) {
   const runner = createHonoClient(apiUrl, token, options.fetch)["agent-runner"];
   const run = runner.runs[":runId"];
@@ -82,6 +111,7 @@ export function createKaneoClient(
             kinds,
             runnerVersion: RUNNER_VERSION,
             canPush: options.canPush,
+            canChat: options.canChat,
           },
         }),
       );
@@ -105,10 +135,7 @@ export function createKaneoClient(
       await ok(response);
       return null;
     },
-    async shipResult(
-      ref: RunRef,
-      result: { prUrl: string; branch: string; summary: string },
-    ) {
+    async shipResult(ref: RunRef, result: ShipResultInput) {
       await ok(await run["ship-result"].$post({ ...scope(ref), json: result }));
     },
     /** One checked test case's report, sent before the run's ship result. */
@@ -135,6 +162,34 @@ export function createKaneoClient(
       },
     ) {
       await ok(await run.fail.$post({ ...scope(ref), json: failure }));
+    },
+    /** How many messages wait for the run, and whether to stop. */
+    async inbox(ref: RunRef): Promise<RunInbox> {
+      const response = await ok(await run.inbox.$get(scope(ref)));
+      return (await response.json()) as RunInbox;
+    },
+    /** Takes the waiting messages, oldest first; Kaneo adds them to the thread. */
+    async takeMessages(ref: RunRef): Promise<TakenMessage[]> {
+      const response = await ok(await run.messages.take.$post(scope(ref)));
+      const { messages } = (await response.json()) as {
+        messages: TakenMessage[];
+      };
+      return messages;
+    },
+    /** capped: the run reached its thread limit, so later entries are dropped. */
+    async appendTranscript(
+      ref: RunRef,
+      entries: TranscriptEntry[],
+    ): Promise<{ capped: boolean }> {
+      const response = await ok(
+        await run.transcript.$post({ ...scope(ref), json: { entries } }),
+      );
+      const { capped } = (await response.json()) as { capped: boolean };
+      return { capped };
+    },
+    /** Ends an ask once Hermes answered and no message waits for it. */
+    async completeAsk(ref: RunRef) {
+      await ok(await run.complete.$post(scope(ref)));
     },
   };
 }

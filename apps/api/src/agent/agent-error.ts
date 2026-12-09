@@ -20,6 +20,15 @@ const ERRORS = {
     "The test case is not linked to this Ship's bug or milestone",
   ],
   AI_AGENT_RUNNER_UNAUTHORIZED: [401, "Invalid or revoked runner token"],
+  AI_AGENT_CHAT_QUEUE_FULL: [
+    429,
+    "Too many messages are waiting for Hermes on this task",
+  ],
+  AI_AGENT_RUN_NOT_CHAT: [409, "The agent run does not take messages"],
+  AI_AGENT_CHAT_MESSAGE_NOT_FOUND: [
+    404,
+    "The message to send again was not found",
+  ],
 } as const satisfies Record<string, [ContentfulStatusCode, string]>;
 
 export type AgentErrorCode = keyof typeof ERRORS;

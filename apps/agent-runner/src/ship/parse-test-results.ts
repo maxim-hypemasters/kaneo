@@ -4,6 +4,9 @@ import { MAX_TEST_ROUNDS } from "./test-case-brief";
 // ``` itself, but a JSON string never holds a raw line break.
 const BLOCK =
   /^```kaneo-test-results[ \t]*\r?\n([\s\S]*?)\r?\n[ \t]*```[ \t]*$/gm;
+// The opening line of a block the text ends inside, as a turn cut off while
+// writing it leaves one.
+const OPEN_BLOCK = /^```kaneo-test-results[ \t]*\r?$/m;
 const STATUSES = new Set(["passed", "failed", "blocked"]);
 // A plain name inside the test case's evidence directory.
 export const EVIDENCE_NAME = /^[\w-][\w.-]{0,99}$/;
@@ -42,7 +45,8 @@ function toRound(value: unknown): TestRound | null {
 /**
  * Takes the test case results out of Hermes's final reply: only test cases
  * the claim listed, each with its last rounds, and the last entry when one is
- * repeated. The rest of the reply is the pull request summary.
+ * repeated. The rest of the reply, without a block cut off at its end, is
+ * the pull request summary.
  */
 export function parseTestResults(
   text: string,
@@ -69,5 +73,19 @@ export function parseTestResults(
     } catch {}
     return "";
   });
-  return { text: rest.trim(), results: [...results.values()] };
+  const open = OPEN_BLOCK.exec(rest);
+  return {
+    text: (open ? rest.slice(0, open.index) : rest).trim(),
+    results: [...results.values()],
+  };
+}
+
+/** The results of several replies, oldest first: the latest per test case. */
+export function latestTestResults(replies: TestResult[][]): TestResult[] {
+  const latest = new Map<string, TestResult>();
+  for (const result of replies.flat()) {
+    latest.delete(result.id);
+    latest.set(result.id, result);
+  }
+  return [...latest.values()];
 }

@@ -2,7 +2,14 @@ import { chmod, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import type { RunnerConfig } from "../config";
-import type { AgentRunKind, KaneoClient, RunClaim } from "../kaneo/client";
+import type {
+  AgentRunKind,
+  ChatContext,
+  KaneoClient,
+  RunClaim,
+  TakenMessage,
+  TranscriptEntry,
+} from "../kaneo/client";
 import { runCommand } from "../process/run-command";
 
 export async function tempDir() {
@@ -113,22 +120,46 @@ export function testConfig(root: string, overrides: Partial<RunnerConfig>) {
     hermesUser: null,
     assessToolsets: ["file"],
     shipToolsets: ["file", "terminal"],
+    askToolsets: ["file"],
     chromiumPath: null,
     workDir: path.join(root, "work"),
     assessConcurrency: 1,
     shipConcurrency: 1,
+    askConcurrency: 1,
     pollIntervalMs: 1000,
     assessTimeoutMs: 60_000,
     shipTimeoutMs: 60_000,
+    askTimeoutMs: 60_000,
     assessMaxTurns: 5,
     shipMaxTurns: 5,
+    askMaxTurns: 5,
+    shipReplyWaitMs: 0,
     ...overrides,
   } satisfies RunnerConfig;
 }
 
+// A run's thread as Kaneo keeps it: the runner's entries, and the people's
+// messages it took.
+export type ThreadLine =
+  | TranscriptEntry
+  | { kind: "person"; author: string; body: string };
+
+/**
+ * Kaneo's runner API, recording each call. For a chat run it keeps the
+ * people's messages waiting for the run and the thread: take adds the
+ * messages it hands out, as Kaneo does. Like Kaneo, it hands out nothing
+ * once a cancel was asked for; unlike Kaneo, it still counts and hands out
+ * messages while the run is finishing, so a test shows the runner stops
+ * taking them on its own.
+ */
 export function fakeKaneo() {
   const calls: Array<[string, ...unknown[]]> = [];
   const assessmentReplies: Array<string | null> = [];
+  const queue: TakenMessage[] = [];
+  const thread: ThreadLine[] = [];
+  const listeners: Array<(entry: TranscriptEntry) => void> = [];
+  let cancelRequested = false;
+  let sent = 0;
   const client: KaneoClient = {
     claim: async () => null,
     heartbeat: async () => ({ cancelRequested: false }),
@@ -147,8 +178,55 @@ export function fakeKaneo() {
       };
     },
     fail: async (run, failure) => void calls.push(["fail", run.id, failure]),
+    inbox: async (run) => {
+      calls.push(["inbox", run.id]);
+      return {
+        queued: cancelRequested ? 0 : queue.length,
+        cancelRequested,
+      };
+    },
+    takeMessages: async (run) => {
+      const messages = cancelRequested ? [] : queue.splice(0);
+      calls.push(["takeMessages", run.id, messages]);
+      thread.push(
+        ...messages.map(({ author, body }) => ({
+          kind: "person" as const,
+          author,
+          body,
+        })),
+      );
+      return messages;
+    },
+    appendTranscript: async (run, entries) => {
+      calls.push(["appendTranscript", run.id, entries]);
+      thread.push(...entries);
+      for (const entry of entries)
+        for (const listener of listeners) listener(entry);
+      return { capped: false };
+    },
+    completeAsk: async (run) => void calls.push(["completeAsk", run.id]),
   };
-  return { client, calls, assessmentReplies };
+  return {
+    client,
+    calls,
+    assessmentReplies,
+    thread,
+    /** A person writes to the run. */
+    send(body: string, author = "Ada") {
+      sent += 1;
+      queue.push({ id: `message-${sent}`, author, body });
+    },
+    /** Someone asks Kaneo to cancel the run. */
+    cancel() {
+      cancelRequested = true;
+    },
+    /** How many messages wait for the run. */
+    queued: () => queue.length,
+    /** Calls back with each thread entry the runner posts. */
+    onEntry(listener: (entry: TranscriptEntry) => void) {
+      listeners.push(listener);
+    },
+  };
 }
 
 export function claimFor(kind: AgentRunKind): RunClaim {
@@ -179,6 +257,27 @@ export function claimFor(kind: AgentRunKind): RunClaim {
       resultSchema: kind === "assess" ? { type: "object" } : null,
       planning: null,
       testCases: null,
+    },
+  };
+}
+
+/** A claim of a runner that can chat: the run writes its thread. */
+export function chatClaimFor(
+  kind: "ask" | "ship",
+  chat: Partial<ChatContext> = {},
+): RunClaim {
+  const claim = claimFor(kind);
+  return {
+    ...claim,
+    context: {
+      ...claim.context,
+      chat: {
+        followUp: false,
+        restarted: false,
+        seed: [],
+        previous: null,
+        ...chat,
+      },
     },
   };
 }

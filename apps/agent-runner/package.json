@@ -1,6 +1,6 @@
 {
   "name": "@kaneo/agent-runner",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Runs Kaneo AI agent work (readiness checks, Start and Ship) with Hermes Agent",
   "license": "MIT",

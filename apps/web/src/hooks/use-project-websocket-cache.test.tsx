@@ -67,6 +67,7 @@ const otherInvalidations = () =>
           "feature-workspace",
           "document-comments",
           "task-agent",
+          "task-agent-chat",
         ].includes(options?.queryKey?.[0]) &&
         !(
           options?.predicate &&

@@ -19,6 +19,8 @@ const activeRun: AgentRun = {
   id: "r1",
   kind: "start",
   status: "queued",
+  followUp: false,
+  phase: null,
   requestedBy: null,
   cancelRequested: false,
   result: null,

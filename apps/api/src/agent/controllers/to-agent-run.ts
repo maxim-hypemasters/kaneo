@@ -11,12 +11,17 @@ export function toAgentRun(run: RunRow) {
     id: run.id,
     kind: run.kind,
     status: run.status,
+    followUp: run.followUp,
+    phase: run.phase,
     requestedBy:
       run.requestedByUserId && run.requestedByName
         ? { id: run.requestedByUserId, name: run.requestedByName }
         : null,
     cancelRequested: run.cancelRequestedAt !== null,
-    result: run.result ?? null,
+    // Results stored before chat have no pushed flag; they all pushed.
+    result: run.result
+      ? { ...run.result, pushed: run.result.pushed ?? true }
+      : null,
     errorCode: run.errorCode,
     error: run.error,
     createdAt: run.createdAt,

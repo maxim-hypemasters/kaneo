@@ -32,12 +32,18 @@ import type {
 import type {
   AgentRunEventKind,
   AgentRunKind,
+  AgentRunPhase,
   AgentRunStatus,
+  ChatDropReason,
+  ChatEntryKind,
+  ChatMessageStatus,
+  ChatSystemCode,
   ReadinessQuestion,
   ReadinessSuggestion,
   ReadinessVerdict,
   ShipResult,
 } from "../agent/agent-types";
+import type { ChatEntryData } from "../agent/chat/chat-system-data";
 import type { GitHubImportState } from "../github-integration/import-state";
 import type { ImportRunProject } from "../import/import-run-project";
 import type { TaskType } from "../task/task-type";
@@ -2727,6 +2733,9 @@ export const workspaceAgentRunnerTable = pgTable("workspace_agent_runner", {
   // Whether the runner said at its last claim that it holds GitHub write
   // credentials, so Start can open a draft pull request.
   canPush: boolean("can_push").notNull().default(false),
+  // Whether the runner said at its last claim that it can chat (0.3.0 or
+  // later, with ask slots), so it takes asks and follow-up Ships.
+  canChat: boolean("can_chat").notNull().default(false),
   createdByUserId: text("created_by_user_id").references(() => userTable.id, {
     onDelete: "set null",
     onUpdate: "cascade",
@@ -2842,6 +2851,13 @@ export const agentRunTable = pgTable(
     // A work run that moved its task from To Do to In Progress; a run that
     // never really started moves it back.
     movedTask: boolean("moved_task").notNull().default(false),
+    // A Ship that continues earlier work on the task's branch, started by a
+    // chat message; it skips the readiness check.
+    followUp: boolean("follow_up").notNull().default(false),
+    // Claimed by a runner that writes the chat thread; runs without it keep
+    // the progress log.
+    chat: boolean("chat").notNull().default(false),
+    phase: text("phase").$type<AgentRunPhase>(),
     result: jsonb("result").$type<ShipResult>(),
     errorCode: text("error_code"),
     error: text("error"),
@@ -2863,9 +2879,19 @@ export const agentRunTable = pgTable(
       .where(
         sql`${table.kind} in ('ship', 'start') and ${table.status} in ('queued', 'running')`,
       ),
+    // One ask answers a task's messages at a time.
+    uniqueIndex("agent_run_active_ask_uidx")
+      .on(table.taskId)
+      .where(
+        sql`${table.kind} = 'ask' and ${table.status} in ('queued', 'running')`,
+      ),
     check(
       "agent_run_kind_check",
-      sql`${table.kind} in ('assess', 'ship', 'start')`,
+      sql`${table.kind} in ('assess', 'ship', 'start', 'ask')`,
+    ),
+    check(
+      "agent_run_phase_check",
+      sql`${table.phase} is null or ${table.phase} in ('waiting_reply', 'finishing')`,
     ),
     check(
       "agent_run_status_check",
@@ -2896,6 +2922,136 @@ export const agentRunEventTable = pgTable(
     check(
       "agent_run_event_kind_check",
       sql`${table.kind} in ('step', 'tool', 'log')`,
+    ),
+  ],
+);
+
+// People's messages to Hermes. A queued message waits for the run it is
+// bound to; when Hermes takes it, it is copied into the thread.
+export const agentChatMessageTable = pgTable(
+  "agent_chat_message",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    taskId: text("task_id")
+      .notNull()
+      .references(() => taskTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    authorUserId: text("author_user_id").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    clientId: text("client_id").notNull(),
+    body: text("body").notNull(),
+    status: text("status")
+      .$type<ChatMessageStatus>()
+      .notNull()
+      .default("queued"),
+    runId: text("run_id").references(() => agentRunTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    // The run attempt that took the message.
+    attempt: integer("attempt"),
+    // Bound to a second run after its first ended without taking it; a
+    // message rolls over once, then is dropped.
+    rolledOver: boolean("rolled_over").notNull().default(false),
+    dropReason: text("drop_reason").$type<ChatDropReason>(),
+    retryOf: text("retry_of").references(
+      (): AnyPgColumn => agentChatMessageTable.id,
+      { onDelete: "set null", onUpdate: "cascade" },
+    ),
+    createdAt: timestamp("created_at", { mode: "date" })
+      .default(utcNow)
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("agent_chat_message_client_uidx").on(
+      table.taskId,
+      table.authorUserId,
+      table.clientId,
+    ),
+    index("agent_chat_message_task_idx").on(table.taskId, table.createdAt),
+    // Plain indexes for the foreign keys, so deleting a run or a message
+    // doesn't scan the table.
+    index("agent_chat_message_run_idx").on(table.runId),
+    index("agent_chat_message_retry_of_idx").on(table.retryOf),
+    index("agent_chat_message_queued_run_idx")
+      .on(table.runId)
+      .where(sql`${table.status} = 'queued'`),
+    // The hourly prune reads settled messages by age.
+    index("agent_chat_message_prune_idx")
+      .on(table.createdAt)
+      .where(sql`${table.status} in ('delivered', 'dropped')`),
+    check(
+      "agent_chat_message_status_check",
+      sql`${table.status} in ('queued', 'delivered', 'dropped')`,
+    ),
+  ],
+);
+
+// The chat thread of a task: people's messages as Hermes read them, his
+// replies, tool calls and lines about runs. Append-only, ordered by id.
+export const agentChatEntryTable = pgTable(
+  "agent_chat_entry",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    taskId: text("task_id")
+      .notNull()
+      .references(() => taskTable.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    // Kept when a finished ask is pruned.
+    runId: text("run_id").references(() => agentRunTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    attempt: integer("attempt"),
+    // The runner numbers its entries per attempt, so a retried post is
+    // written once.
+    seq: integer("seq"),
+    kind: text("kind").$type<ChatEntryKind>().notNull(),
+    code: text("code").$type<ChatSystemCode>(),
+    body: text("body").notNull().default(""),
+    data: jsonb("data").$type<ChatEntryData>(),
+    authorUserId: text("author_user_id").references(() => userTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    clientId: text("client_id"),
+    messageId: text("message_id").references(() => agentChatMessageTable.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    createdAt: timestamp("created_at", { mode: "date" })
+      .default(utcNow)
+      .notNull(),
+  },
+  (table) => [
+    index("agent_chat_entry_task_idx").on(table.taskId, table.id),
+    index("agent_chat_entry_run_idx").on(table.runId),
+    index("agent_chat_entry_message_idx").on(table.messageId),
+    uniqueIndex("agent_chat_entry_seq_uidx")
+      .on(table.runId, table.attempt, table.seq)
+      .where(sql`${table.seq} is not null`),
+    uniqueIndex("agent_chat_entry_run_finished_uidx")
+      .on(table.runId)
+      .where(sql`${table.code} = 'run_finished'`),
+    // The hourly prune reads tool lines by age.
+    index("agent_chat_entry_prune_idx")
+      .on(table.createdAt)
+      .where(sql`${table.kind} in ('tool', 'tool_failed')`),
+    check(
+      "agent_chat_entry_kind_check",
+      sql`${table.kind} in ('person', 'hermes', 'tool', 'tool_failed', 'system')`,
+    ),
+    check(
+      "agent_chat_entry_code_check",
+      sql`(${table.kind} = 'system') = (${table.code} is not null)`,
     ),
   ],
 );

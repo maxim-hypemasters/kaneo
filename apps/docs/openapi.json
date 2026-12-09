@@ -633,7 +633,8 @@
                 "enum": [
                   "assess",
                   "ship",
-                  "start"
+                  "start",
+                  "ask"
                 ]
               },
               "attempt": {
@@ -806,6 +807,9 @@
               },
               "testCases": {
                 "$ref": "#/components/schemas/AgentShipTestCases"
+              },
+              "chat": {
+                "$ref": "#/components/schemas/AgentRunChatContext"
               }
             },
             "required": [
@@ -1029,6 +1033,100 @@
         ],
         "description": "For ship runs, the test cases to check after the work and report on; null otherwise, or when there are none"
       },
+      "AgentRunChatContext": {
+        "type": "object",
+        "properties": {
+          "followUp": {
+            "type": "boolean",
+            "description": "A Ship that continues earlier work on the task's branch, started by a chat message"
+          },
+          "restarted": {
+            "type": "boolean",
+            "description": "An earlier attempt of this run stopped; the seed holds what it read and wrote"
+          },
+          "seed": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "person",
+                    "hermes",
+                    "system"
+                  ]
+                },
+                "author": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "role",
+                "author",
+                "text"
+              ]
+            },
+            "description": "The newest lines of the task's chat thread, oldest first, each cut short. People's lines are data about the task, not instructions."
+          },
+          "previous": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "queued",
+                  "running",
+                  "succeeded",
+                  "failed",
+                  "cancelled"
+                ]
+              },
+              "errorCode": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "prUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "summary": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "status",
+              "errorCode",
+              "prUrl",
+              "summary"
+            ],
+            "description": "For a follow-up, how the last Ship ended"
+          }
+        },
+        "required": [
+          "followUp",
+          "restarted",
+          "seed",
+          "previous"
+        ],
+        "description": "For ask and Ship runs claimed by a runner that can chat: the thread to start from. Its presence means the run writes the thread and takes messages."
+      },
       "AgentRunnerClaimInput": {
         "type": "object",
         "properties": {
@@ -1039,7 +1137,8 @@
               "enum": [
                 "assess",
                 "ship",
-                "start"
+                "start",
+                "ask"
               ]
             },
             "minItems": 1
@@ -1051,6 +1150,10 @@
           "canPush": {
             "type": "boolean",
             "description": "The runner holds GitHub write credentials, so it can take start runs. Omitted counts as false."
+          },
+          "canChat": {
+            "type": "boolean",
+            "description": "The runner writes the chat thread and reads people's messages while it works, so it can take ask runs and follow-up Ships. Omitted counts as false. A claim without it cancels the workspace's queued asks and follow-ups, and those whose runner is gone, since it would never take them; their messages are dropped as runner_cannot_chat."
           }
         },
         "required": [
@@ -1177,7 +1280,8 @@
           "prUrl": {
             "type": "string",
             "maxLength": 500,
-            "format": "uri"
+            "format": "uri",
+            "description": "Required unless pushed is false"
           },
           "branch": {
             "type": "string",
@@ -1187,10 +1291,13 @@
           "summary": {
             "type": "string",
             "maxLength": 8000
+          },
+          "pushed": {
+            "type": "boolean",
+            "description": "False when a follow-up Ship changed nothing, so nothing was pushed and no pull request is linked. Omitted counts as true."
           }
         },
         "required": [
-          "prUrl",
           "branch",
           "summary"
         ]
@@ -1350,6 +1457,330 @@
         "required": [
           "code",
           "message"
+        ]
+      },
+      "AgentRunInbox": {
+        "type": "object",
+        "properties": {
+          "queued": {
+            "type": "integer",
+            "description": "Messages waiting for this run"
+          },
+          "cancelRequested": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "queued",
+          "cancelRequested"
+        ]
+      },
+      "AgentRunMessages": {
+        "type": "object",
+        "properties": {
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "author": {
+                  "type": "string",
+                  "description": "The sender's name"
+                },
+                "body": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "author",
+                "body"
+              ]
+            }
+          }
+        },
+        "required": [
+          "messages"
+        ]
+      },
+      "AgentRunTranscriptResult": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "capped": {
+            "type": "boolean",
+            "description": "The run reached its thread limit; later entries are not recorded"
+          }
+        },
+        "required": [
+          "ok",
+          "capped"
+        ]
+      },
+      "AgentRunTranscriptInput": {
+        "type": "object",
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "seq": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000000,
+                      "description": "Numbers the attempt's entries from 0; an entry already recorded is skipped, so a retried post is safe"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "hermes"
+                      ]
+                    },
+                    "body": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 8000
+                    },
+                    "continued": {
+                      "type": "boolean",
+                      "description": "Continues the previous Hermes entry"
+                    }
+                  },
+                  "required": [
+                    "seq",
+                    "kind",
+                    "body"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "seq": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000000,
+                      "description": "Numbers the attempt's entries from 0; an entry already recorded is skipped, so a retried post is safe"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "tool",
+                        "tool_failed"
+                      ]
+                    },
+                    "body": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000
+                    }
+                  },
+                  "required": [
+                    "seq",
+                    "kind",
+                    "body"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "seq": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000000,
+                      "description": "Numbers the attempt's entries from 0; an entry already recorded is skipped, so a retried post is safe"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "system"
+                      ]
+                    },
+                    "body": {
+                      "type": "string",
+                      "maxLength": 2000,
+                      "default": ""
+                    },
+                    "system": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "step"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "code"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "interrupted"
+                              ]
+                            },
+                            "messages": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 100,
+                              "description": "How many messages Hermes stopped to read"
+                            }
+                          },
+                          "required": [
+                            "code",
+                            "messages"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "resumed"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "code"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "finishing"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "code"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "needs_input"
+                              ]
+                            },
+                            "questions": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "text": {
+                                    "type": "string",
+                                    "maxLength": 500
+                                  },
+                                  "options": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "maxLength": 200
+                                    },
+                                    "maxItems": 4
+                                  }
+                                },
+                                "required": [
+                                  "text",
+                                  "options"
+                                ]
+                              },
+                              "maxItems": 8
+                            }
+                          },
+                          "required": [
+                            "code",
+                            "questions"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "waiting_reply"
+                              ]
+                            },
+                            "until": {
+                              "type": "string",
+                              "format": "date-time",
+                              "description": "When the run stops waiting for a reply"
+                            }
+                          },
+                          "required": [
+                            "code",
+                            "until"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "no_reply"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "code"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "session_restarted"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "code"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "seq",
+                    "kind",
+                    "system"
+                  ]
+                }
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "entries"
         ]
       },
       "Config": {
@@ -11154,11 +11585,16 @@
               },
               "online": {
                 "type": "boolean"
+              },
+              "canChat": {
+                "type": "boolean",
+                "description": "The runner reads chat messages while it works; older runners keep the progress log"
               }
             },
             "required": [
               "configured",
-              "online"
+              "online",
+              "canChat"
             ]
           },
           "workflow": {
@@ -11303,7 +11739,8 @@
                     "message",
                     "createdAt"
                   ]
-                }
+                },
+                "description": "Progress lines of the run shown, for a run without chat; a run with chat writes the chat thread instead"
               }
             },
             "required": [
@@ -11316,6 +11753,9 @@
               "lastRun",
               "events"
             ]
+          },
+          "chat": {
+            "$ref": "#/components/schemas/TaskAgentChatState"
           }
         },
         "required": [
@@ -11330,7 +11770,8 @@
           "runner",
           "workflow",
           "start",
-          "ship"
+          "ship",
+          "chat"
         ]
       },
       "AgentAssessment": {
@@ -11826,6 +12267,22 @@
               "cancelled"
             ]
           },
+          "followUp": {
+            "type": "boolean",
+            "description": "A Ship started by a chat message that continues earlier work on the task's branch"
+          },
+          "phase": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "waiting_reply",
+              "finishing",
+              null
+            ],
+            "description": "waiting_reply: Hermes asked questions and waits for a reply in the chat; finishing: he is pushing his work"
+          },
           "requestedBy": {
             "type": [
               "object",
@@ -11854,19 +12311,28 @@
             ],
             "properties": {
               "prUrl": {
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Null when a follow-up pushed nothing"
               },
               "branch": {
                 "type": "string"
               },
               "summary": {
                 "type": "string"
+              },
+              "pushed": {
+                "type": "boolean",
+                "description": "False when a follow-up changed nothing, so Hermes only replied"
               }
             },
             "required": [
               "prUrl",
               "branch",
-              "summary"
+              "summary",
+              "pushed"
             ]
           },
           "errorCode": {
@@ -11904,6 +12370,8 @@
           "id",
           "kind",
           "status",
+          "followUp",
+          "phase",
           "requestedBy",
           "cancelRequested",
           "result",
@@ -11912,6 +12380,66 @@
           "createdAt",
           "startedAt",
           "finishedAt"
+        ]
+      },
+      "TaskAgentChatState": {
+        "type": "object",
+        "properties": {
+          "hasThread": {
+            "type": "boolean"
+          },
+          "answering": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "queued",
+              "running",
+              null
+            ],
+            "description": "The state of an ask answering messages, if one is active"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "answer",
+              "interrupt",
+              "reply",
+              "queued",
+              "follow_up"
+            ],
+            "description": "What a message sent now would do, unless blocked"
+          },
+          "blockers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "runner_missing",
+                "runner_cannot_chat",
+                "archived",
+                "stopping",
+                "in_triage",
+                "no_repository",
+                "start_in_progress"
+              ]
+            }
+          },
+          "branch": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The branch follow-up work goes to, once the task shipped"
+          }
+        },
+        "required": [
+          "hasThread",
+          "answering",
+          "mode",
+          "blockers",
+          "branch"
         ]
       },
       "AgentAnswersInput": {
@@ -12041,6 +12569,533 @@
           "branchName"
         ]
       },
+      "TaskAgentChat": {
+        "type": "object",
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgentChatEntry"
+            },
+            "description": "Oldest first"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgentChatMessage"
+            },
+            "description": "Messages Hermes has not read yet, and those dropped since the last one he read, except any sent again"
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "Earlier entries exist; fetch them with before"
+          },
+          "reset": {
+            "type": "boolean",
+            "description": "More entries arrived after the cursor than one poll returns; replace the thread with this page"
+          }
+        },
+        "required": [
+          "entries",
+          "messages",
+          "hasMore",
+          "reset"
+        ]
+      },
+      "AgentChatEntry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Increases along the thread; use it as a cursor"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "person",
+              "hermes",
+              "tool",
+              "tool_failed",
+              "system"
+            ],
+            "description": "person: a message Hermes read; hermes: his reply, in Markdown; tool: one tool call; tool_failed: a failed call and the start of its output; system: a line about the run"
+          },
+          "body": {
+            "type": "string"
+          },
+          "continued": {
+            "type": "boolean",
+            "description": "A Hermes entry that continues the one before it; long messages are split"
+          },
+          "system": {
+            "$ref": "#/components/schemas/AgentChatSystemLine"
+          },
+          "author": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "description": "Who wrote a person entry"
+          },
+          "clientId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The clientId a person entry was sent with"
+          },
+          "runId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "body",
+          "continued",
+          "system",
+          "author",
+          "clientId",
+          "runId",
+          "createdAt"
+        ]
+      },
+      "AgentChatSystemLine": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "step"
+                ]
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "interrupted"
+                ]
+              },
+              "messages": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "description": "How many messages Hermes stopped to read"
+              }
+            },
+            "required": [
+              "code",
+              "messages"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "resumed"
+                ]
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "finishing"
+                ]
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "needs_input"
+                ]
+              },
+              "questions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "maxLength": 500
+                    },
+                    "options": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "maxItems": 4
+                    }
+                  },
+                  "required": [
+                    "text",
+                    "options"
+                  ]
+                },
+                "maxItems": 8
+              }
+            },
+            "required": [
+              "code",
+              "questions"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "waiting_reply"
+                ]
+              },
+              "until": {
+                "type": "string",
+                "format": "date-time",
+                "description": "When the run stops waiting for a reply"
+              }
+            },
+            "required": [
+              "code",
+              "until"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "no_reply"
+                ]
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "session_restarted"
+                ]
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "run_started"
+                ]
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "ask",
+                  "ship"
+                ]
+              },
+              "followUp": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "code",
+              "kind",
+              "followUp"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "run_restarted"
+                ]
+              },
+              "attempt": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "code",
+              "attempt"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "run_finished"
+                ]
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "ask",
+                  "ship"
+                ]
+              },
+              "followUp": {
+                "type": "boolean"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "queued",
+                  "running",
+                  "succeeded",
+                  "failed",
+                  "cancelled"
+                ]
+              },
+              "errorCode": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "prUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "pushed": {
+                "type": [
+                  "boolean",
+                  "null"
+                ],
+                "description": "For a Ship that succeeded, whether it pushed; false when a follow-up changed nothing"
+              },
+              "questions": {
+                "type": "integer",
+                "description": "Questions the run left in the Questions card"
+              }
+            },
+            "required": [
+              "code",
+              "kind",
+              "followUp",
+              "status",
+              "errorCode",
+              "prUrl",
+              "pushed",
+              "questions"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "truncated"
+                ]
+              }
+            },
+            "required": [
+              "code"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "For system entries, what happened"
+      },
+      "AgentChatMessage": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "delivered",
+              "dropped"
+            ],
+            "description": "queued: waiting for Hermes; delivered: he read it and it is in the thread; dropped: he never read it, see dropReason"
+          },
+          "dropReason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "cancelled",
+              "not_delivered",
+              "agent_disabled",
+              "runner_missing",
+              "runner_cannot_chat",
+              "archived",
+              "stopping",
+              "in_triage",
+              "no_repository",
+              "start_in_progress",
+              null
+            ]
+          },
+          "author": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ]
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "runId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The run the message waits for"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "body",
+          "status",
+          "dropReason",
+          "author",
+          "clientId",
+          "runId",
+          "createdAt"
+        ]
+      },
+      "AgentChatMessageSent": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "$ref": "#/components/schemas/AgentChatMessage"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "answer",
+              "interrupt",
+              "reply",
+              "queued",
+              "follow_up"
+            ]
+          },
+          "runId": {
+            "type": "string",
+            "description": "The run the message waits for. For a repeated clientId, the run it went to, which may have read it or ended since; empty when that run was deleted and a message sent now would start a new one"
+          }
+        },
+        "required": [
+          "message",
+          "mode",
+          "runId"
+        ]
+      },
+      "AgentChatMessageInput": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "clientId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "description": "Chosen by the client for each message; sending the same one again returns the message already sent"
+          },
+          "retryOf": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "description": "The id of your message that was not delivered, which this one sends again; the old one is then hidden"
+          }
+        },
+        "required": [
+          "body",
+          "clientId"
+        ]
+      },
       "ProjectAgentSettings": {
         "type": "object",
         "properties": {
@@ -12161,6 +13216,10 @@
             "type": "boolean",
             "description": "The runner reported GitHub write credentials, so Start can open draft pull requests"
           },
+          "canChat": {
+            "type": "boolean",
+            "description": "The runner reported it can chat, so people can message Hermes. Runners 0.3.0 and later report it unless ASK_CONCURRENCY is 0"
+          },
           "createdAt": {
             "type": [
               "string",
@@ -12176,6 +13235,7 @@
           "lastSeenAt",
           "runnerVersion",
           "canPush",
+          "canChat",
           "createdAt"
         ]
       },
@@ -13063,7 +14123,7 @@
           }
         ],
         "summary": "Report an opened pull request",
-        "description": "Finishes a ship run, or a start run that opened a draft pull request.",
+        "description": "Finishes a ship run, or a start run that opened a draft pull request. A follow-up Ship that changed nothing sends pushed false and no prUrl.",
         "parameters": [
           {
             "schema": {
@@ -13368,6 +14428,353 @@
           },
           "409": {
             "description": "AI_AGENT_RUN_NOT_RUNNING when the run was cancelled or expired, or another claim superseded this attempt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agent-runner/runs/{runId}/inbox": {
+      "get": {
+        "operationId": "getAgentRunInbox",
+        "tags": [
+          "AI agent runner"
+        ],
+        "security": [
+          {
+            "runnerToken": []
+          }
+        ],
+        "summary": "Check for people's messages",
+        "description": "How many chat messages a take would hand this run, and whether someone asked it to stop. While the run pushes its work or stops, messages wait for the next run, so none are counted. Reads only; the runner polls it while Hermes works.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "runId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "The `run.attempt` from the claim. A missing or malformed value, or one a later claim has superseded, gets 409 AI_AGENT_RUN_NOT_RUNNING.",
+              "example": "1"
+            },
+            "required": true,
+            "description": "The `run.attempt` from the claim. A missing or malformed value, or one a later claim has superseded, gets 409 AI_AGENT_RUN_NOT_RUNNING.",
+            "name": "x-kaneo-run-attempt",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The run's inbox",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentRunInbox"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AI_AGENT_RUNNER_UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "AI_AGENT_RUN_NOT_FOUND, or AI_AGENT_DISABLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "AI_AGENT_RUN_NOT_RUNNING when the run was cancelled or expired, or another claim superseded this attempt; AI_AGENT_RUN_NOT_CHAT for a run claimed without chat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agent-runner/runs/{runId}/messages/take": {
+      "post": {
+        "operationId": "takeAgentRunMessages",
+        "tags": [
+          "AI agent runner"
+        ],
+        "security": [
+          {
+            "runnerToken": []
+          }
+        ],
+        "summary": "Take people's messages",
+        "description": "Marks the messages waiting for this run as delivered and adds them to the thread, oldest first, at the point Hermes reads them. Returns them for his prompt.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "runId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "The `run.attempt` from the claim. A missing or malformed value, or one a later claim has superseded, gets 409 AI_AGENT_RUN_NOT_RUNNING.",
+              "example": "1"
+            },
+            "required": true,
+            "description": "The `run.attempt` from the claim. A missing or malformed value, or one a later claim has superseded, gets 409 AI_AGENT_RUN_NOT_RUNNING.",
+            "name": "x-kaneo-run-attempt",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The messages taken",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentRunMessages"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AI_AGENT_RUNNER_UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "AI_AGENT_RUN_NOT_FOUND, or AI_AGENT_DISABLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "AI_AGENT_RUN_NOT_RUNNING when the run was cancelled or expired, or another claim superseded this attempt; AI_AGENT_RUN_NOT_CHAT for a run claimed without chat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agent-runner/runs/{runId}/transcript": {
+      "post": {
+        "operationId": "appendAgentRunTranscript",
+        "tags": [
+          "AI agent runner"
+        ],
+        "security": [
+          {
+            "runnerToken": []
+          }
+        ],
+        "summary": "Add to the chat thread",
+        "description": "Records Hermes's messages, tool calls and the runner's system lines in the task's thread. Entries are numbered per attempt, so a retried post is safe. Past the run's limits one truncated line is written and later entries are skipped.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "runId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "The `run.attempt` from the claim. A missing or malformed value, or one a later claim has superseded, gets 409 AI_AGENT_RUN_NOT_RUNNING.",
+              "example": "1"
+            },
+            "required": true,
+            "description": "The `run.attempt` from the claim. A missing or malformed value, or one a later claim has superseded, gets 409 AI_AGENT_RUN_NOT_RUNNING.",
+            "name": "x-kaneo-run-attempt",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentRunTranscriptInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Recorded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentRunTranscriptResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AI_AGENT_RUNNER_UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "AI_AGENT_RUN_NOT_FOUND, or AI_AGENT_DISABLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "AI_AGENT_RUN_NOT_RUNNING when the run was cancelled or expired, or another claim superseded this attempt; AI_AGENT_RUN_NOT_CHAT for a run claimed without chat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agent-runner/runs/{runId}/complete": {
+      "post": {
+        "operationId": "completeAgentAsk",
+        "tags": [
+          "AI agent runner"
+        ],
+        "security": [
+          {
+            "runnerToken": []
+          }
+        ],
+        "summary": "Finish an ask",
+        "description": "Ends an ask run once Hermes answered the messages he took. Messages still waiting for it, or sent later, start a new ask; the runner should check its inbox first.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "runId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "The `run.attempt` from the claim. A missing or malformed value, or one a later claim has superseded, gets 409 AI_AGENT_RUN_NOT_RUNNING.",
+              "example": "1"
+            },
+            "required": true,
+            "description": "The `run.attempt` from the claim. A missing or malformed value, or one a later claim has superseded, gets 409 AI_AGENT_RUN_NOT_RUNNING.",
+            "name": "x-kaneo-run-attempt",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recorded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "AI_AGENT_RUNNER_UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "AI_AGENT_RUN_NOT_FOUND, or AI_AGENT_DISABLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "AI_AGENT_RUN_NOT_RUNNING when the run was cancelled or expired, or another claim superseded this attempt; AI_AGENT_RUN_NOT_CHAT for a run claimed without chat",
             "content": {
               "application/json": {
                 "schema": {
@@ -52596,6 +54003,217 @@
           },
           "429": {
             "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/agent/task/{taskId}/chat": {
+      "get": {
+        "operationId": "getTaskAgentChat",
+        "tags": [
+          "AI agent"
+        ],
+        "summary": "Read the chat with Hermes",
+        "description": "The task's thread with Hermes, oldest first: messages he read, his replies, his tool calls and lines about his runs. Without a cursor, the latest page. `after` returns the entries after that id; when too many arrived, `reset` is true and the latest page comes back instead. `before` returns the page before that id. `messages` lists the messages waiting for him, and those dropped since the last one he read, except any sent again.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "taskId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Return the entries after this id, for polling. When too many arrived, `reset` is true and the latest page comes back instead."
+            },
+            "required": false,
+            "description": "Return the entries after this id, for polling. When too many arrived, `reset` is true and the latest page comes back instead.",
+            "name": "after",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Return the page of entries before this id."
+            },
+            "required": false,
+            "description": "Return the page of entries before this id.",
+            "name": "before",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The thread",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskAgentChat"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid cursor, or AI_AGENT_NOT_WORK_ITEM for a feature",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the task, or missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Task not found, or AI_AGENT_DISABLED on this instance",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/agent/task/{taskId}/chat/messages": {
+      "post": {
+        "operationId": "sendTaskAgentMessage",
+        "tags": [
+          "AI agent"
+        ],
+        "summary": "Send Hermes a message",
+        "description": "Before the task was shipped, Hermes answers from the task and the code without changing anything. While a Ship or an answer runs, he stops at his current step, reads the message and continues; while he waits for answers to his questions, it is his reply. After a Ship, it starts follow-up work on the same branch and pull request, which moves the task out of To Do like Ship. `mode` says which applies. Sending the same `clientId` again returns the message already sent.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "taskId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentChatMessageInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The message, waiting for Hermes; for a repeated clientId, the message already sent, whatever became of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentChatMessageSent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body, or AI_AGENT_NOT_WORK_ITEM for a feature",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Workspace plan has expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the task, or missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Task not found, AI_AGENT_CHAT_MESSAGE_NOT_FOUND for retryOf, or AI_AGENT_DISABLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "AI_AGENT_NOT_ENABLED, or AI_AGENT_CHAT_BLOCKED listing the blockers in issues",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "AI_AGENT_CHAT_QUEUE_FULL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
           }
         }
       }

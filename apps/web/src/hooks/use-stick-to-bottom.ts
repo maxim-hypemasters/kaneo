@@ -27,24 +27,29 @@ export function useStickToBottom() {
     const viewport = viewportRef.current;
     const content = contentRef.current;
     if (!viewport || !content) return;
-    const onScroll = () => {
+    const measure = () => {
       const distance =
         viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight;
       stickRef.current = distance <= STICK_THRESHOLD_PX;
       setAtBottom(stickRef.current);
     };
-    viewport.addEventListener("scroll", onScroll, { passive: true });
+    viewport.addEventListener("scroll", measure, { passive: true });
     viewport.scrollTop = viewport.scrollHeight;
 
     if (typeof ResizeObserver === "undefined") {
-      return () => viewport.removeEventListener("scroll", onScroll);
+      return () => viewport.removeEventListener("scroll", measure);
     }
+    // New content, and a viewport that grows or shrinks (a resized window, a
+    // view made shorter), keep a reader at the bottom there. Neither has to
+    // fire a scroll event, so the position is measured again.
     const observer = new ResizeObserver(() => {
       if (stickRef.current) viewport.scrollTop = viewport.scrollHeight;
+      measure();
     });
     observer.observe(content);
+    observer.observe(viewport);
     return () => {
-      viewport.removeEventListener("scroll", onScroll);
+      viewport.removeEventListener("scroll", measure);
       observer.disconnect();
     };
   }, []);

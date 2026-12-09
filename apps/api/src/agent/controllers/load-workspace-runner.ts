@@ -10,6 +10,7 @@ export async function loadWorkspaceRunner(workspaceId: string) {
       lastSeenAt: workspaceAgentRunnerTable.lastSeenAt,
       runnerVersion: workspaceAgentRunnerTable.runnerVersion,
       canPush: workspaceAgentRunnerTable.canPush,
+      canChat: workspaceAgentRunnerTable.canChat,
       createdAt: workspaceAgentRunnerTable.createdAt,
     })
     .from(workspaceAgentRunnerTable)
@@ -38,6 +39,7 @@ export function toRunnerStatus(
     lastSeenAt: runner?.lastSeenAt ?? null,
     runnerVersion: runner?.runnerVersion ?? null,
     canPush: runner?.canPush ?? false,
+    canChat: runner?.canChat ?? false,
     createdAt: runner?.createdAt ?? null,
   };
 }

@@ -32,8 +32,8 @@ services:
       start_period: 60s
       retries: 3
 
-  # Optional AI agent runner (Hermes Agent) for readiness checks, Start (draft
-  # pull request) and Ship runs. Start it with
+  # Optional AI agent runner (Hermes Agent) for readiness checks, chat answers,
+  # Start (draft pull request) and Ship runs. Start it with
   # `docker compose --profile agent up -d` after creating a runner token in
   # Workspace settings → AI agent. In .env, set KANEO_RUNNER_TOKEN and the
   # runner's other variables with an AGENT_ prefix (AGENT_HERMES_PROVIDER for
@@ -69,6 +69,11 @@ services:
       ASSESS_MAX_TURNS: ${AGENT_ASSESS_MAX_TURNS:-}
       SHIP_MAX_TURNS: ${AGENT_SHIP_MAX_TURNS:-}
       SHIP_TOOLSETS: ${AGENT_SHIP_TOOLSETS:-}
+      SHIP_REPLY_WAIT_MS: ${AGENT_SHIP_REPLY_WAIT_MS:-}
+      ASK_CONCURRENCY: ${AGENT_ASK_CONCURRENCY:-}
+      ASK_TIMEOUT_MS: ${AGENT_ASK_TIMEOUT_MS:-}
+      ASK_MAX_TURNS: ${AGENT_ASK_MAX_TURNS:-}
+      ASK_TOOLSETS: ${AGENT_ASK_TOOLSETS:-}
     volumes:
       - agent_runner_work:/work
     depends_on:

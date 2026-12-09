@@ -1,12 +1,14 @@
 import { nullableResponseTimestamp, responseTimestamp, z } from "../openapi";
 import {
   AGENT_RUN_EVENT_KINDS,
+  AGENT_RUN_PHASES,
   AGENT_RUN_STATUSES,
   READINESS_VERDICTS,
   SUGGESTED_PRIORITIES,
   SUGGESTION_KINDS,
   WORK_RUN_KINDS,
 } from "./agent-types";
+import { taskChatStateSchema } from "./chat/chat-response";
 import { SHIP_BLOCKERS } from "./compute-ship-blockers";
 import {
   START_BLOCKERS,
@@ -143,10 +145,28 @@ export const agentRunSchema = z
         "ship: the agent implements the task; start: Kaneo opens a draft pull request, no model involved",
     }),
     status: z.enum(AGENT_RUN_STATUSES),
+    followUp: z.boolean().openapi({
+      description:
+        "A Ship started by a chat message that continues earlier work on the task's branch",
+    }),
+    phase: z.enum(AGENT_RUN_PHASES).nullable().openapi({
+      description:
+        "waiting_reply: Hermes asked questions and waits for a reply in the chat; finishing: he is pushing his work",
+    }),
     requestedBy: person,
     cancelRequested: z.boolean(),
     result: z
-      .object({ prUrl: z.string(), branch: z.string(), summary: z.string() })
+      .object({
+        prUrl: z.string().nullable().openapi({
+          description: "Null when a follow-up pushed nothing",
+        }),
+        branch: z.string(),
+        summary: z.string(),
+        pushed: z.boolean().openapi({
+          description:
+            "False when a follow-up changed nothing, so Hermes only replied",
+        }),
+      })
       .nullable(),
     errorCode: z.string().nullable(),
     error: z.string().nullable(),
@@ -206,7 +226,14 @@ export const taskAgentSchema = z
         createdAt: responseTimestamp,
       }),
     ),
-    runner: z.object({ configured: z.boolean(), online: z.boolean() }),
+    runner: z.object({
+      configured: z.boolean(),
+      online: z.boolean(),
+      canChat: z.boolean().openapi({
+        description:
+          "The runner reads chat messages while it works; older runners keep the progress log",
+      }),
+    }),
     workflow: z
       .object({
         todoStatus: z.string().nullable().openapi({
@@ -238,8 +265,12 @@ export const taskAgentSchema = z
       branchName: z.string(),
       activeRun: agentRunSchema.nullable(),
       lastRun: agentRunSchema.nullable(),
-      events: z.array(agentRunEventSchema),
+      events: z.array(agentRunEventSchema).openapi({
+        description:
+          "Progress lines of the run shown, for a run without chat; a run with chat writes the chat thread instead",
+      }),
     }),
+    chat: taskChatStateSchema,
   })
   .openapi("TaskAgent");
 
@@ -268,6 +299,10 @@ export const agentRunnerStatusSchema = z
     canPush: z.boolean().openapi({
       description:
         "The runner reported GitHub write credentials, so Start can open draft pull requests",
+    }),
+    canChat: z.boolean().openapi({
+      description:
+        "The runner reported it can chat, so people can message Hermes. Runners 0.3.0 and later report it unless ASK_CONCURRENCY is 0",
     }),
     createdAt: nullableResponseTimestamp,
   })
