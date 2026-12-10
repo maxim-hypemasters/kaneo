@@ -176,6 +176,10 @@ export const runContextSchema = z
         name: z.string(),
         repository: z.string().nullable(),
         baseBranch: z.string(),
+        targetBranch: z.string().openapi({
+          description:
+            "The branch a Start or Ship branches from and opens its pull request against: the release branch while the task's release is frozen, otherwise the base branch",
+        }),
         instructions: z.string(),
       }),
       branchName: z.string(),

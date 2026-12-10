@@ -28,7 +28,8 @@ export async function runStart(deps: RunDeps, claim: RunClaim) {
   const { config, kaneo, redact } = deps;
   const { run, context } = claim;
   const repository = context.project.repository;
-  const baseBranch = context.project.baseBranch;
+  // The release branch while the task's release is frozen.
+  const baseBranch = context.project.targetBranch;
   const branch = context.branchName;
   if (!repository || !config.github || branch === baseBranch) {
     await kaneo.fail(run, {

@@ -25,6 +25,7 @@ const context: RunContext = {
     name: "Hub",
     repository: "acme/app",
     baseBranch: "main",
+    targetBranch: "main",
     instructions: "Run pnpm test.",
   },
   branchName: "hub-7",
