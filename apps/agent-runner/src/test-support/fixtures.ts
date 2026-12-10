@@ -251,6 +251,7 @@ export function claimFor(kind: AgentRunKind): RunClaim {
         name: "Hub",
         repository: "acme/app",
         baseBranch: "main",
+        targetBranch: "main",
         instructions: "",
       },
       branchName: "hub-7",

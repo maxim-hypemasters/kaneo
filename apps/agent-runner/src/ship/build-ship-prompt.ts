@@ -122,7 +122,7 @@ export function buildShipPrompt(
 ): string {
   const start = branchSentence(
     options.branch,
-    context.project.baseBranch,
+    context.project.targetBranch,
     options.branchState,
   );
   const chat = context.chat ?? null;

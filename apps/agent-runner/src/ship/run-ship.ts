@@ -49,7 +49,8 @@ export async function runShip(deps: RunDeps, claim: RunClaim) {
   const { run, context } = claim;
   const workId = runWorkId(run);
   const repository = context.project.repository;
-  const baseBranch = context.project.baseBranch;
+  // The release branch while the task's release is frozen.
+  const baseBranch = context.project.targetBranch;
   const branch = context.branchName;
   if (!repository || !config.github || branch === baseBranch) {
     await kaneo.fail(run, {
