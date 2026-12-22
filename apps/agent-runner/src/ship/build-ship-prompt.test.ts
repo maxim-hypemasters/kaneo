@@ -119,3 +119,17 @@ describe("buildShipPrompt for a chat run", () => {
     ).toBe(true);
   });
 });
+
+describe("buildShipPrompt for a frozen release", () => {
+  it("starts from the release branch", () => {
+    const { context } = claimFor("ship");
+    const prompt = buildShipPrompt(
+      {
+        ...context,
+        project: { ...context.project, targetBranch: "release/2.4" },
+      },
+      options,
+    );
+    expect(prompt).toContain("new branch hub-7 from release/2.4");
+  });
+});

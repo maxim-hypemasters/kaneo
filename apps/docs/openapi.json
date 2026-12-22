@@ -780,6 +780,10 @@
                   "baseBranch": {
                     "type": "string"
                   },
+                  "targetBranch": {
+                    "type": "string",
+                    "description": "The branch a Start or Ship branches from and opens its pull request against: the release branch while the task's release is frozen, otherwise the base branch"
+                  },
                   "instructions": {
                     "type": "string"
                   }
@@ -788,6 +792,7 @@
                   "name",
                   "repository",
                   "baseBranch",
+                  "targetBranch",
                   "instructions"
                 ]
               },
