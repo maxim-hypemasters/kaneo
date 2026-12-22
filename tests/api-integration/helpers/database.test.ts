@@ -1,6 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
-import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vite-plus/test";
 import db, { schema } from "../../../apps/api/src/database";
 import {
   mcpOauthStateTable,
@@ -91,6 +98,19 @@ async function rowExists(tableName: string, id: string): Promise<boolean> {
   return result.rows[0]?.exists === true;
 }
 
+async function waitForBlockedQuery() {
+  await vi.waitFor(
+    async () => {
+      const result = await db.execute<{ waiting: number }>(sql`
+        SELECT count(*)::int AS waiting FROM pg_stat_activity
+        WHERE datname = current_database() AND wait_event_type = 'Lock'
+      `);
+      expect(result.rows[0]?.waiting).toBe(1);
+    },
+    { timeout: 5_000, interval: 5 },
+  );
+}
+
 describe("resetTestDatabase", () => {
   beforeEach(async () => {
     await resetTestDatabase();
@@ -114,6 +134,32 @@ describe("resetTestDatabase", () => {
     await resetTestDatabase();
 
     expect(await rowExists("task_reminder_sent", id)).toBe(false);
+  });
+
+  it("survives a deadlock with work an earlier test left running", async () => {
+    const id = await seedMcpOauthStateRow();
+    const locked = Promise.withResolvers<void>();
+    const release = Promise.withResolvers<void>();
+    // Holds one table, then wants another that the reset locks before it.
+    const leftover = db.transaction(async (tx) => {
+      await tx.execute(sql`SELECT 1 FROM "workspace"`);
+      locked.resolve();
+      await release.promise;
+      await tx.execute(sql`SELECT 1 FROM "account"`);
+    });
+    await locked.promise;
+
+    const reset = resetTestDatabase();
+    try {
+      await waitForBlockedQuery();
+    } finally {
+      release.resolve();
+    }
+
+    // PostgreSQL aborts the one that started to wait first, so the reset.
+    const [outcome] = await Promise.allSettled([reset, leftover]);
+    expect(outcome).toEqual({ status: "fulfilled", value: undefined });
+    expect(await rowExists("mcp_oauth_state", id)).toBe(false);
   });
 
   it("truncates tables that live outside the schema registry", async () => {

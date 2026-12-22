@@ -62,3 +62,7 @@ apps/web/.tanstack/
 # TypeScript incremental build state
 *.tsbuildinfo
 .vitest/
+
+# Written on a server by the deploy scripts
+/backups/
+/deploy.log

@@ -1,3 +1,4 @@
+import type { WorkItemType } from "@kaneo/permissions";
 import {
   and,
   asc,
@@ -19,6 +20,7 @@ import type { FeatureLinkCandidatesQuery } from "../feature-link-candidates-sche
 export async function readFeatureLinkCandidates(
   projectId: string,
   expectedWorkspaceId: string,
+  types: WorkItemType[],
   options: FeatureLinkCandidatesQuery,
 ) {
   return boundedTaskRead(async (tx) => {
@@ -38,7 +40,7 @@ export async function readFeatureLinkCandidates(
     const pattern = options.q ? `%${escapeLikePattern(options.q)}%` : null;
     const where = and(
       eq(taskTable.projectId, projectId),
-      inArray(taskTable.type, ["task", "bug"]),
+      inArray(taskTable.type, types),
       ne(taskTable.status, "archived"),
       isNull(taskTable.featureId),
       pattern

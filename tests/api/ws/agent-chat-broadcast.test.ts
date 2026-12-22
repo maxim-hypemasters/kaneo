@@ -12,6 +12,17 @@ vi.mock("../../../apps/api/src/events", () => ({
   publishEvent: vi.fn(),
 }));
 
+// Who may read a project has its own tests; here every connection may.
+vi.mock("../../../apps/api/src/ws/project-read-access", () => ({
+  getProjectReadAccess: async (
+    _workspaceId: string,
+    recipients: Array<{ userId: string }>,
+  ) => ({
+    readers: new Set(recipients.map((conn) => conn.userId)),
+    apiKeys: new Map(),
+  }),
+}));
+
 import { subscribeToEvent } from "../../../apps/api/src/events";
 import {
   addConnection,

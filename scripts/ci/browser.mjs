@@ -62,7 +62,8 @@ try {
   await page.goto(
     `${origin}/dashboard/workspace/${workspace.id}/project/${project.id}/board`,
   );
-  await page.getByTitle("Add task", { exact: true }).first().click();
+  await page.getByTitle("Create work item", { exact: true }).first().click();
+  await page.getByRole("menuitem", { name: "New task", exact: true }).click();
   const taskDialog = page.getByRole("dialog");
   await taskDialog
     .getByPlaceholder("Task title", { exact: true })

@@ -659,11 +659,12 @@
 			"approve": {
 				"pageTitle": "Approva dispositivo",
 				"title": "Collegare questo dispositivo?",
-				"description": "Un dispositivo vuole accedere come {{email}}. Approvalo solo se hai avviato tu questa richiesta.",
+				"description": "{{app}} vuole accedere come {{email}}, con accesso completo al tuo account. Approva solo se hai avviato tu questa richiesta.",
 				"matchCode": "Verifica che corrisponda al codice sul tuo dispositivo",
 				"deny": "Rifiuta",
 				"approve": "Approva",
-				"failed": "Impossibile aggiornare la richiesta. Riprova."
+				"failed": "Impossibile aggiornare la richiesta. Riprova.",
+				"loadFailed": "Impossibile caricare questa richiesta."
 			},
 			"approved": {
 				"title": "Dispositivo collegato",
@@ -672,6 +673,14 @@
 			"denied": {
 				"title": "Richiesta rifiutata",
 				"description": "Non è stato collegato nulla. Puoi chiudere questa scheda."
+			},
+			"unavailable": {
+				"title": "Questo codice non può essere usato",
+				"description": "Non è valido, è scaduto o è stato aperto da un altro account. Ricomincia dal tuo dispositivo."
+			},
+			"apps": {
+				"cli": "Kaneo CLI",
+				"mcp": "Kaneo MCP"
 			},
 			"missing": {
 				"title": "Nessun codice dispositivo",

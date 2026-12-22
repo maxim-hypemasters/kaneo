@@ -14,8 +14,8 @@ import { AuthDivider } from "@/components/auth/auth-divider";
 import { AuthFormSkeleton } from "@/components/auth/auth-form-skeleton";
 import { authLinkClassName } from "@/components/auth/auth-link-class";
 import {
-  getProviders,
   getSignUpEmailMethod,
+  getSignUpProviders,
 } from "@/components/auth/auth-methods";
 import { AuthPage } from "@/components/auth/auth-page";
 import { EmailCodeForm } from "@/components/auth/email-code-form";
@@ -86,7 +86,7 @@ function SignUp() {
     Boolean(invitationId) ||
     isInstanceAdminSetup;
   const emailMethod = getSignUpEmailMethod(config, isInstanceAdminSetup);
-  const providers = selfServiceAllowed ? getProviders(config) : [];
+  const providers = getSignUpProviders(config, selfServiceAllowed);
   const getName = useProviderName(config?.customOAuthName);
   const providerSignIn = useProviderSignIn({
     callbackURL: `${baseUrl}${destination}`,
@@ -107,12 +107,17 @@ function SignUp() {
         ? t("auth:signUp.subtitle.password")
         : t("auth:signUp.subtitle.providers");
 
+  // The alert is about the email form, which only works for invited people then.
+  // Without that form, the Google button is all there is, and it does work.
+  const showRegistrationDisabled =
+    !selfServiceAllowed && (emailMethod !== null || providers.length === 0);
+
   const notice = invitationId ? (
     <InvitationNotice
       invitationId={invitationId}
       description={t("auth:signUp.invitation.description")}
     />
-  ) : config?.disableRegistration && !isInstanceAdminSetup ? (
+  ) : showRegistrationDisabled ? (
     <Alert role="note">
       <Info />
       <AlertDescription>

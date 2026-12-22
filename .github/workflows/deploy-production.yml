@@ -1,0 +1,61 @@
+name: Deploy production
+run-name: Deploy ${{ inputs.version }} to production
+
+# Release starts this for each new version, and it waits until someone approves
+# it. Start it by hand to go back to an older version. Skipped until the
+# PRODUCTION_URL variable exists; see deploy/README.md.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Released version, for example 3.0.0"
+        required: true
+        type: string
+
+# Only the newest version waits for approval. This never stops a deploy halfway:
+# once started, the server finishes it on its own.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  verify:
+    name: Verify the version
+    if: ${{ vars.PRODUCTION_URL != '' }}
+    timeout-minutes: 5
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Require a release from main
+        env:
+          VERSION: ${{ inputs.version }}
+        run: node scripts/security/verify-release-source.mjs released "$VERSION"
+
+  deploy:
+    name: Deploy
+    needs: verify
+    timeout-minutes: 20
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    environment:
+      name: production
+      url: ${{ vars.PRODUCTION_URL }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install this version on the server
+        env:
+          DEPLOY_URL: ${{ vars.PRODUCTION_URL }}
+          DEPLOY_KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          VERSION: ${{ inputs.version }}
+        run: bash scripts/ci/deploy-over-ssh.sh "$VERSION"

@@ -653,11 +653,12 @@
 			"approve": {
 				"pageTitle": "Cihazı təsdiqlə",
 				"title": "Bu cihaz qoşulsun?",
-				"description": "Bir cihaz {{email}} kimi daxil olmaq istəyir. Yalnız bunu siz başlatmısınızsa təsdiqləyin.",
+				"description": "{{app}} hesabınıza tam girişlə {{email}} kimi daxil olmaq istəyir. Yalnız bunu siz başlatmısınızsa təsdiqləyin.",
 				"matchCode": "Bunun cihazınızdakı kodla eyni olduğunu yoxlayın",
 				"deny": "Rədd et",
 				"approve": "Təsdiqlə",
-				"failed": "Sorğunu yeniləmək alınmadı. Yenidən cəhd edin."
+				"failed": "Sorğunu yeniləmək alınmadı. Yenidən cəhd edin.",
+				"loadFailed": "Bu sorğunu yükləmək mümkün olmadı."
 			},
 			"approved": {
 				"title": "Cihaz qoşuldu",
@@ -666,6 +667,14 @@
 			"denied": {
 				"title": "Sorğu rədd edildi",
 				"description": "Heç nə qoşulmadı. Bu səkməni bağlaya bilərsiniz."
+			},
+			"unavailable": {
+				"title": "Bu kod istifadə edilə bilməz",
+				"description": "Kod yanlışdır, müddəti bitib və ya başqa hesabdan açılıb. Cihazınızda yenidən başlayın."
+			},
+			"apps": {
+				"cli": "Kaneo CLI",
+				"mcp": "Kaneo MCP"
 			},
 			"missing": {
 				"title": "Cihaz kodu yoxdur",

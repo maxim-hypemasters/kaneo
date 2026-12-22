@@ -127,7 +127,7 @@ export function useDocumentEditor(
         highlighter: () => highlighterRef.current,
         resolveLanguage: (language) =>
           (
-            ({ plaintext: "text", excel: "csv", reasonml: "ocaml" }) as Record<
+            { plaintext: "text", excel: "csv", reasonml: "ocaml" } as Record<
               string,
               string
             >

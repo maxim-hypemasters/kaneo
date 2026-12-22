@@ -1,4 +1,4 @@
-import { and, desc, eq, notInArray, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import db from "../../database";
 import {
   notificationTable,
@@ -7,17 +7,23 @@ import {
   workspaceTable,
 } from "../../database/schema";
 
+import type { PermissionMap } from "../../utils/role-permissions";
 import { documentResourceProjectId } from "../document-resource";
-import { notificationResourceAccess } from "../resource-access";
+import { notificationReadAccess } from "../resource-access";
 import { notificationWorkspaceFilter } from "../workspace-filter";
 
-// `hiddenTypes` are left out before the limit, such as the time off types a
-// scoped API key may not read.
 async function getNotifications(
   userId: string,
   workspaceId?: string,
-  hiddenTypes: readonly string[] = [],
+  apiKeyPermissions?: PermissionMap | null,
 ) {
+  const access = await notificationReadAccess(
+    userId,
+    notificationTable.resourceId,
+    notificationTable.resourceType,
+    apiKeyPermissions,
+    workspaceId,
+  );
   const rows = await db
     .select({
       notification: notificationTable,
@@ -50,14 +56,7 @@ async function getNotifications(
       and(
         eq(notificationTable.userId, userId),
         notificationWorkspaceFilter(workspaceId),
-        hiddenTypes.length > 0
-          ? notInArray(notificationTable.type, [...hiddenTypes])
-          : undefined,
-        notificationResourceAccess(
-          userId,
-          notificationTable.resourceId,
-          notificationTable.resourceType,
-        ),
+        access,
       ),
     )
     .orderBy(desc(notificationTable.createdAt))

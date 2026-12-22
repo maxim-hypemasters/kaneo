@@ -38,6 +38,8 @@ const m = vi.hoisted(() => ({
   canCreate: true,
   canUpdate: true,
   canDelete: true,
+  lockedType: "",
+  projectAccess: "all",
 }));
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (options: unknown) => ({ options }),
@@ -52,7 +54,11 @@ vi.mock("@/hooks/use-workspace-permission", () => ({
     canCreateLabels: () => m.canCreate,
     canUpdateLabels: () => m.canUpdate,
     canDeleteLabels: () => m.canDelete,
+    canWorkItem: (type: string) => type !== m.lockedType,
   }),
+}));
+vi.mock("@/hooks/queries/workspace-users/use-get-my-project-access", () => ({
+  default: () => ({ data: { projectAccess: m.projectAccess } }),
 }));
 vi.mock("@/hooks/queries/label/use-get-labels-by-workspace", () => ({
   default: () => ({
@@ -99,6 +105,8 @@ beforeEach(() => {
   m.canCreate = true;
   m.canUpdate = true;
   m.canDelete = true;
+  m.lockedType = "";
+  m.projectAccess = "all";
   Object.defineProperty(Element.prototype, "getAnimations", {
     configurable: true,
     value: () => [],
@@ -150,6 +158,21 @@ describe("workspace labels list", () => {
         name: "settings:workspaceLabels.newLabel",
       }),
     ).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["members limited to some projects", { projectAccess: "selected" }],
+    ["roles that can't update bugs", { lockedType: "bug" }],
+  ])("shows shared labels without row actions to %s", (_who, limits) => {
+    const { unmount } = render(<Component />);
+    const rowActions = { name: "settings:workspaceLabels.rowActions" };
+    expect(screen.getByRole("button", rowActions)).toBeInTheDocument();
+    unmount();
+
+    Object.assign(m, limits);
+    render(<Component />);
+    expect(screen.getByText("Bug")).toBeVisible();
+    expect(screen.queryByRole("button", rowActions)).not.toBeInTheDocument();
   });
 
   it("hides task-level label copies and the row menu without permissions", () => {

@@ -63,7 +63,7 @@ postgresql:
 # Kaneo application configuration (combined API + web frontend)
 kaneo:
   image:
-    repository: ghcr.io/usekaneo/kaneo
+    repository: ghcr.io/maxim-hypemasters/kaneo
     # Defaults to Chart.appVersion when empty.
     tag: ""
     pullPolicy: IfNotPresent
@@ -197,7 +197,7 @@ gateway:
 agentRunner:
   enabled: false
   image:
-    repository: ghcr.io/usekaneo/agent-runner
+    repository: ghcr.io/maxim-hypemasters/agent-runner
     # Defaults to Chart.appVersion when empty.
     tag: ""
     pullPolicy: IfNotPresent

@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   cleanup,
   fireEvent,
@@ -31,32 +32,51 @@ vi.mock("@/hooks/queries/config/use-get-config", () => ({
 }));
 vi.mock("@/components/page-title", () => ({ default: () => null }));
 vi.mock("react-i18next", () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({
+    t: (key: string, values?: { app?: string }) =>
+      values?.app ? `${key} ${values.app}` : key,
+  }),
 }));
 vi.mock("@/lib/toast", () => ({ toast: { error: vi.fn() } }));
 
 const { Route } = await import("./approve");
 const Page = Route.options.component as ComponentType;
 
+const approveButton = { name: "auth:device.approve.approve" };
+
+function renderPage() {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return render(
+    <QueryClientProvider client={client}>
+      <Page />
+    </QueryClientProvider>,
+  );
+}
+
+const requestFrom = (client_id?: string, status = "pending") => ({
+  data: { user_code: "WDJBMJHT", status, client_id },
+  error: null,
+});
+
 beforeEach(() => {
   vi.clearAllMocks();
   m.session = {
-    data: { user: { email: "person@example.com" } },
+    data: { user: { id: "user-1", email: "person@example.com" } },
     isPending: false,
   };
   m.search = { user_code: "wdjb-mjht" };
-  m.device.mockResolvedValue({ data: {}, error: null });
+  m.device.mockResolvedValue(requestFrom("kaneo-cli"));
   m.device.approve.mockResolvedValue({ data: {}, error: null });
   m.device.deny.mockResolvedValue({ data: {}, error: null });
 });
 afterEach(cleanup);
 
 it("shows the normalized code and confirms the approval in place", async () => {
-  render(<Page />);
+  renderPage();
+  fireEvent.click(await screen.findByRole("button", approveButton));
   expect(screen.getByText("WDJB-MJHT")).toBeInTheDocument();
-  fireEvent.click(
-    screen.getByRole("button", { name: "auth:device.approve.approve" }),
-  );
   await waitFor(() =>
     expect(m.device.approve).toHaveBeenCalledWith({ userCode: "WDJBMJHT" }),
   );
@@ -67,10 +87,56 @@ it("shows the normalized code and confirms the approval in place", async () => {
   expect(m.navigate).not.toHaveBeenCalled();
 });
 
-it("confirms a denied request without connecting anything", async () => {
-  render(<Page />);
+it.each([
+  ["kaneo-cli", "auth:device.apps.cli"],
+  ["kaneo-mcp", "auth:device.apps.mcp"],
+  ["acme-bot", "acme-bot"],
+])("names %s before it can be approved", async (clientId, name) => {
+  let answer = (_response: unknown) => {};
+  m.device.mockReturnValue(
+    new Promise((resolve) => {
+      answer = resolve;
+    }),
+  );
+  renderPage();
+  expect(screen.queryByRole("button", approveButton)).toBeNull();
+
+  answer(requestFrom(clientId));
+  expect(await screen.findByRole("button", approveButton)).toBeEnabled();
+  expect(
+    screen.getByText(`auth:device.approve.description ${name}`),
+  ).toBeInTheDocument();
+});
+
+it.each([
+  ["an unknown or expired code", { data: null, error: { status: 400 } }],
+  ["a code another account opened", requestFrom()],
+  ["a code that was already used", requestFrom("kaneo-cli", "approved")],
+])("offers no approval for %s", async (_case, response) => {
+  m.device.mockResolvedValue(response);
+  renderPage();
+  expect(
+    await screen.findByText("auth:device.unavailable.description"),
+  ).toBeInTheDocument();
+  expect(screen.queryByRole("button", approveButton)).toBeNull();
+});
+
+it("can load the request again after a failure", async () => {
+  m.device.mockResolvedValueOnce({
+    data: null,
+    error: { status: 503, statusText: "Service Unavailable" },
+  });
+  renderPage();
   fireEvent.click(
-    screen.getByRole("button", { name: "auth:device.approve.deny" }),
+    await screen.findByRole("button", { name: "common:error.tryAgain" }),
+  );
+  expect(await screen.findByRole("button", approveButton)).toBeEnabled();
+});
+
+it("confirms a denied request without connecting anything", async () => {
+  renderPage();
+  fireEvent.click(
+    await screen.findByRole("button", { name: "auth:device.approve.deny" }),
   );
   expect(
     await screen.findByText("auth:device.denied.description"),
@@ -83,10 +149,8 @@ it("keeps the request open when the server rejects the decision", async () => {
     data: null,
     error: { error_description: "Invalid user code" },
   });
-  render(<Page />);
-  const approve = screen.getByRole("button", {
-    name: "auth:device.approve.approve",
-  });
+  renderPage();
+  const approve = await screen.findByRole("button", approveButton);
   fireEvent.click(approve);
   await waitFor(() => expect(approve).not.toBeDisabled());
   expect(screen.queryByText("auth:device.approved.description")).toBeNull();
@@ -94,10 +158,11 @@ it("keeps the request open when the server rejects the decision", async () => {
 
 it("sends signed-out visitors to sign in and back to this request", () => {
   m.session = { data: null, isPending: false };
-  render(<Page />);
+  renderPage();
   fireEvent.click(
     screen.getByRole("button", { name: "auth:device.signIn.submit" }),
   );
+  expect(m.device).not.toHaveBeenCalled();
   expect(m.navigate).toHaveBeenCalledWith({
     to: "/auth/sign-in",
     search: { redirect: "/device/approve?user_code=WDJBMJHT" },

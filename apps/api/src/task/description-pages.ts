@@ -1,4 +1,5 @@
-import { and, asc, eq, gt, sql } from "drizzle-orm";
+import type { WorkItemType } from "@kaneo/permissions";
+import { and, asc, eq, gt, inArray, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import { projectTable, taskTable } from "../database/schema";
 import { boundedTaskRead } from "./bounded-read";
@@ -57,6 +58,7 @@ export async function getDescriptionPage(
 
 export async function getDeferredDescriptionMatches(
   projectId: string,
+  types: WorkItemType[],
   query: string,
   after?: string,
 ) {
@@ -67,6 +69,7 @@ export async function getDeferredDescriptionMatches(
       .where(
         and(
           eq(taskTable.projectId, projectId),
+          inArray(taskTable.type, types),
           descriptionDeferred,
           sql`strpos(lower(${taskTable.description}), lower(${query})) > 0`,
           after ? gt(taskTable.id, after) : undefined,

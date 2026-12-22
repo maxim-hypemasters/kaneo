@@ -54,6 +54,7 @@ let projects: { id: string; name: string; slug: string }[] | undefined;
 let columnsError = false;
 let columnsFetching = false;
 let canManageFeature = true;
+let canUpdateItems = true;
 let releasesFetching = false;
 let releasesError = false;
 const refetchReleases = vi.fn();
@@ -102,6 +103,7 @@ vi.mock("@/lib/upload-draft-asset", () => ({
 beforeEach(() => {
   goesToTriage = false;
   canManageFeature = true;
+  canUpdateItems = true;
   releasesFetching = false;
   releasesError = false;
   refetchReleases.mockReset();
@@ -235,7 +237,8 @@ vi.mock("@/components/time-off/away/use-away-labels", () => ({
 
 vi.mock("@/hooks/use-workspace-permission", () => ({
   useWorkspacePermission: () => ({
-    canWorkItem: () => true,
+    canWorkItem: (_type: string, action: string) =>
+      action !== "update" || canUpdateItems,
     canCreateLabels: () => true,
     canCreateMilestones: () => canManageFeature,
     canUpdateTasks: () => canManageFeature,
@@ -468,6 +471,22 @@ vi.mock("react-i18next", () => ({
 }));
 
 describe("CreateTaskModal", () => {
+  it("creates a task without offering labels when the role can't update tasks", async () => {
+    canUpdateItems = false;
+    useLocation.mockReturnValue({
+      pathname: "/dashboard/workspace/workspace-1/project/project-1/board",
+    });
+    render(<CreateTaskModal open onClose={vi.fn()} />, {
+      wrapper: createWrapper(),
+    });
+    expect(
+      screen.getByRole("button", { name: "common:modals.createTask.labels" }),
+    ).toBeDisabled();
+    enterTitle();
+    submit();
+    await vi.waitFor(() => expect(createTask).toHaveBeenCalledOnce());
+  });
+
   it("keeps unsaved input while discard confirmation is open", async () => {
     useLocation.mockReturnValue({
       pathname: "/dashboard/workspace/workspace-1/project/project-1/board",

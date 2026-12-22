@@ -1,4 +1,5 @@
-import { eq } from "drizzle-orm";
+import type { WorkItemType } from "@kaneo/permissions";
+import { and, eq, inArray } from "drizzle-orm";
 import db from "../../database";
 import {
   customFieldDefinitionTable,
@@ -6,7 +7,10 @@ import {
   taskTable,
 } from "../../database/schema";
 
-async function getCustomFieldValuesByProject(projectId: string) {
+async function getCustomFieldValuesByProject(
+  projectId: string,
+  types: WorkItemType[],
+) {
   return db
     .select({
       id: customFieldValueTable.id,
@@ -24,7 +28,9 @@ async function getCustomFieldValuesByProject(projectId: string) {
       customFieldDefinitionTable,
       eq(customFieldValueTable.fieldId, customFieldDefinitionTable.id),
     )
-    .where(eq(taskTable.projectId, projectId));
+    .where(
+      and(eq(taskTable.projectId, projectId), inArray(taskTable.type, types)),
+    );
 }
 
 export default getCustomFieldValuesByProject;

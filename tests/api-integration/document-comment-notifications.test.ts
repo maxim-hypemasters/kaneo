@@ -9,6 +9,7 @@ import {
 } from "vite-plus/test";
 import db, { schema } from "../../apps/api/src/database";
 import getNotifications from "../../apps/api/src/notification/controllers/get-notifications";
+import { sendOutboundRequest } from "../../apps/api/src/utils/outbound-request";
 import { mockAuthenticatedSession } from "./helpers/auth";
 import { resetTestDatabase } from "./helpers/database";
 import {
@@ -32,6 +33,10 @@ const { sendEmail } = vi.hoisted(() => ({
 vi.mock("@kaneo/email", async (original) => ({
   ...(await original<object>()),
   sendNotificationEmail: sendEmail,
+}));
+vi.mock("../../apps/api/src/utils/outbound-request", async (original) => ({
+  ...(await original<object>()),
+  sendOutboundRequest: vi.fn(async () => undefined),
 }));
 // Creating a notification also delivers it in the background; the tests
 // deliver by hand so each channel is checked once.
@@ -268,9 +273,6 @@ describe.each(commentKinds)("comment notifications on a %s", (kind) => {
     });
     vi.stubEnv("KANEO_CLIENT_URL", "https://kaneo.example");
     vi.stubEnv("KANEO_ALLOW_PRIVATE_WEBHOOK_DESTINATIONS", "true");
-    const fetchMock = vi.fn().mockResolvedValue(new Response("ok"));
-    vi.stubGlobal("fetch", fetchMock);
-
     await deliverNotification(notification.id);
 
     const url = new URL(
@@ -290,8 +292,12 @@ describe.each(commentKinds)("comment notifications on a %s", (kind) => {
         actionUrl: url.toString(),
       }),
     ]);
-    expect(fetchMock).toHaveBeenCalledOnce();
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({
+    const sendWebhook = vi.mocked(sendOutboundRequest);
+    expect(sendWebhook).toHaveBeenCalledOnce();
+    expect(sendWebhook.mock.calls[0]?.[0]).toBe("http://127.0.0.1/hook");
+    expect(
+      JSON.parse(sendWebhook.mock.calls[0]?.[1].body as string),
+    ).toMatchObject({
       notification: { type: "document_mention", resourceType },
       project: { id: ctx.project.id },
       task: null,

@@ -1,4 +1,5 @@
-import { and, asc, eq, ne } from "drizzle-orm";
+import type { WorkItemType } from "@kaneo/permissions";
+import { and, asc, eq, inArray, ne } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import db from "../../database";
 import { taskRelationTable, taskTable } from "../../database/schema";
@@ -12,11 +13,12 @@ const targetTask = alias(taskTable, "target_task");
 // relations are feature links now, read from the tasks (see feature-links.ts).
 async function getProjectTaskRelations(
   projectId: string,
+  types: WorkItemType[],
   relationType?: "subtask" | "blocks" | "related",
 ) {
   const featureLinks =
     relationType === undefined || relationType === "subtask"
-      ? (await projectFeatureLinks(projectId)).map(
+      ? (await projectFeatureLinks(projectId, types)).map(
           ({ createdAt: _createdAt, ...link }) => link,
         )
       : [];
@@ -35,6 +37,8 @@ async function getProjectTaskRelations(
       and(
         eq(sourceTask.projectId, projectId),
         eq(targetTask.projectId, projectId),
+        inArray(sourceTask.type, types),
+        inArray(targetTask.type, types),
         relationType
           ? eq(taskRelationTable.relationType, relationType)
           : ne(taskRelationTable.relationType, "subtask"),
