@@ -103,6 +103,39 @@ describe("sign-up route", () => {
     expect(screen.getByLabelText("auth:forms.email")).toBeInTheDocument();
     expect(screen.queryByLabelText("auth:forms.password")).toBeNull();
   });
+
+  it.each([
+    [
+      "only Google for an allowed domain",
+      { hasGoogleDomainSignUp: true, disableLoginForm: true },
+      { providers: ["google"], alert: false, inviteOnly: false },
+    ],
+    [
+      "Google next to the form for invited people",
+      { hasGoogleDomainSignUp: true },
+      { providers: ["google"], alert: true, inviteOnly: false },
+    ],
+    [
+      "nothing without an invitation",
+      { disableLoginForm: true },
+      { providers: [], alert: true, inviteOnly: true },
+    ],
+  ])("offers %s while registration is closed", (_name, overrides, shown) => {
+    m.config = {
+      disableRegistration: true,
+      hasGoogleSignIn: true,
+      hasGithubSignIn: true,
+      ...overrides,
+    };
+    const Page = signup.options.component as ComponentType;
+    const { container } = render(<Page />);
+    const buttons = [...container.querySelectorAll("[data-provider]")];
+    expect({
+      providers: buttons.map((button) => button.getAttribute("data-provider")),
+      alert: screen.queryByRole("note") !== null,
+      inviteOnly: screen.queryByText("auth:signIn.footer.inviteOnly") !== null,
+    }).toEqual(shown);
+  });
 });
 
 describe.each([

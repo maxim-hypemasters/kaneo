@@ -7,6 +7,7 @@ import {
   getSignInFooter,
   getSignInSubtitleKey,
   getSignUpEmailMethod,
+  getSignUpProviders,
 } from "./auth-methods";
 
 function config(overrides: Partial<GetConfigResponse> = {}) {
@@ -21,6 +22,7 @@ function config(overrides: Partial<GetConfigResponse> = {}) {
     hasImageUploads: false,
     hasGithubSignIn: false,
     hasGoogleSignIn: false,
+    hasGoogleDomainSignUp: false,
     hasDiscordSignIn: false,
     hasCustomOAuth: false,
     hasGuestAccess: false,
@@ -75,9 +77,37 @@ describe("auth methods", () => {
     ).toBeNull();
   });
 
+  it("signs up with every provider, but only Google for an allowed domain while registration is closed", () => {
+    const both = { hasGoogleSignIn: true, hasGithubSignIn: true };
+    expect(getSignUpProviders(config(both), true)).toEqual([
+      "google",
+      "github",
+    ]);
+    expect(getSignUpProviders(config(both), false)).toEqual([]);
+    expect(
+      getSignUpProviders(
+        config({ ...both, hasGoogleDomainSignUp: true }),
+        false,
+      ),
+    ).toEqual(["google"]);
+  });
+
   it.each([
     [{}, "code", ["github"], "createAccount"],
     [{ disableRegistration: true }, "code", ["github"], "inviteOnly"],
+    [{ disableRegistration: true }, null, ["google"], "inviteOnly"],
+    [
+      { disableRegistration: true, hasGoogleDomainSignUp: true },
+      null,
+      ["google"],
+      "providerSignUp",
+    ],
+    [
+      { disableRegistration: true, hasGoogleDomainSignUp: true },
+      "code",
+      ["google"],
+      "providerSignUp",
+    ],
     [
       { disablePasswordRegistration: true },
       "code",

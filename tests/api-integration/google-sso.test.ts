@@ -205,11 +205,14 @@ describe("Google SSO admin settings", () => {
 });
 
 describe("Google SSO on the sign-in page", () => {
-  async function hasGoogleSignIn() {
+  async function publicConfig() {
     const response = await createApp().app.request("/api/config");
-    return ((await response.json()) as { hasGoogleSignIn: boolean })
-      .hasGoogleSignIn;
+    return (await response.json()) as {
+      hasGoogleSignIn: boolean;
+      hasGoogleDomainSignUp: boolean;
+    };
   }
+  const hasGoogleSignIn = async () => (await publicConfig()).hasGoogleSignIn;
 
   it("is offered once saved, without a restart, or when the environment sets it", async () => {
     const admin = await createInstanceAdmin();
@@ -231,6 +234,29 @@ describe("Google SSO on the sign-in page", () => {
     vi.stubEnv("GOOGLE_CLIENT_ID", "env-client");
     vi.stubEnv("GOOGLE_CLIENT_SECRET", "env-secret");
     expect(await hasGoogleSignIn()).toBe(true);
+  });
+
+  it("says whether an allowed domain can sign up, without naming it", async () => {
+    const admin = await createInstanceAdmin();
+    const domains = { allowedDomains: ["example.com"] };
+    expect(await publicConfig()).toHaveProperty("hasGoogleDomainSignUp", false);
+
+    await saveGoogleSsoSettings(admin.id, settings(domains));
+    expect(await publicConfig()).toHaveProperty("hasGoogleDomainSignUp", false);
+
+    await saveGoogleSsoSettings(
+      admin.id,
+      settings({ ...domains, allowDomainSignUp: true }),
+    );
+    const open = await publicConfig();
+    expect(open).toHaveProperty("hasGoogleDomainSignUp", true);
+    expect(JSON.stringify(open)).not.toContain("example.com");
+
+    await saveGoogleSsoSettings(
+      admin.id,
+      settings({ ...domains, allowDomainSignUp: true, enabled: false }),
+    );
+    expect(await publicConfig()).toHaveProperty("hasGoogleDomainSignUp", false);
   });
 });
 

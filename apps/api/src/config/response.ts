@@ -15,6 +15,10 @@ export const configSchema = z
     }),
     hasGithubSignIn: z.boolean(),
     hasGoogleSignIn: z.boolean(),
+    hasGoogleDomainSignUp: z.boolean().openapi({
+      description:
+        "Whether people from an allowed Google Workspace domain can create an account with Google, even when disableRegistration is true.",
+    }),
     hasDiscordSignIn: z.boolean(),
     hasCustomOAuth: z.boolean(),
     hasGuestAccess: z.boolean(),

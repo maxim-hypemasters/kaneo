@@ -36,6 +36,18 @@ export function getSignUpEmailMethod(
   return getEmailMethod(config);
 }
 
+/**
+ * The providers that can create an account. While registration is closed, only
+ * Google can, for people from a domain an administrator has allowed.
+ */
+export function getSignUpProviders(
+  config: Config,
+  selfServiceAllowed: boolean,
+): AuthProvider[] {
+  if (selfServiceAllowed) return getProviders(config);
+  return config?.hasGoogleDomainSignUp ? ["google"] : [];
+}
+
 export function isSsoOnly(providers: AuthProvider[]) {
   return providers.length === 1 && providers[0] === "custom";
 }
@@ -45,7 +57,9 @@ export function getSignInFooter(
   emailMethod: EmailMethod | null,
   providers: AuthProvider[],
 ): SignInFooter {
-  if (config?.disableRegistration) return "inviteOnly";
+  if (config?.disableRegistration) {
+    return config.hasGoogleDomainSignUp ? "providerSignUp" : "inviteOnly";
+  }
   if (!emailMethod) {
     return providers.length === 0 || isSsoOnly(providers)
       ? "contactAdmin"

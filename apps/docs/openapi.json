@@ -1817,6 +1817,10 @@
           "hasGoogleSignIn": {
             "type": "boolean"
           },
+          "hasGoogleDomainSignUp": {
+            "type": "boolean",
+            "description": "Whether people from an allowed Google Workspace domain can create an account with Google, even when disableRegistration is true."
+          },
           "hasDiscordSignIn": {
             "type": "boolean"
           },
@@ -1868,6 +1872,7 @@
           "hasImageUploads",
           "hasGithubSignIn",
           "hasGoogleSignIn",
+          "hasGoogleDomainSignUp",
           "hasDiscordSignIn",
           "hasCustomOAuth",
           "hasGuestAccess",
