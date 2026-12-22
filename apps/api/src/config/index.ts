@@ -22,17 +22,24 @@ const getConfigRoute = createRoute({
 
 // The login screen must render even when the database is unreachable, so a
 // failed read falls back to the environment's Google credentials.
-async function hasGoogleSignIn(): Promise<boolean> {
+async function getGoogleSettings() {
   try {
-    return (await resolveGoogleSso()).enabled;
+    const { enabled, allowDomainSignUp } = await resolveGoogleSso();
+    return {
+      hasGoogleSignIn: enabled,
+      hasGoogleDomainSignUp: enabled && allowDomainSignUp,
+    };
   } catch (error) {
     console.error("Reading Google sign-in settings failed:", error);
-    return getGoogleEnvCredentials() !== null;
+    return {
+      hasGoogleSignIn: getGoogleEnvCredentials() !== null,
+      hasGoogleDomainSignUp: false,
+    };
   }
 }
 
 const config = apiRouter().openapi(getConfigRoute, async (c) =>
-  c.json({ ...getSettings(), hasGoogleSignIn: await hasGoogleSignIn() }, 200),
+  c.json({ ...getSettings(), ...(await getGoogleSettings()) }, 200),
 );
 
 export default config;

@@ -1,0 +1,73 @@
+name: Deploy development
+
+# Every merge to main goes to the development server once CI has passed for it.
+# Skipped until the DEVELOPMENT_URL variable exists; see deploy/README.md.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# While one deploy runs, only the newest merge waits for its turn.
+concurrency:
+  group: deploy-development
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  verify-ci:
+    name: Wait for CI
+    if: ${{ github.ref == 'refs/heads/main' && vars.DEVELOPMENT_URL != '' }}
+    timeout-minutes: 35
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version: 24.22.2
+          package-manager-cache: false
+      - name: Wait for successful main CI on this exact commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci/require-ci.mjs
+
+  # Built while CI still runs, to save time. Nothing uses them if it fails.
+  images:
+    name: Images
+    if: ${{ github.ref == 'refs/heads/main' && vars.DEVELOPMENT_URL != '' }}
+    permissions:
+      contents: read
+      packages: write
+
+    uses: ./.github/workflows/build-images.yml # zizmor: ignore[self-repository] $/-syntax not parsed by pinned actionlint v1.7.12; revisit when supported
+    secrets:
+      SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+    with:
+      source_mode: main
+      tags: type=raw,value=main-${{ github.sha }}
+
+  deploy:
+    name: Deploy
+    needs: [verify-ci, images]
+    timeout-minutes: 20
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    environment:
+      name: development
+      url: ${{ vars.DEVELOPMENT_URL }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install this build on the server
+        env:
+          DEPLOY_URL: ${{ vars.DEVELOPMENT_URL }}
+          DEPLOY_KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: bash scripts/ci/deploy-over-ssh.sh "main-$GITHUB_SHA"

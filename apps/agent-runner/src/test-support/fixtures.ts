@@ -16,9 +16,14 @@ export async function tempDir() {
   return mkdtemp(path.join(tmpdir(), "agent-runner-"));
 }
 
+/**
+ * An executable shell script. Its echo prints text as it is; the one built into
+ * dash, which is sh on Ubuntu, would turn a \n inside JSON into a line break.
+ */
 export async function script(dir: string, name: string, body: string) {
   const file = path.join(dir, name);
-  await writeFile(file, `#!/bin/sh\n${body}\n`);
+  const echo = `echo() { printf '%s\\n' "$*"; }`;
+  await writeFile(file, `#!/bin/sh\n${echo}\n${body}\n`);
   await chmod(file, 0o755);
   return file;
 }
@@ -251,6 +256,7 @@ export function claimFor(kind: AgentRunKind): RunClaim {
         name: "Hub",
         repository: "acme/app",
         baseBranch: "main",
+        targetBranch: "main",
         instructions: "",
       },
       branchName: "hub-7",

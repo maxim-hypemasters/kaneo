@@ -1,3 +1,16 @@
 # Keep cloud-testing dependencies out of Kaneo's production build graph.
 packages:
   - .
+
+# get-uri still requests basic-ftp 5.x; 6.2.4 fixes its listing parser DoS.
+overrides:
+  "get-uri>basic-ftp": 6.2.4
+  cross-spawn: ">=7.1.1 <8"
+  follow-redirects: 1.16.2
+  glob: 14.0.6
+  minimatch: 11.0.10
+  "parse5@7": ">=8.1.1 <9"
+  "semver@7": ">=7.8.6 <8"
+  ws: ">=8.23.0 <9"
+patchedDependencies:
+  http-cache-semantics@4.3.0: patches/http-cache-semantics@4.3.0.patch

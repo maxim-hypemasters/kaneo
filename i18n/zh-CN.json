@@ -647,11 +647,12 @@
 			"approve": {
 				"pageTitle": "批准设备",
 				"title": "要连接此设备吗？",
-				"description": "有设备请求以 {{email}} 的身份登录。仅当这是你本人发起的操作时才批准。",
+				"description": "{{app}} 请求以 {{email}} 的身份登录，并将获得对你账户的完全访问权限。仅当这是你本人发起的操作时才批准。",
 				"matchCode": "请确认此代码与设备上显示的一致",
 				"deny": "拒绝",
 				"approve": "批准",
-				"failed": "无法更新该请求，请重试。"
+				"failed": "无法更新该请求，请重试。",
+				"loadFailed": "无法加载此请求。"
 			},
 			"approved": {
 				"title": "设备已连接",
@@ -660,6 +661,14 @@
 			"denied": {
 				"title": "请求已拒绝",
 				"description": "未连接任何设备。你可以关闭此标签页。"
+			},
+			"unavailable": {
+				"title": "此代码无法使用",
+				"description": "代码无效、已过期，或已在其他账户中打开。请在你的设备上重新开始。"
+			},
+			"apps": {
+				"cli": "Kaneo CLI",
+				"mcp": "Kaneo MCP"
 			},
 			"missing": {
 				"title": "没有设备代码",

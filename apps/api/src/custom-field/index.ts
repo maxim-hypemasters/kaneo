@@ -1,11 +1,13 @@
+import { WORK_ITEM_TYPES } from "@kaneo/permissions";
 import {
   apiRouter,
   createRoute,
   errorResponse,
   jsonResponse,
 } from "../openapi";
-import { requireWorkspacePermission } from "../utils/require-workspace-permission";
+import { requireReadableWorkItems } from "../utils/require-readable-work-items";
 import { requireWorkItemPermission } from "../utils/require-work-item-permission";
+import { requireWorkspacePermission } from "../utils/require-workspace-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
 import createCustomField from "./controllers/create-custom-field";
 import deleteCustomField from "./controllers/delete-custom-field";
@@ -65,7 +67,7 @@ const getCustomFieldValuesByProjectRoute = createRoute({
   description: "Get all custom field values for every task in a project.",
   middleware: [
     workspaceAccess.fromProject("projectId"),
-    requireWorkspacePermission({ task: ["read"] }),
+    requireReadableWorkItems(WORK_ITEM_TYPES),
   ] as const,
   request: { params: projectIdParam },
   responses: {
@@ -87,7 +89,7 @@ const getCustomFieldValuesByTaskRoute = createRoute({
   description: "Get all custom field values for a task with their definitions.",
   middleware: [
     workspaceAccess.fromTaskId("taskId"),
-    requireWorkspacePermission({ task: ["read"] }),
+    requireWorkItemPermission("read"),
   ] as const,
   request: { params: taskIdParam },
   responses: {
@@ -96,7 +98,7 @@ const getCustomFieldValuesByTaskRoute = createRoute({
       customFieldValueListSchema,
     ),
     403: errorResponse(
-      "No access to the project, or missing task:read permission",
+      "No access to the project, or missing read permission for the task's type (task, bug or feature)",
     ),
     404: errorResponse("Task not found"),
   },
@@ -112,7 +114,7 @@ const getCustomFieldFilterValuesRoute = createRoute({
     "Get distinct values used by tasks for each custom field of a project.",
   middleware: [
     workspaceAccess.fromProject("projectId"),
-    requireWorkspacePermission({ task: ["read"] }),
+    requireReadableWorkItems(WORK_ITEM_TYPES),
   ] as const,
   request: { params: projectIdParam },
   responses: {
@@ -271,7 +273,10 @@ const customField = apiRouter()
   )
   .openapi(getCustomFieldValuesByProjectRoute, async (c) =>
     c.json(
-      await getCustomFieldValuesByProject(c.req.valid("param").projectId),
+      await getCustomFieldValuesByProject(
+        c.req.valid("param").projectId,
+        c.get("readableTypes") ?? [],
+      ),
       200,
     ),
   )
@@ -280,7 +285,10 @@ const customField = apiRouter()
   )
   .openapi(getCustomFieldFilterValuesRoute, async (c) =>
     c.json(
-      await getCustomFieldFilterValues(c.req.valid("param").projectId),
+      await getCustomFieldFilterValues(
+        c.req.valid("param").projectId,
+        c.get("readableTypes") ?? [],
+      ),
       200,
     ),
   )

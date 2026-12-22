@@ -54,9 +54,11 @@ export default function TaskLabelsPopover({
   children,
 }: TaskLabelsPopoverProps) {
   const [open, setOpen] = useState(false);
-  const { canUpdateLabels } = useWorkspacePermission();
+  const { canUpdateLabels, canWorkItem } = useWorkspacePermission();
 
-  if (!canUpdateLabels()) return <>{children}</>;
+  // A label is part of the item it is on.
+  if (!canUpdateLabels() || !canWorkItem(task.type, "update"))
+    return <>{children}</>;
 
   return (
     <Popover open={open} onOpenChange={setOpen}>

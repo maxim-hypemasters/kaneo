@@ -43,12 +43,17 @@ const listProjectLinksRoute = createRoute({
   tags: ["Project links"],
   summary: "List project links",
   description:
-    "List the links in a project's Resources, in the order people arranged them. Anyone with access to the project can read them.",
-  middleware: [workspaceAccess.fromProject("projectId")] as const,
+    "List the links in a project's Resources, in the order people arranged them. Needs project:read.",
+  middleware: [
+    workspaceAccess.fromProject("projectId"),
+    requireWorkspacePermission({ project: ["read"] }),
+  ] as const,
   request: { params: projectLinkProjectParam },
   responses: {
     200: jsonResponse("The project's links", projectLinkListSchema),
-    403: errorResponse("No access to the project"),
+    403: errorResponse(
+      "No access to the project, or missing project:read permission",
+    ),
     404: errorResponse("Project not found"),
   },
 });

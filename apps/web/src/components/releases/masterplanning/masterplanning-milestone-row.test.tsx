@@ -56,15 +56,15 @@ vi.mock("@/store/milestone-details", () => ({
 vi.mock("@/lib/i18n/domain", () => ({
   getStatusDisplayLabel: (status: string) =>
     (
-      ({
+      {
         "to-do": "To Do",
         "in-progress": "In Progress",
         done: "Done",
-      }) as Record<string, string>
+      } as Record<string, string>
     )[status] ?? status,
   getPriorityLabel: (priority: string) =>
     (
-      ({ urgent: "Urgent", "no-priority": "No priority" }) as Record<
+      { urgent: "Urgent", "no-priority": "No priority" } as Record<
         string,
         string
       >

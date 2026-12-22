@@ -1,11 +1,9 @@
 name: Dependabot Auto-Merge
 
 # Never check out or execute pull-request content in this privileged workflow.
+# Dependabot's branches are in this repository, so pull_request can write too.
 on:
-  # zizmor: ignore[dangerous-triggers] Never checks out or executes pull
-  # request content; merges via the GitHub API only after required checks pass
-  # and the head commit is pinned.
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize]
 
 permissions:
@@ -14,7 +12,7 @@ permissions:
 
 jobs:
   dependabot:
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     # Only Dependabot-created updates opt into automation. A maintainer reopening
     # or marking a rejected PR ready must not override the earlier decision.

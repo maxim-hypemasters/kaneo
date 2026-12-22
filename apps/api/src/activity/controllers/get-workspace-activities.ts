@@ -1,3 +1,4 @@
+import type { WorkItemType } from "@kaneo/permissions";
 import { and, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import db from "../../database";
 import { redactInaccessibleActivity } from "../redaction/redact-inaccessible-activity";
@@ -17,7 +18,11 @@ export const WORKSPACE_ACTIVITY_LIMIT = 20;
 // in workspaces with years of history.
 const WINDOW_DAYS = 30;
 
-async function getWorkspaceActivities(workspaceId: string, userId: string) {
+async function getWorkspaceActivities(
+  workspaceId: string,
+  userId: string,
+  types: WorkItemType[],
+) {
   const since = new Date(Date.now() - WINDOW_DAYS * 24 * 60 * 60 * 1000);
 
   // Concrete project IDs let PostgreSQL estimate task selectivity before it
@@ -63,6 +68,7 @@ async function getWorkspaceActivities(workspaceId: string, userId: string) {
         eq(projectTable.workspaceId, workspaceId),
         sql`${taskTable.projectId} = ANY(${sql.param(projects.map((project) => project.id))}::text[])`,
         isNull(projectTable.archivedAt),
+        inArray(taskTable.type, types),
         gte(activityTable.createdAt, since),
       ),
     )

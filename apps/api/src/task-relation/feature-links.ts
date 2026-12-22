@@ -1,3 +1,4 @@
+import type { WorkItemType } from "@kaneo/permissions";
 import { and, eq, inArray, or } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../database";
@@ -59,7 +60,12 @@ export async function featureLinksOf(taskId: string) {
   return rows.filter(hasFeature).map(toFeatureLink);
 }
 
-export async function projectFeatureLinks(projectId: string) {
+// `types` are those the caller may read; a link shows both of its ends.
+export async function projectFeatureLinks(
+  projectId: string,
+  types: WorkItemType[],
+) {
+  if (!types.includes("feature")) return [];
   const rows = await db
     .select({
       id: taskTable.id,
@@ -67,7 +73,9 @@ export async function projectFeatureLinks(projectId: string) {
       createdAt: taskTable.createdAt,
     })
     .from(taskTable)
-    .where(eq(taskTable.projectId, projectId));
+    .where(
+      and(eq(taskTable.projectId, projectId), inArray(taskTable.type, types)),
+    );
   return rows.filter(hasFeature).map(toFeatureLink);
 }
 

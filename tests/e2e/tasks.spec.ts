@@ -56,19 +56,20 @@ async function createProject(page: Page) {
   await page
     .getByRole("button", { name: "Create Project", exact: true })
     .click();
-  // A new project opens on the viewer's default view; these tests add tasks
-  // from the board's columns.
-  await expect(page).toHaveURL(/\/project\/[^/]+\/(gantt|board)$/);
-  const boardUrl = page.url().replace(/\/(gantt|board)$/, "/board");
+  // A new project opens on its overview; these tests add tasks from the board's
+  // columns.
+  await expect(page).toHaveURL(/\/project\/[^/]+$/);
+  const boardUrl = `${page.url()}/board`;
   await page.goto(boardUrl);
   await expect(
-    page.getByTitle("Add task", { exact: true }).first(),
+    page.getByTitle("Create work item", { exact: true }).first(),
   ).toBeVisible();
   return boardUrl;
 }
 
 async function createTask(page: Page, title: string) {
-  await page.getByTitle("Add task", { exact: true }).first().click();
+  await page.getByTitle("Create work item", { exact: true }).first().click();
+  await page.getByRole("menuitem", { name: "New task", exact: true }).click();
   await page.getByPlaceholder("Task title", { exact: true }).fill(title);
   await page.getByRole("button", { name: "Create Task", exact: true }).click();
   await expect(page.getByText(title, { exact: true })).toBeVisible();

@@ -52,11 +52,16 @@ const listProjectReleasesRoute = createRoute({
   summary: "List releases",
   description:
     "Get a project's releases with their progress, ordered by start date, then name.",
-  middleware: [workspaceAccess.fromProject("projectId")] as const,
+  middleware: [
+    workspaceAccess.fromProject("projectId"),
+    requireWorkspacePermission({ project: ["read"] }),
+  ] as const,
   request: { params: projectIdParam },
   responses: {
     200: jsonResponse("The project's releases", releaseListSchema),
-    403: errorResponse("No access to the project"),
+    403: errorResponse(
+      "No access to the project, or missing project:read permission",
+    ),
     404: errorResponse("Project not found"),
     503: errorResponse("Release request timed out"),
   },
@@ -69,11 +74,16 @@ const getReleaseRoute = createRoute({
   tags: ["Releases"],
   summary: "Get release",
   description: "Get a release with its progress.",
-  middleware: [workspaceAccess.fromRelease("id")] as const,
+  middleware: [
+    workspaceAccess.fromRelease("id"),
+    requireWorkspacePermission({ project: ["read"] }),
+  ] as const,
   request: { params: releaseParam },
   responses: {
     200: jsonResponse("The release", releaseWithProgressSchema),
-    403: errorResponse("No access to the release's project"),
+    403: errorResponse(
+      "No access to the release's project, or missing project:read permission",
+    ),
     404: errorResponse("Release not found"),
     503: errorResponse("Release request timed out"),
   },
@@ -87,7 +97,10 @@ const getReleaseProgressRoute = createRoute({
   summary: "Get release progress history",
   description:
     "Daily Task/Bug scope, started and completed totals in the requested timezone. startScope is the net scope strictly before local midnight on the current release start date; it is null before the release starts or when tracking did not begin strictly before that boundary. Started includes completed tasks and tasks in nonfinal columns after the first nonfinal column. Archived tasks remain in scope. History begins when tracking was installed; earlier values are unknown. Future days are omitted, and unchanged days after submission are trimmed.",
-  middleware: [workspaceAccess.fromRelease("id")] as const,
+  middleware: [
+    workspaceAccess.fromRelease("id"),
+    requireWorkspacePermission({ project: ["read"] }),
+  ] as const,
   request: { params: releaseParam, query: releaseProgressQuery },
   responses: {
     200: jsonResponse(
@@ -95,7 +108,9 @@ const getReleaseProgressRoute = createRoute({
       releaseProgressHistorySchema,
     ),
     400: errorResponse("Invalid timezone"),
-    403: errorResponse("No access to the release's project"),
+    403: errorResponse(
+      "No access to the release's project, or missing project:read permission",
+    ),
     404: errorResponse("Release not found"),
     503: errorResponse("Progress history unavailable or request timed out"),
   },

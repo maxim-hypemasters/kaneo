@@ -2,7 +2,7 @@ name: Release
 
 # Images are built and pushed under the computed version before the release
 # exists, so a broken image build stops the release instead of leaving a tag, a
-# GitHub Release, a Discord announcement and a Helm chart pointing at nothing.
+# GitHub Release and a Helm chart pointing at nothing.
 on:
   workflow_dispatch:
     inputs:
@@ -32,7 +32,7 @@ jobs:
   plan:
     name: Plan
     timeout-minutes: 15
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     permissions:
       contents: write # semantic-release verifies push permission even on a dry run
     outputs:
@@ -46,7 +46,7 @@ jobs:
           fi
 
       - name: Checkout repository
-        uses: useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a # v1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
@@ -58,7 +58,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
         with:
-          node-version: 24.19.0
+          node-version: 24.22.2
           cache: pnpm
 
       - name: Install dependencies
@@ -99,18 +99,18 @@ jobs:
     name: Verify CI for release source
     needs: plan
     if: ${{ !inputs.dry_run && needs.plan.outputs.version != '' }}
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     permissions:
       contents: read
       actions: read
     steps:
-      - uses: useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a # v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
         with:
-          node-version: 24.19.0
+          node-version: 24.22.2
           package-manager-cache: false
       - name: Wait for successful main CI on this exact commit
         env:
@@ -127,7 +127,6 @@ jobs:
 
     uses: ./.github/workflows/build-images.yml # zizmor: ignore[self-repository] $/-syntax not parsed by pinned actionlint v1.7.12; revisit when supported
     secrets:
-      GH_PACKAGE_TOKEN: ${{ secrets.GH_PACKAGE_TOKEN }}
       SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
     with:
       source_mode: planned
@@ -148,18 +147,16 @@ jobs:
     needs: [plan, images, chart]
     if: ${{ !inputs.dry_run && needs.plan.outputs.version != '' }}
     timeout-minutes: 15
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
-      issues: write
-      pull-requests: write
     outputs:
       version: ${{ steps.release.outputs.version }}
     steps:
       # The same token the API calls use, so the release commit and tag are not
       # pushed under a different identity than the one that was verified.
       - name: Checkout repository
-        uses: useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a # v1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           token: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
@@ -172,14 +169,14 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
         with:
-          node-version: 24.19.0
+          node-version: 24.22.2
           cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # A release created with GITHUB_TOKEN does not trigger other workflows,
-      # which would silence release-notify.yml.
+      # The release commit goes straight to main. If branch rules stop the
+      # built-in token there, set RELEASE_TOKEN to one that may bypass them.
       - name: Release
         id: release
         env:
@@ -208,7 +205,7 @@ jobs:
     name: Promote
     needs: [plan, release]
     timeout-minutes: 15
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       packages: write
@@ -218,7 +215,7 @@ jobs:
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
-          password: ${{ secrets.GH_PACKAGE_TOKEN }}
+          password: ${{ github.token }}
 
       # Copies the published manifest, so the floating tags are the exact bytes
       # released. Releases only come from main, so the newest version always
@@ -253,3 +250,22 @@ jobs:
     uses: ./.github/workflows/helm-chart.yml # zizmor: ignore[self-repository] $/-syntax not parsed by pinned actionlint v1.7.12; revisit when supported
     with:
       version: ${{ needs.plan.outputs.version }}
+
+  # A run of its own, so that waiting for the approval doesn't block the next
+  # release.
+  deploy:
+    name: Request the production deploy
+    needs: [plan, promote]
+    if: ${{ vars.PRODUCTION_URL != '' }}
+    timeout-minutes: 5
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+    steps:
+      - name: Start the Deploy production workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          gh workflow run deploy-production.yml --repo "$GITHUB_REPOSITORY" \
+            --ref main --field version="$VERSION"

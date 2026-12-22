@@ -14,7 +14,7 @@ import {
   updateFeatureDocument,
 } from "./documents";
 import { readFeatureIssues } from "./issues";
-import { read, removeDocument, write } from "./route-middleware";
+import { read, readWork, removeDocument, write } from "./route-middleware";
 import {
   activityPageSchema,
   createDocumentBody,
@@ -360,8 +360,8 @@ const feature = apiRouter()
       tags,
       summary: "List a Feature's compact Task/Bug work",
       description:
-        "Workflow-ordered, project-scoped and bounded. Includes completed work. milestoneId=none selects work without a milestone; archived defaults to exclude. Group totals use all matching work before pagination.",
-      middleware: [...read],
+        "Workflow-ordered, project-scoped and bounded. Includes completed work. Tasks need task:read and Bugs bug:read; the kind the caller may not read is left out. milestoneId=none selects work without a milestone; archived defaults to exclude. Group totals use all matching work before pagination.",
+      middleware: [...readWork],
       request: { params: featureParams, query: issuesQuery },
       responses: {
         200: jsonResponse(
@@ -372,7 +372,14 @@ const feature = apiRouter()
       },
     }),
     async (c) =>
-      c.json(await readFeatureIssues(scope(c), c.req.valid("query")), 200),
+      c.json(
+        await readFeatureIssues(
+          scope(c),
+          c.get("readableTypes") ?? [],
+          c.req.valid("query"),
+        ),
+        200,
+      ),
   )
   .route("/", documentCommentRoutes);
 export default feature;

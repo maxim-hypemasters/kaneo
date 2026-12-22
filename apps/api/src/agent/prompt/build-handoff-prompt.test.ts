@@ -21,6 +21,7 @@ const context: TaskContext = {
     name: "Hub",
     repository: "acme/app",
     baseBranch: "main",
+    targetBranch: "main",
     instructions: "Run pnpm test.",
   },
   branchName: "hub-7",
@@ -37,6 +38,19 @@ describe("buildHandoffPrompt", () => {
       "Read AGENTS.md",
     ])
       expect(prompt).toContain(part);
+  });
+
+  it("branches from and targets the release branch while it is frozen", () => {
+    const prompt = buildHandoffPrompt(
+      {
+        ...context,
+        project: { ...context.project, targetBranch: "release/2.4" },
+      },
+      { includeInstructions: true },
+    );
+    expect(prompt).toContain("create it from release/2.4");
+    expect(prompt).toContain("pull request against release/2.4 with");
+    expect(prompt).not.toContain("from main");
   });
 
   it("carries the brief: description, decisions, comments, related tasks", () => {

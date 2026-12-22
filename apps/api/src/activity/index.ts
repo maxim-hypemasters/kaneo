@@ -1,3 +1,4 @@
+import { WORK_ITEM_TYPES } from "@kaneo/permissions";
 import { HTTPException } from "hono/http-exception";
 import { subscribeToEvent } from "../events";
 import {
@@ -6,7 +7,7 @@ import {
   errorResponse,
   jsonResponse,
 } from "../openapi";
-import { requireWorkspacePermission } from "../utils/require-workspace-permission";
+import { requireReadableWorkItems } from "../utils/require-readable-work-items";
 import { requireWorkItemPermission } from "../utils/require-work-item-permission";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
 import createActivity from "./controllers/create-activity";
@@ -37,10 +38,10 @@ const getWorkspaceActivitiesRoute = createRoute({
   tags: ["Activity"],
   summary: "Get recent workspace activity",
   description:
-    "Get the 20 most recent task events across a workspace's active projects from the last 30 days, newest first. Each event carries a short plain-text excerpt instead of its full content.",
+    "Get the 20 most recent task events across a workspace's active projects from the last 30 days, newest first. Events on a type of work the caller may not read (task, bug or feature) are left out. Each event carries a short plain-text excerpt instead of its full content.",
   middleware: [
     workspaceAccess.fromParam(),
-    requireWorkspacePermission({ project: ["read"], task: ["read"] }),
+    requireReadableWorkItems(WORK_ITEM_TYPES, { project: ["read"] }),
   ] as const,
   request: { params: workspaceIdParam },
   responses: {
@@ -48,7 +49,9 @@ const getWorkspaceActivitiesRoute = createRoute({
       "Recent activity in the workspace",
       workspaceActivityListSchema,
     ),
-    403: errorResponse("Missing project:read or task:read permission"),
+    403: errorResponse(
+      "Missing project:read, or every one of task:read, bug:read and feature:read",
+    ),
     404: errorResponse("Workspace not found"),
   },
 });
@@ -61,11 +64,14 @@ const getActivitiesRoute = createRoute({
   summary: "Get task activity",
   description:
     "Get a task's activity feed, newest first: comments alongside system events such as status and assignee changes. Set limit to request a bounded preview; omit it for the full feed.",
-  middleware: [workspaceAccess.fromTaskId()] as const,
+  middleware: [
+    workspaceAccess.fromTaskId(),
+    requireWorkItemPermission("read"),
+  ] as const,
   request: { params: taskIdParam, query: activitiesQuery },
   responses: {
     200: jsonResponse("List of activities for the task", activityListSchema),
-    403: errorResponse("No access to the project"),
+    403: errorResponse("No access to the project, or missing read permission"),
     404: errorResponse("Task not found"),
   },
 });
@@ -135,7 +141,10 @@ const updateCommentRoute = createRoute({
   tags: ["Activity"],
   summary: "Update comment",
   description: "Edit a comment. Only the comment's author may do this.",
-  middleware: [workspaceAccess.fromActivity("activityId")] as const,
+  middleware: [
+    workspaceAccess.fromActivity("activityId"),
+    requireWorkItemPermission("update"),
+  ] as const,
   request: {
     body: {
       required: true,
@@ -145,7 +154,9 @@ const updateCommentRoute = createRoute({
   responses: {
     200: jsonResponse("The updated comment", activitySchema),
     400: errorResponse("Invalid body"),
-    403: errorResponse("Not the author, or no access to the project"),
+    403: errorResponse(
+      "Not the author, no access to the project, or missing update permission for the task's type (task, bug or feature)",
+    ),
     404: errorResponse("Activity or comment not found"),
   },
 });
@@ -157,7 +168,10 @@ const deleteCommentRoute = createRoute({
   tags: ["Activity"],
   summary: "Delete comment",
   description: "Delete a comment. Only the comment's author may do this.",
-  middleware: [workspaceAccess.fromActivity("activityId")] as const,
+  middleware: [
+    workspaceAccess.fromActivity("activityId"),
+    requireWorkItemPermission("update"),
+  ] as const,
   request: {
     body: {
       required: true,
@@ -167,7 +181,9 @@ const deleteCommentRoute = createRoute({
   responses: {
     200: jsonResponse("The deleted comment", activitySchema),
     400: errorResponse("Invalid body"),
-    403: errorResponse("Not the author, or no access to the project"),
+    403: errorResponse(
+      "Not the author, no access to the project, or missing update permission for the task's type (task, bug or feature)",
+    ),
     404: errorResponse("Activity or comment not found"),
   },
 });
@@ -178,6 +194,7 @@ const activity = apiRouter()
       await getWorkspaceActivities(
         c.req.valid("param").workspaceId,
         c.get("userId"),
+        c.get("readableTypes") ?? [],
       ),
       200,
     ),

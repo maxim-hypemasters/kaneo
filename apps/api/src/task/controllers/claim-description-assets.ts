@@ -2,10 +2,8 @@ import { asc, eq, inArray } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import type db from "../../database";
 import { assetTable, projectTable } from "../../database/schema";
-import {
-  extractAssetIds,
-  PROJECT_DESCRIPTION_SURFACE,
-} from "../../storage/cleanup-assets";
+import { PROJECT_DESCRIPTION_SURFACE } from "../../storage/asset-surfaces";
+import { extractAssetIds } from "../../storage/cleanup-assets";
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 

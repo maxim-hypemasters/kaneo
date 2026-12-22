@@ -70,7 +70,7 @@ export async function requireBulkTaskPermission(c: Context, next: Next) {
   }
 
   if (operation === "addLabel" || operation === "removeLabel") {
-    return requireWorkspacePermission({ label: ["update"] })(c, next);
+    return requireWorkItemPermission("update", { label: ["update"] })(c, next);
   }
 
   return requireWorkItemPermission("update")(c, next);
@@ -157,6 +157,7 @@ export const requireAnyWorkItemCreatePermission = requireAnyWorkspacePermission(
 
 // An export carries every kind of work and the milestones.
 export const requireTaskExportPermission = requireWorkspacePermission({
+  project: ["read"],
   task: ["read"],
   bug: ["read"],
   feature: ["read"],

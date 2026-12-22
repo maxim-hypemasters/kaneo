@@ -304,8 +304,6 @@ entries. Prefer `set_task_feature` and the task's `featureId`.
 
 ## Releasing
 
-Bump `version` in `packages/mcp/package.json` and merge to `main`. The [publish workflow](../../.github/workflows/publish-mcp.yml) runs the package tests, publishes the new version to npm, and creates a `mcp-v<version>` GitHub release. Nothing is published while the version stays the same, so tool changes reach npm only once the version is bumped.
-
-Publishing a GitHub release manually also works: tag it `mcp-v<version>` with the tag version matching `packages/mcp/package.json` on the tagged commit.
+This repository doesn't publish this package. `@kaneo/mcp` on npm is upstream Kaneo's release.
 
 Tasks and Bugs accept `estimateSeconds` as total effort in whole minutes (for example, 5400 seconds for 1.5 hours). Start and due dates come from project Preview/Apply planning; `update_task_due_date` sets or clears a due date by hand, which takes planned work off its estimate until the next Apply. `update_task_estimate` accepts null to clear an estimate.

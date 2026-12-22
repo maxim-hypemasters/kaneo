@@ -785,6 +785,10 @@
                   "baseBranch": {
                     "type": "string"
                   },
+                  "targetBranch": {
+                    "type": "string",
+                    "description": "The branch a Start or Ship branches from and opens its pull request against: the release branch while the task's release is frozen, otherwise the base branch"
+                  },
                   "instructions": {
                     "type": "string"
                   }
@@ -793,6 +797,7 @@
                   "name",
                   "repository",
                   "baseBranch",
+                  "targetBranch",
                   "instructions"
                 ]
               },
@@ -1822,6 +1827,10 @@
           "hasGoogleSignIn": {
             "type": "boolean"
           },
+          "hasGoogleDomainSignUp": {
+            "type": "boolean",
+            "description": "Whether people from an allowed Google Workspace domain can create an account with Google, even when disableRegistration is true."
+          },
           "hasDiscordSignIn": {
             "type": "boolean"
           },
@@ -1873,6 +1882,7 @@
           "hasImageUploads",
           "hasGithubSignIn",
           "hasGoogleSignIn",
+          "hasGoogleDomainSignUp",
           "hasDiscordSignIn",
           "hasCustomOAuth",
           "hasGuestAccess",
@@ -15117,7 +15127,7 @@
             "description": "Not modified"
           },
           "403": {
-            "description": "Staged upload owned by another user, or no access to the asset's project",
+            "description": "Staged upload owned by another user, no access to the asset's project, or missing read permission for what the asset is attached to",
             "content": {
               "application/json": {
                 "schema": {
@@ -16952,7 +16962,7 @@
           "Authentication"
         ],
         "summary": "Device authorization page",
-        "description": "Better Auth serves this as JSON. A top-level browser navigation is redirected to the web app's device screen instead, so opening the URL by hand shows a page rather than a JSON blob.",
+        "description": "Better Auth serves this as JSON, and links the request to the signed-in account. That account also gets the `client_id` and `scope` of the app asking to sign in. A top-level browser navigation is redirected to the web app's device screen instead, so opening the URL by hand shows a page rather than a JSON blob.",
         "security": [],
         "parameters": [
           {
@@ -17325,7 +17335,7 @@
           "Authentication"
         ],
         "summary": "Get OAuth id token",
-        "description": "Get the id_token for the current user's custom OAuth account. Returns null when the user signed in another way.",
+        "description": "Get the ID token for the current user's custom OAuth logout. Requires a browser cookie session. Returns null when no custom OAuth account exists.",
         "responses": {
           "200": {
             "description": "The id_token if available",
@@ -17339,6 +17349,16 @@
           },
           "401": {
             "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A browser cookie session is required",
             "content": {
               "application/json": {
                 "schema": {
@@ -17529,6 +17549,16 @@
               }
             }
           },
+          "403": {
+            "description": "Missing read permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Workspace not found",
             "content": {
@@ -17688,7 +17718,7 @@
             }
           },
           "403": {
-            "description": "No access to the project",
+            "description": "No access to the project, or missing read permission",
             "content": {
               "application/json": {
                 "schema": {
@@ -17937,7 +17967,7 @@
             }
           },
           "403": {
-            "description": "No access to the project",
+            "description": "No access to the project, or missing read permission",
             "content": {
               "application/json": {
                 "schema": {
@@ -22291,7 +22321,7 @@
           "Features"
         ],
         "summary": "Find existing work for a new Feature",
-        "description": "Search nonarchived Tasks and Bugs without a Feature in this project, including Done work. Eligibility and title/identifier search are applied before pagination. Returns compact identity and current release metadata.",
+        "description": "Search nonarchived Tasks and Bugs without a Feature in this project, including Done work. Tasks need task:read and Bugs bug:read; the kind the caller may not read is left out. Eligibility and title/identifier search are applied before pagination. Returns compact identity and current release metadata.",
         "parameters": [
           {
             "schema": {
@@ -22449,7 +22479,7 @@
             }
           },
           "403": {
-            "description": "Missing feature:read permission",
+            "description": "Missing feature:read, or both task:read and bug:read permission",
             "content": {
               "application/json": {
                 "schema": {
@@ -22563,7 +22593,7 @@
             }
           },
           "403": {
-            "description": "No access to the project",
+            "description": "No access to the project, or missing read permission",
             "content": {
               "application/json": {
                 "schema": {
@@ -22677,7 +22707,7 @@
             }
           },
           "403": {
-            "description": "No access to the project",
+            "description": "No access to the project, or missing read permission",
             "content": {
               "application/json": {
                 "schema": {
@@ -22894,7 +22924,7 @@
             }
           },
           "403": {
-            "description": "Missing project:read or task:read permission",
+            "description": "Missing project:read, or both task:read and bug:read permission",
             "content": {
               "application/json": {
                 "schema": {
@@ -23293,7 +23323,7 @@
           "Tasks"
         ],
         "summary": "List tasks",
-        "description": "Get a project's board: its columns, each with the tasks in it, plus the archived and planned buckets. Set releaseId to a release's id, or to none, to keep only the Tasks and Bugs in that release, or in none. Responses always contain at most 100 tasks (50 by default). Continue through pagination.totalPages for the whole board, and for each task page follow relatedPage through pagination.relatedTotalPages for all labels, links and column metadata. Filters and sorting apply before pagination. Descriptions larger than 64 KiB are omitted with descriptionDeferred=true; read the task detail or description pages for full text.",
+        "description": "Get a project's board: its columns, each with the tasks in it, plus the archived and planned buckets. Set releaseId to a release's id, or to none, to keep only the Tasks and Bugs in that release, or in none. Tasks need task:read and Bugs bug:read; the kind the caller may not read is left out. Responses always contain at most 100 tasks (50 by default). Continue through pagination.totalPages for the whole board, and for each task page follow relatedPage through pagination.relatedTotalPages for all labels, links and column metadata. Filters and sorting apply before pagination. Descriptions larger than 64 KiB are omitted with descriptionDeferred=true; read the task detail or description pages for full text.",
         "parameters": [
           {
             "schema": {
@@ -23472,7 +23502,7 @@
             }
           },
           "403": {
-            "description": "No access to the project",
+            "description": "No access to the project, or missing read permission",
             "content": {
               "application/json": {
                 "schema": {
@@ -24148,7 +24178,7 @@
           "Tasks"
         ],
         "summary": "Reorder or move cards",
-        "description": "Atomically update positions and optional column status for cards in one project. Other task fields are preserved.",
+        "description": "Atomically update positions and optional column status for cards in one project. Other task fields are preserved. Each array is limited to 10,000 entries.",
         "requestBody": {
           "required": true,
           "content": {
@@ -24185,6 +24215,7 @@
                         "status"
                       ]
                     },
+                    "maxItems": 10000,
                     "description": "Previous complete contents of the affected columns; stale snapshots return 409"
                   },
                   "tasks": {
@@ -24209,7 +24240,8 @@
                         "position"
                       ]
                     },
-                    "minItems": 1
+                    "minItems": 1,
+                    "maxItems": 10000
                   }
                 },
                 "required": [
@@ -24292,6 +24324,16 @@
           },
           "409": {
             "description": "Board changed or task moved; refresh before reordering",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds 2 MiB",
             "content": {
               "application/json": {
                 "schema": {
@@ -24752,7 +24794,7 @@
           "Tasks"
         ],
         "summary": "Get task by ticket ID",
-        "description": "Get a single task by its project key and number, such as KAN-12. A match in an active project takes precedence, then the most recently archived project. If the ticket ID still matches multiple accessible tasks, narrow the lookup to a workspace with workspaceId or workspaceSlug, or to a single project with projectId.",
+        "description": "Get a single task by its project key and number, such as KAN-12. Only tasks with current task:read permission and API key scope are considered. A match in an active project takes precedence, then the most recently archived project. If the ticket ID still matches multiple accessible tasks, narrow the lookup to a workspace with workspaceId or workspaceSlug, or to a single project with projectId.",
         "parameters": [
           {
             "schema": {
@@ -24909,7 +24951,7 @@
             }
           },
           "403": {
-            "description": "No access to the project",
+            "description": "No access to the project, or missing read permission",
             "content": {
               "application/json": {
                 "schema": {
@@ -25322,7 +25364,7 @@
             }
           },
           "403": {
-            "description": "No access to the project",
+            "description": "No access to the project, or missing read permission",
             "content": {
               "application/json": {
                 "schema": {
@@ -27453,7 +27495,7 @@
             }
           },
           "403": {
-            "description": "No access to the project",
+            "description": "No access to the project, or missing read permission",
             "content": {
               "application/json": {
                 "schema": {
@@ -27921,7 +27963,7 @@
             }
           },
           "403": {
-            "description": "No access to the project",
+            "description": "No access to the project, or missing project:read permission",
             "content": {
               "application/json": {
                 "schema": {
@@ -28335,7 +28377,7 @@
             }
           },
           "403": {
-            "description": "No access to the release's project",
+            "description": "No access to the release's project, or missing project:read permission",
             "content": {
               "application/json": {
                 "schema": {
@@ -28647,7 +28689,7 @@
             }
           },
           "403": {
-            "description": "No access to the release's project",
+            "description": "No access to the release's project, or missing project:read permission",
             "content": {
               "application/json": {
                 "schema": {
@@ -31933,7 +31975,7 @@
           "Features"
         ],
         "summary": "List a Feature's compact Task/Bug work",
-        "description": "Workflow-ordered, project-scoped and bounded. Includes completed work. milestoneId=none selects work without a milestone; archived defaults to exclude. Group totals use all matching work before pagination.",
+        "description": "Workflow-ordered, project-scoped and bounded. Includes completed work. Tasks need task:read and Bugs bug:read; the kind the caller may not read is left out. milestoneId=none selects work without a milestone; archived defaults to exclude. Group totals use all matching work before pagination.",
         "parameters": [
           {
             "schema": {
@@ -36701,7 +36743,7 @@
           "Project links"
         ],
         "summary": "List project links",
-        "description": "List the links in a project's Resources, in the order people arranged them. Anyone with access to the project can read them.",
+        "description": "List the links in a project's Resources, in the order people arranged them. Needs project:read.",
         "parameters": [
           {
             "schema": {
@@ -36737,7 +36779,7 @@
             }
           },
           "403": {
-            "description": "No access to the project",
+            "description": "No access to the project, or missing project:read permission",
             "content": {
               "application/json": {
                 "schema": {
@@ -40041,7 +40083,7 @@
           "Teams"
         ],
         "summary": "List teams",
-        "description": "List the workspace's teams with their members and linked projects. Any workspace member can read them; linked projects the viewer can't access are left out.",
+        "description": "List the workspace's teams with their members and linked projects. Needs workspace:read; linked projects the viewer can't access are left out.",
         "parameters": [
           {
             "schema": {
@@ -40068,6 +40110,16 @@
           },
           "401": {
             "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing workspace:read permission",
             "content": {
               "application/json": {
                 "schema": {
@@ -40614,7 +40666,7 @@
           "Activity"
         ],
         "summary": "Get recent workspace activity",
-        "description": "Get the 20 most recent task events across a workspace's active projects from the last 30 days, newest first. Each event carries a short plain-text excerpt instead of its full content.",
+        "description": "Get the 20 most recent task events across a workspace's active projects from the last 30 days, newest first. Events on a type of work the caller may not read (task, bug or feature) are left out. Each event carries a short plain-text excerpt instead of its full content.",
         "parameters": [
           {
             "schema": {
@@ -40651,7 +40703,7 @@
             }
           },
           "403": {
-            "description": "Missing project:read or task:read permission",
+            "description": "Missing project:read, or every one of task:read, bug:read and feature:read",
             "content": {
               "application/json": {
                 "schema": {
@@ -40731,7 +40783,7 @@
             }
           },
           "403": {
-            "description": "No access to the project",
+            "description": "No access to the project, or missing read permission",
             "content": {
               "application/json": {
                 "schema": {
@@ -41009,7 +41061,7 @@
             }
           },
           "403": {
-            "description": "Not the author, or no access to the project",
+            "description": "Not the author, no access to the project, or missing update permission for the task's type (task, bug or feature)",
             "content": {
               "application/json": {
                 "schema": {
@@ -41090,7 +41142,7 @@
             }
           },
           "403": {
-            "description": "Not the author, or no access to the project",
+            "description": "Not the author, no access to the project, or missing update permission for the task's type (task, bug or feature)",
             "content": {
               "application/json": {
                 "schema": {
@@ -41158,7 +41210,7 @@
             }
           },
           "403": {
-            "description": "No access to the project",
+            "description": "No access to the project, or missing read permission",
             "content": {
               "application/json": {
                 "schema": {
@@ -41494,7 +41546,7 @@
             }
           },
           "403": {
-            "description": "No access to the project",
+            "description": "No access to the project, or missing read permission",
             "content": {
               "application/json": {
                 "schema": {
@@ -41559,7 +41611,7 @@
             }
           },
           "403": {
-            "description": "No access to the project",
+            "description": "No access to the project, or missing read permission",
             "content": {
               "application/json": {
                 "schema": {
@@ -41826,7 +41878,7 @@
             }
           },
           "403": {
-            "description": "No access to the project",
+            "description": "No access to the project, or missing read permission",
             "content": {
               "application/json": {
                 "schema": {
@@ -41893,6 +41945,16 @@
               }
             }
           },
+          "403": {
+            "description": "Missing read permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Workspace not found",
             "content": {
@@ -41916,7 +41978,7 @@
           "Labels"
         ],
         "summary": "Create label",
-        "description": "Create a new label in a workspace",
+        "description": "Create a new label in a workspace. With a taskId, the label is added to that task, bug or feature, which also needs update permission for its type.",
         "requestBody": {
           "required": true,
           "content": {
@@ -41978,7 +42040,7 @@
             }
           },
           "403": {
-            "description": "Missing label:create permission",
+            "description": "Missing label:create permission, or update permission for the task's type",
             "content": {
               "application/json": {
                 "schema": {
@@ -42053,7 +42115,7 @@
             }
           },
           "403": {
-            "description": "No access to the project",
+            "description": "No access to the project, or missing read permission",
             "content": {
               "application/json": {
                 "schema": {
@@ -42083,7 +42145,7 @@
           "Labels"
         ],
         "summary": "Update label",
-        "description": "Update an existing label",
+        "description": "Update an existing label. Also needs update permission for the type of the task it is on. A workspace label changes its copies everywhere, so it needs update permission for tasks, bugs and features and access to all projects.",
         "parameters": [
           {
             "schema": {
@@ -42148,7 +42210,7 @@
             }
           },
           "403": {
-            "description": "No access to the project, or missing label:update permission",
+            "description": "No access to the project, or missing label:update permission or update permission for the labelled types",
             "content": {
               "application/json": {
                 "schema": {
@@ -42188,7 +42250,7 @@
           "Labels"
         ],
         "summary": "Delete label",
-        "description": "Delete a label by ID. Large workspace cascades remove at most 25 task copies per request. Repeat DELETE with the same ID after HTTP 202 until HTTP 200 completes the operation. The persisted start boundary allows safe resumption after a disconnect. HTTP 429 asks the caller to retry later.",
+        "description": "Delete a label by ID. Also needs update permission for the type of the task it is on; a workspace label needs it for tasks, bugs and features, and access to all projects. Large workspace cascades remove at most 25 task copies per request. Repeat DELETE with the same ID after HTTP 202 until HTTP 200 completes the operation. The persisted start boundary allows safe resumption after a disconnect. HTTP 429 asks the caller to retry later.",
         "parameters": [
           {
             "schema": {
@@ -42231,7 +42293,7 @@
             }
           },
           "403": {
-            "description": "No access to the project, or missing label:delete permission",
+            "description": "No access to the project, or missing label:delete permission or update permission for the labelled types",
             "content": {
               "application/json": {
                 "schema": {
@@ -42270,7 +42332,7 @@
           "Labels"
         ],
         "summary": "Attach label to task",
-        "description": "Attach an existing label to a task",
+        "description": "Attach an existing label to a task, bug or feature. Also needs update permission for its type. A label that is already on another task moves.",
         "parameters": [
           {
             "schema": {
@@ -42331,7 +42393,7 @@
             }
           },
           "403": {
-            "description": "No access to the project, or missing label:update permission",
+            "description": "No access to the project, or missing label:update permission or update permission for the task's type",
             "content": {
               "application/json": {
                 "schema": {
@@ -42371,7 +42433,7 @@
           "Labels"
         ],
         "summary": "Detach label from task",
-        "description": "Detach a label from its current task",
+        "description": "Detach a label from its current task, bug or feature. Also needs update permission for its type.",
         "parameters": [
           {
             "schema": {
@@ -42414,7 +42476,7 @@
             }
           },
           "403": {
-            "description": "No access to the project, or missing label:update permission",
+            "description": "No access to the project, or missing label:update permission or update permission for the task's type",
             "content": {
               "application/json": {
                 "schema": {
@@ -42446,7 +42508,7 @@
           "Notifications"
         ],
         "summary": "List notifications",
-        "description": "Get up to 50 notifications for the current user, read and unread. Optionally limit them to one workspace before applying the limit. A scoped API key sees time off notifications only with time_off:read, and new time off and holiday calendar requests only with time_off:approve as well; it sees document comment notifications only with both document:read and feature:read.",
+        "description": "Get up to 50 notifications for the current user, read and unread. Resource notifications require current read permission and API key scope. Optionally limit them to one workspace before applying the limit. A scoped API key sees time off notifications only with time_off:read, and new time off and holiday calendar requests only with time_off:approve as well; it sees document comment notifications only with both document:read and feature:read.",
         "parameters": [
           {
             "schema": {
@@ -42596,7 +42658,7 @@
           "Notifications"
         ],
         "summary": "Mark notification read",
-        "description": "Mark one notification as read. Scoped to the current user, so another user's notification is not found.",
+        "description": "Mark one notification as read. Only the current user's notifications with current resource read permission and API key scope are accessible.",
         "parameters": [
           {
             "schema": {
@@ -42651,7 +42713,7 @@
           "Notifications"
         ],
         "summary": "Mark notification unread",
-        "description": "Mark one notification as unread again. Scoped to the current user, so another user's notification is not found.",
+        "description": "Mark one notification as unread again. Only the current user's notifications with current resource read permission and API key scope are accessible.",
         "parameters": [
           {
             "schema": {
@@ -42706,7 +42768,7 @@
           "Notifications"
         ],
         "summary": "Mark all read",
-        "description": "Mark notifications for the current user as read, optionally limited to one workspace.",
+        "description": "Mark accessible notifications for the current user as read, optionally limited to one workspace. Resource notifications require current read permission and API key scope.",
         "parameters": [
           {
             "schema": {
@@ -42754,7 +42816,7 @@
           "Notifications"
         ],
         "summary": "Clear all",
-        "description": "Permanently delete notifications for the current user, optionally limited to one workspace. This cannot be undone.",
+        "description": "Permanently delete accessible notifications for the current user, optionally limited to one workspace. Resource notifications require current read permission and API key scope. This cannot be undone.",
         "parameters": [
           {
             "schema": {
@@ -42802,7 +42864,7 @@
           "Notifications"
         ],
         "summary": "Clear read notifications",
-        "description": "Permanently delete the current user's read notifications, optionally limited to one workspace. Unread notifications are kept. This cannot be undone.",
+        "description": "Permanently delete the current user's accessible read notifications, optionally limited to one workspace. Resource notifications require current read permission and API key scope. Unread notifications are kept. This cannot be undone.",
         "parameters": [
           {
             "schema": {
@@ -42850,7 +42912,7 @@
           "Notifications"
         ],
         "summary": "Delete notification",
-        "description": "Permanently delete one notification. Scoped to the current user, so another user's notification is not found.",
+        "description": "Permanently delete one notification. Only the current user's notifications with current resource read permission and API key scope are accessible. Other notifications are not found.",
         "parameters": [
           {
             "schema": {
@@ -43249,7 +43311,7 @@
           "Search"
         ],
         "summary": "Global search",
-        "description": "Search across Tasks, Bugs, Features, projects, workspaces, comments, activities, Feature documents and project pages in one workspace. Results are ranked by relevance and returned as a single flat list, each entry tagged with its `type`. Comment and activity results carry the `taskId` and `taskType` of the item they belong to. Project pages are `document` results without a `featureId`, included only with document:read.",
+        "description": "Search across Tasks, Bugs, Features, projects, workspaces, comments, activities, Feature documents and project pages in one workspace. Results are ranked by relevance and returned as a single flat list, each entry tagged with its `type`. Comment and activity results carry the `taskId` and `taskType` of the item they belong to. Items of a kind the caller may not read are left out, and project pages are `document` results without a `featureId`, included only with document:read.",
         "parameters": [
           {
             "schema": {
@@ -43341,6 +43403,16 @@
           },
           "401": {
             "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing read permission for the requested search type",
             "content": {
               "application/json": {
                 "schema": {
@@ -44468,7 +44540,7 @@
             }
           },
           "403": {
-            "description": "No access to the project",
+            "description": "No access to the project, or missing project:read permission",
             "content": {
               "application/json": {
                 "schema": {
@@ -45141,7 +45213,7 @@
             }
           },
           "403": {
-            "description": "No access to the project",
+            "description": "No access to the project, or missing project:read permission",
             "content": {
               "application/json": {
                 "schema": {
@@ -45769,7 +45841,7 @@
             }
           },
           "403": {
-            "description": "No access to the project",
+            "description": "No access to the project, or missing project:read permission",
             "content": {
               "application/json": {
                 "schema": {
@@ -46200,7 +46272,7 @@
             }
           },
           "403": {
-            "description": "No access to the project",
+            "description": "No access to the project, or missing project:read permission",
             "content": {
               "application/json": {
                 "schema": {
@@ -46624,7 +46696,7 @@
             }
           },
           "403": {
-            "description": "No access to the project",
+            "description": "No access to the project, or missing project:read permission",
             "content": {
               "application/json": {
                 "schema": {
@@ -46998,7 +47070,7 @@
             }
           },
           "403": {
-            "description": "No access to the project",
+            "description": "No access to the project, or missing project:read permission",
             "content": {
               "application/json": {
                 "schema": {
@@ -47372,7 +47444,7 @@
             }
           },
           "403": {
-            "description": "No access to the project",
+            "description": "No access to the project, or missing project:read permission",
             "content": {
               "application/json": {
                 "schema": {
@@ -47746,7 +47818,7 @@
             }
           },
           "403": {
-            "description": "No access to the project",
+            "description": "No access to the project, or missing project:read permission",
             "content": {
               "application/json": {
                 "schema": {
@@ -48166,7 +48238,7 @@
             }
           },
           "403": {
-            "description": "No access to the project, or missing task:read permission",
+            "description": "No access to the project, or missing every one of task:read, bug:read and feature:read",
             "content": {
               "application/json": {
                 "schema": {
@@ -48198,7 +48270,7 @@
           "Task Relations"
         ],
         "summary": "Get task relations",
-        "description": "Get every relation where the task is the source or the target, each with a summary of both linked tasks. Relations pointing outside the caller's workspace are omitted.",
+        "description": "Get every relation where the task is the source or the target, each with a summary of both linked tasks. Relations pointing outside the caller's workspace, or at a type of work the caller may not read (task, bug or feature), are omitted.",
         "parameters": [
           {
             "schema": {
@@ -48234,7 +48306,7 @@
             }
           },
           "403": {
-            "description": "No access to the project",
+            "description": "No access to the project, or missing read permission",
             "content": {
               "application/json": {
                 "schema": {
@@ -48571,7 +48643,7 @@
             }
           },
           "403": {
-            "description": "No access to the project",
+            "description": "No access to the project, or missing read permission",
             "content": {
               "application/json": {
                 "schema": {
@@ -48722,7 +48794,7 @@
             }
           },
           "403": {
-            "description": "No access to the project",
+            "description": "No access to the project, or missing read permission",
             "content": {
               "application/json": {
                 "schema": {
@@ -48951,7 +49023,7 @@
             }
           },
           "403": {
-            "description": "No access to the project",
+            "description": "No access to the project, or missing project:read permission",
             "content": {
               "application/json": {
                 "schema": {
@@ -49499,7 +49571,7 @@
             }
           },
           "403": {
-            "description": "No access to the project",
+            "description": "No access to the project, or missing read permission",
             "content": {
               "application/json": {
                 "schema": {
@@ -49996,7 +50068,7 @@
             }
           },
           "403": {
-            "description": "No access to the project, or missing task:read permission",
+            "description": "No access to the project, or missing read permission for the task's type (task, bug or feature)",
             "content": {
               "application/json": {
                 "schema": {

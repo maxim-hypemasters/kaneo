@@ -647,11 +647,12 @@
 			"approve": {
 				"pageTitle": "核准裝置",
 				"title": "要連結此裝置嗎？",
-				"description": "有裝置要求以 {{email}} 的身分登入。只有在你親自發起時才核准。",
+				"description": "{{app}} 要求以 {{email}} 的身分登入，並將取得你帳號的完整存取權。只有在你親自發起時才核准。",
 				"matchCode": "請確認此代碼與裝置上顯示的一致",
 				"deny": "拒絕",
 				"approve": "核准",
-				"failed": "無法更新此要求，請再試一次。"
+				"failed": "無法更新此要求，請再試一次。",
+				"loadFailed": "無法載入此請求。"
 			},
 			"approved": {
 				"title": "裝置已連結",
@@ -660,6 +661,14 @@
 			"denied": {
 				"title": "已拒絕要求",
 				"description": "沒有連結任何裝置。你可以關閉此分頁。"
+			},
+			"unavailable": {
+				"title": "此代碼無法使用",
+				"description": "代碼無效、已過期，或已在其他帳號中開啟。請在你的裝置上重新開始。"
+			},
+			"apps": {
+				"cli": "Kaneo CLI",
+				"mcp": "Kaneo MCP"
 			},
 			"missing": {
 				"title": "沒有裝置代碼",

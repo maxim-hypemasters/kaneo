@@ -10,6 +10,7 @@ import {
   taskTable,
   testCaseCommentTable,
 } from "../database/schema";
+import { PROJECT_DESCRIPTION_SURFACE } from "./asset-surfaces";
 import { deleteS3Object } from "./s3";
 
 const ASSET_URL_PATTERN = /\/api\/asset\/([a-z0-9]+)/gi;
@@ -47,9 +48,6 @@ export function contentReferencesAsset(
 ): boolean {
   return extractAssetIds(content).has(assetId);
 }
-
-// Uploads a project's description claimed. They have no task or document.
-export const PROJECT_DESCRIPTION_SURFACE = "project-description";
 
 // Task uploads are shared by the task's description, comments, activity and
 // Feature documents. A project document's uploads belong to that page alone,

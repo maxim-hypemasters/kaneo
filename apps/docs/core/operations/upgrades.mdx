@@ -51,6 +51,19 @@ Never use `docker compose down -v` as an upgrade or troubleshooting step. It rem
 
 ## Upgrade notes
 
+### Stricter permission checks
+
+Kaneo now checks permissions in more places. The built-in roles keep working with their starting permissions, but custom roles and API keys with an explicit permission list may need a change:
+
+- Boards, lists, search, notifications, and live updates only include the kinds of work the role or key can read. Someone who can read tasks but not bugs no longer sees bugs.
+- Adding or removing a label also needs the update permission for that kind of work. See [label permissions](/core/functional/manage-workspace-labels#permissions).
+- Only people who can invite members see pending invitations, and only owners can invite owners.
+- API keys can't manage the account they belong to: they can't create other keys, approve devices, or change sessions.
+
+Sign-in links sent before the upgrade stop working, so ask for a new one. Finish connecting MCP clients before you upgrade, or connect them again.
+
+Update the API and the web app together. The page that approves a device now shows which app is asking, and needs the matching API to do so.
+
 ### Test cases
 
 HypeHub added [test cases](/core/functional/test-cases). Migration `0082_test_cases` only adds things: the `test_case` table, the `test_case_comment` table for their comments, and a nullable `test_case_id` column on `asset` for the files attached to those comments. No existing data changes.

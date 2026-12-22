@@ -1,11 +1,16 @@
+import type { WorkItemType } from "@kaneo/permissions";
 import { and, eq, inArray, isNotNull, ne } from "drizzle-orm";
 import db from "../../database";
 import {
   customFieldDefinitionTable,
   customFieldValueTable,
+  taskTable,
 } from "../../database/schema";
 
-export default async function getCustomFieldFilterValues(projectId: string) {
+export default async function getCustomFieldFilterValues(
+  projectId: string,
+  types: WorkItemType[],
+) {
   const fields = await db
     .select()
     .from(customFieldDefinitionTable)
@@ -20,8 +25,10 @@ export default async function getCustomFieldFilterValues(projectId: string) {
       value: customFieldValueTable.value,
     })
     .from(customFieldValueTable)
+    .innerJoin(taskTable, eq(customFieldValueTable.taskId, taskTable.id))
     .where(
       and(
+        inArray(taskTable.type, types),
         inArray(
           customFieldValueTable.fieldId,
           fields.map((field) => field.id),

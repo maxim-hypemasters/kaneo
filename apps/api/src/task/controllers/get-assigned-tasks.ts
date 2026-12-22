@@ -1,4 +1,5 @@
 import { taskScheduleSource } from "../schedule-source";
+import type { WorkItemType } from "@kaneo/permissions";
 import {
   and,
   asc,
@@ -34,12 +35,13 @@ END`;
 async function getAssignedTasks(
   workspaceId: string,
   userId: string,
+  types: WorkItemType[],
   countOnly = false,
 ) {
   const openAndMine = and(
     eq(projectTable.workspaceId, workspaceId),
     isNull(projectTable.archivedAt),
-    inArray(taskTable.type, ["task", "bug"]),
+    inArray(taskTable.type, types),
     eq(taskTable.userId, userId),
     ne(taskTable.status, "archived"),
     sql`not coalesce((

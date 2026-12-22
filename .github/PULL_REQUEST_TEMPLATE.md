@@ -4,9 +4,7 @@
 
 ## Related issue
 
-<!-- Link the approved issue (labeled ready-for-contribution), e.g. Fixes #123.
-Maintainers, vouched contributors, and approved bots can skip this.
-Details: CONTRIBUTING.md#contribution-eligibility -->
+<!-- Link the issue, if there is one, e.g. Fixes #123. -->
 
 ## How did you check it?
 

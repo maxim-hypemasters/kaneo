@@ -3,6 +3,7 @@ import { alias } from "drizzle-orm/pg-core";
 import { agentBranchName } from "../../agent/branch-name";
 import { CONTEXT_COMMENT_LIMIT } from "../../agent/constants";
 import type { AgentTask } from "../../agent/controllers/load-agent-task";
+import { loadTargetBranch } from "../../agent/controllers/load-target-branch";
 import { loadWorkBranch } from "../../agent/controllers/load-work-branch";
 import type { loadEffectiveAgentSetting } from "../../agent/controllers/load-project-agent-setting";
 import db from "../../database";
@@ -89,7 +90,7 @@ export async function buildTaskContext(
   { task, clarifications }: Pick<AgentTask, "task" | "clarifications">,
   setting: AgentSetting,
 ) {
-  const [labels, column, comments, relatedTasks, workBranch] =
+  const [labels, column, comments, relatedTasks, workBranch, targetBranch] =
     await Promise.all([
       db
         .select({ name: labelTable.name })
@@ -108,6 +109,7 @@ export async function buildTaskContext(
       loadComments(task.id),
       loadRelatedTasks(task.id, task.projectId),
       loadWorkBranch(task.id),
+      loadTargetBranch(task, setting.baseBranch),
     ]);
   const clientUrl = process.env.KANEO_CLIENT_URL || "http://localhost:5173";
 
@@ -133,6 +135,7 @@ export async function buildTaskContext(
       name: task.projectName,
       repository: setting.repository,
       baseBranch: setting.baseBranch,
+      targetBranch,
       instructions: setting.instructions,
     },
     branchName: agentBranchName({

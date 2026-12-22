@@ -104,7 +104,7 @@ export function useTaskActionShortcuts(selection: TaskSelectionStore) {
   // The bulk actions check each selected row's type before acting.
   const edit = { ...view, enabled: canUpdateTasks() || canUpdateBugs() };
   const assign = { ...view, enabled: canAssignTasks() };
-  const labels = { ...view, enabled: canUpdateLabels() };
+  const labels = { ...view, enabled: edit.enabled && canUpdateLabels() };
   const remove = { ...view, enabled: canDeleteTasks() || canDeleteBugs() };
 
   useShortcut("changeStatus", () => request("status"), edit);

@@ -1,0 +1,61 @@
+# What a HypeHub server adds to compose.yml. The server's .env turns it on with
+# COMPOSE_FILE=compose.yml:deploy/compose.server.yml; see README.md.
+name: hypehub
+
+x-service: &service
+  # Docker's default log files grow until the disk is full. These rotate.
+  logging:
+    driver: local
+
+services:
+  postgres:
+    <<: *service
+    # Only what it needs, so that other changes in .env don't restart it.
+    env_file: !reset []
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set it in .env}
+
+  kaneo:
+    <<: *service
+    image: ghcr.io/maxim-hypemasters/kaneo:${KANEO_IMAGE_TAG:?Install a version with deploy/deploy.sh}
+    # Visitors can only come in through Caddy.
+    ports: !reset []
+    networks: [default, proxy]
+    environment:
+      # Caddy's network, so that rate limits see each visitor's own address.
+      TRUSTED_PROXIES: 127.0.0.0/8,::1/128,172.30.0.0/24
+    healthcheck:
+      # A new version may have to change a large database before it answers.
+      start_period: 10m
+      start_interval: 2s
+
+  agent-runner:
+    <<: *service
+    image: ghcr.io/maxim-hypemasters/agent-runner:${KANEO_IMAGE_TAG}
+
+  caddy:
+    <<: *service
+    image: caddy:2-alpine
+    environment:
+      KANEO_CLIENT_URL: ${KANEO_CLIENT_URL:?Set it in .env}
+      ALLOWED_IPS: ${ALLOWED_IPS:?Set it in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    networks: [proxy]
+    volumes:
+      # The folder, because a mounted file would keep its old content when git
+      # replaces it.
+      - ./deploy:/etc/caddy:ro
+      - caddy_data:/data
+    restart: unless-stopped
+
+networks:
+  proxy:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+
+volumes:
+  caddy_data:

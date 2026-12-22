@@ -38,7 +38,12 @@ function setup(options?: Options) {
   const scroller = screen.getByTestId("scroller");
   let left = 1000;
   Object.defineProperties(scroller, {
-    scrollLeft: { get: () => left, set: (value: number) => (left = value) },
+    scrollLeft: {
+      get: () => left,
+      set: (value: number) => {
+        left = value;
+      },
+    },
     clientWidth: { value: 800 },
   });
   return scroller;

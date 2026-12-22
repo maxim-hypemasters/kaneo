@@ -10,7 +10,7 @@ This chart bootstraps a HypeHub deployment on a Kubernetes cluster using the Hel
 ### Basic Installation
 Install directly from GHCR:
 ```bash
-helm install kaneo oci://ghcr.io/usekaneo/charts/kaneo \
+helm install kaneo oci://ghcr.io/maxim-hypemasters/charts/kaneo \
   --namespace kaneo \
   --create-namespace
 # Access locally
@@ -20,7 +20,7 @@ Open [http://localhost:5173](http://localhost:5173) and you're ready to go.
 ### Production Setup with Ingress
 For real deployments, you'll want proper ingress:
 ```bash
-helm install kaneo oci://ghcr.io/usekaneo/charts/kaneo \
+helm install kaneo oci://ghcr.io/maxim-hypemasters/charts/kaneo \
   --namespace kaneo \
   --create-namespace \
   --set ingress.enabled=true \
@@ -30,7 +30,7 @@ helm install kaneo oci://ghcr.io/usekaneo/charts/kaneo \
 ### Production Setup with Gateway API
 If your cluster already has Gateway API CRDs and a `Gateway` configured, you can expose HypeHub with an `HTTPRoute`:
 ```bash
-helm install kaneo oci://ghcr.io/usekaneo/charts/kaneo \
+helm install kaneo oci://ghcr.io/maxim-hypemasters/charts/kaneo \
   --namespace kaneo \
   --create-namespace \
   --set gateway.enabled=true \
@@ -42,7 +42,7 @@ helm install kaneo oci://ghcr.io/usekaneo/charts/kaneo \
 ## Installing the Chart
 To install the published chart with the release name `my-kaneo`:
 ```bash
-helm install my-kaneo oci://ghcr.io/usekaneo/charts/kaneo
+helm install my-kaneo oci://ghcr.io/maxim-hypemasters/charts/kaneo
 ```
 To install from a local checkout instead:
 ```bash
@@ -92,7 +92,7 @@ When CPU autoscaling is enabled, set `kaneo.resources.requests.cpu`; Kubernetes 
 ### HypeHub application parameters
 | Name                                | Description                                                                                                        | Value                           |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------- |
-| `kaneo.image.repository`            | HypeHub image repository                                                                                             | `ghcr.io/usekaneo/kaneo`        |
+| `kaneo.image.repository`            | HypeHub image repository                                                                                             | `ghcr.io/maxim-hypemasters/kaneo` |
 | `kaneo.image.tag`                   | HypeHub image tag. Defaults to `Chart.appVersion` when empty                                                         | `""`                            |
 | `kaneo.image.pullPolicy`            | HypeHub image pull policy                                                                                            | `IfNotPresent`                  |
 | `kaneo.service.type`                | HypeHub service type                                                                                                 | `ClusterIP`                     |

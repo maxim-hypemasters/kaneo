@@ -653,11 +653,12 @@
 			"approve": {
 				"pageTitle": "Apparaat goedkeuren",
 				"title": "Dit apparaat koppelen?",
-				"description": "Een apparaat wil inloggen als {{email}}. Keur het alleen goed als je dit zelf hebt gestart.",
+				"description": "{{app}} wil inloggen als {{email}}, met volledige toegang tot je account. Keur het alleen goed als je dit zelf hebt gestart.",
 				"matchCode": "Controleer of dit overeenkomt met de code op je apparaat",
 				"deny": "Weigeren",
 				"approve": "Goedkeuren",
-				"failed": "Het verzoek kon niet worden bijgewerkt. Probeer het opnieuw."
+				"failed": "Het verzoek kon niet worden bijgewerkt. Probeer het opnieuw.",
+				"loadFailed": "Dit verzoek kon niet worden geladen."
 			},
 			"approved": {
 				"title": "Apparaat gekoppeld",
@@ -666,6 +667,14 @@
 			"denied": {
 				"title": "Verzoek geweigerd",
 				"description": "Er is niets gekoppeld. Je kunt dit tabblad sluiten."
+			},
+			"unavailable": {
+				"title": "Deze code kan niet worden gebruikt",
+				"description": "De code is ongeldig, verlopen of geopend vanuit een ander account. Begin opnieuw op je apparaat."
+			},
+			"apps": {
+				"cli": "Kaneo CLI",
+				"mcp": "Kaneo MCP"
 			},
 			"missing": {
 				"title": "Geen apparaatcode",

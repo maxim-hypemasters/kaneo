@@ -1,0 +1,14 @@
+# Caddy gets and renews the certificate for this address by itself.
+{$KANEO_CLIENT_URL} {
+	# Deploys check the health page from GitHub, so it stays open to everyone.
+	@closed {
+		not remote_ip {$ALLOWED_IPS}
+		not path /api/health
+	}
+	respond @closed "HypeHub isn't open to your address." 403
+
+	reverse_proxy kaneo:5173 {
+		# Visitors wait while a version is replaced, instead of seeing an error.
+		lb_try_duration 30s
+	}
+}

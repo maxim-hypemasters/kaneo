@@ -108,6 +108,44 @@ describe("API integration: device authorization (RFC 8628)", () => {
     expect(body.error).toBe("invalid_client");
   });
 
+  // Without this nobody can tell their own request from an attacker's.
+  it("names the requesting app only to the account that opened the request", async () => {
+    const { app } = createApp();
+    const password = "device-flow-password-12345";
+    const [owner, other] = await Promise.all(
+      ["owner", "other"].map((name) =>
+        signUpAndGetCookie(
+          app,
+          `${name}-${randomUUID()}@example.com`,
+          password,
+        ),
+      ),
+    );
+    const codeRes = await app.request("/api/auth/device/code", {
+      method: "POST",
+      headers: { "content-type": "application/json", Origin: origin },
+      body: JSON.stringify({ client_id: "kaneo-cli", scope: "all" }),
+    });
+    const { user_code } = (await codeRes.json()) as { user_code: string };
+    const read = async (cookie?: string) => {
+      const res = await app.request(
+        `/api/auth/device?user_code=${user_code.slice(0, 4)}-${user_code.slice(4)}`,
+        { headers: { Origin: origin, ...(cookie ? { Cookie: cookie } : {}) } },
+      );
+      expect(res.status).toBe(200);
+      return res.json();
+    };
+
+    expect(await read()).not.toHaveProperty("client_id");
+    expect(await read(owner)).toMatchObject({
+      status: "pending",
+      client_id: "kaneo-cli",
+      scope: "all",
+    });
+    expect(await read(other)).not.toHaveProperty("client_id");
+    expect(await read()).not.toHaveProperty("client_id");
+  });
+
   it("returns authorization_pending before approval", async () => {
     const { app } = createApp();
 

@@ -653,11 +653,12 @@
 			"approve": {
 				"pageTitle": "Gerät genehmigen",
 				"title": "Dieses Gerät verbinden?",
-				"description": "Ein Gerät möchte sich als {{email}} anmelden. Genehmige es nur, wenn du das selbst gestartet hast.",
+				"description": "{{app}} möchte sich als {{email}} anmelden und bekommt damit vollen Zugriff auf dein Konto. Genehmige es nur, wenn du das selbst gestartet hast.",
 				"matchCode": "Prüfe, ob dieser Code mit dem auf deinem Gerät übereinstimmt",
 				"deny": "Ablehnen",
 				"approve": "Genehmigen",
-				"failed": "Die Anfrage konnte nicht aktualisiert werden. Versuche es erneut."
+				"failed": "Die Anfrage konnte nicht aktualisiert werden. Versuche es erneut.",
+				"loadFailed": "Diese Anfrage konnte nicht geladen werden."
 			},
 			"approved": {
 				"title": "Gerät verbunden",
@@ -666,6 +667,14 @@
 			"denied": {
 				"title": "Anfrage abgelehnt",
 				"description": "Es wurde nichts verbunden. Du kannst diesen Tab schließen."
+			},
+			"unavailable": {
+				"title": "Dieser Code kann nicht verwendet werden",
+				"description": "Er ist ungültig, abgelaufen oder wurde mit einem anderen Konto geöffnet. Starte auf deinem Gerät neu."
+			},
+			"apps": {
+				"cli": "Kaneo CLI",
+				"mcp": "Kaneo MCP"
 			},
 			"missing": {
 				"title": "Kein Gerätecode",

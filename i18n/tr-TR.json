@@ -653,11 +653,12 @@
 			"approve": {
 				"pageTitle": "Cihazı onayla",
 				"title": "Bu cihaz bağlansın mı?",
-				"description": "Bir cihaz {{email}} olarak giriş yapmak istiyor. Yalnızca bu işlemi siz başlattıysanız onaylayın.",
+				"description": "{{app}}, hesabınıza tam erişimle {{email}} olarak giriş yapmak istiyor. Yalnızca bu işlemi siz başlattıysanız onaylayın.",
 				"matchCode": "Bunun cihazınızdaki kodla eşleştiğini kontrol edin",
 				"deny": "Reddet",
 				"approve": "Onayla",
-				"failed": "İstek güncellenemedi. Tekrar deneyin."
+				"failed": "İstek güncellenemedi. Tekrar deneyin.",
+				"loadFailed": "Bu istek yüklenemedi."
 			},
 			"approved": {
 				"title": "Cihaz bağlandı",
@@ -666,6 +667,14 @@
 			"denied": {
 				"title": "İstek reddedildi",
 				"description": "Hiçbir şey bağlanmadı. Bu sekmeyi kapatabilirsiniz."
+			},
+			"unavailable": {
+				"title": "Bu kod kullanılamaz",
+				"description": "Kod geçersiz, süresi dolmuş veya başka bir hesaptan açılmış. Cihazınızda yeniden başlayın."
+			},
+			"apps": {
+				"cli": "Kaneo CLI",
+				"mcp": "Kaneo MCP"
 			},
 			"missing": {
 				"title": "Cihaz kodu yok",

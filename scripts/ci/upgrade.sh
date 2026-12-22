@@ -2,7 +2,17 @@
 set -euo pipefail
 
 # The standard GitHub latest release excludes prereleases and package-only releases.
-tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+# A release needs green CI, so the first one has nothing to upgrade from: GitHub
+# answers 404 until then. Any other error still fails the check.
+error=$(mktemp)
+if ! tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2>"$error"); then
+  if ! grep -q '(HTTP 404)' "$error"; then
+    cat "$error" >&2
+    exit 1
+  fi
+  echo "::notice title=Upgrade test skipped::$GITHUB_REPOSITORY has no release to upgrade from yet."
+  exit 0
+fi
 version=${tag#v}
 node scripts/security/validate-release-version.mjs "$version" --new-version
 if [[ "$tag" != "v$version" ]]; then

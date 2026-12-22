@@ -33,10 +33,7 @@ import customField from "./custom-field";
 import db, { getDatabase, schema } from "./database";
 import { apiErrorSchema } from "./errors/api-error-schema";
 import { appErrorResponse } from "./errors/app-error-response";
-import {
-  notFoundResponse,
-  withJsonNotFound,
-} from "./errors/not-found-response";
+import { notFoundResponse } from "./errors/not-found-response";
 import { withJsonRateLimit } from "./errors/rate-limit-response";
 import {
   validationHook,
@@ -127,8 +124,11 @@ import { normalizeApiServerUrl } from "./utils/openapi-spec";
 import { seedDefaultWorkspaceRoles } from "./utils/seed-default-workspace-roles";
 import { drainSignInEmails } from "./utils/sign-in-email-tasks";
 import { validateWorkspaceAccess } from "./utils/validate-workspace-access";
+import { forwardAuthRequest } from "./utils/forward-auth-request";
 import { apiKeyResponseHeaders } from "./utils/rate-limit-headers";
+import { requireAnyWorkspacePermission } from "./utils/require-workspace-permission";
 import { readApiKeyCheck, verifyApiKey } from "./utils/verify-api-key";
+import { withDeviceRequestClient } from "./utils/with-device-request-client";
 import workflowRule from "./workflow-rule";
 import triage from "./triage";
 import workspace from "./workspace";
@@ -140,6 +140,7 @@ import {
   removeUserConnection,
   shutdownWebSocketAdapter,
 } from "./ws";
+import { PROJECT_READ_PERMISSIONS } from "./ws/project-read-permissions";
 import {
   assertWebSocketOrigin,
   handleWebSocketMessage,
@@ -170,6 +171,7 @@ type ApiVariables = {
     userEmail: string;
     apiKey?: ApiKey;
     apiKeyHeaders?: Record<string, string>;
+    workspaceId?: string;
   };
 };
 
@@ -503,7 +505,7 @@ export function createApp() {
         429: apiKeyRateLimited.ref,
       },
     }),
-    async (c) => withJsonRateLimit(await auth.handler(c.req.raw)),
+    forwardAuthRequest,
   );
 
   api.openapi(
@@ -524,7 +526,7 @@ export function createApp() {
         },
         304: { description: "Not modified" },
         403: errorResponse(
-          "Staged upload owned by another user, or no access to the asset's project",
+          "Staged upload owned by another user, no access to the asset's project, or missing read permission for what the asset is attached to",
         ),
         404: errorResponse("Asset not found"),
         429: apiKeyRateLimited.ref,
@@ -542,12 +544,19 @@ export function createApp() {
           createdBy: schema.assetTable.createdBy,
           workspaceId: schema.assetTable.workspaceId,
           projectId: schema.assetTable.projectId,
+          documentId: schema.assetTable.documentId,
+          testCaseId: schema.assetTable.testCaseId,
+          taskType: schema.taskTable.type,
           isPublic: schema.projectTable.isPublic,
         })
         .from(schema.assetTable)
         .innerJoin(
           schema.projectTable,
           eq(schema.assetTable.projectId, schema.projectTable.id),
+        )
+        .leftJoin(
+          schema.taskTable,
+          eq(schema.assetTable.taskId, schema.taskTable.id),
         )
         .where(eq(schema.assetTable.id, id))
         .limit(1);
@@ -751,7 +760,7 @@ export function createApp() {
       tags: ["Authentication"],
       summary: "Device authorization page",
       description:
-        "Better Auth serves this as JSON. A top-level browser navigation is redirected to the web app's device screen instead, so opening the URL by hand shows a page rather than a JSON blob.",
+        "Better Auth serves this as JSON, and links the request to the signed-in account. That account also gets the `client_id` and `scope` of the app asking to sign in. A top-level browser navigation is redirected to the web app's device screen instead, so opening the URL by hand shows a page rather than a JSON blob.",
       security: [],
       request: { query: authDeviceQuerySchema },
       responses: {
@@ -778,55 +787,18 @@ export function createApp() {
         }
         return c.redirect(deviceUrl.toString(), 302);
       }
-      return withJsonRateLimit(await auth.handler(c.req.raw));
+      const response = await withJsonRateLimit(await auth.handler(c.req.raw));
+      return userCode
+        ? withDeviceRequestClient(response, userCode, c.req.raw.headers)
+        : response;
     },
   );
 
-  api.on(["POST", "GET", "PUT", "PATCH", "DELETE"], "/auth/*", async (c) => {
-    const authHeader = c.req.header("Authorization");
-    const apiKeyHeader = c.req.header("x-api-key")?.trim();
-    const bearerToken = authHeader?.match(/^Bearer\s+(\S+)$/i)?.[1];
-
-    if (bearerToken && !apiKeyHeader) {
-      const headers = new Headers(c.req.raw.headers);
-      headers.delete("cookie");
-      const session = await auth.api.getSession({ headers });
-
-      // Preserve Better Auth bearer session tokens on auth routes.
-      if (session?.session && session.user) {
-        return withJsonRateLimit(
-          await withJsonNotFound(
-            await auth.handler(new Request(c.req.raw, { headers })),
-          ),
-        );
-      }
-
-      const apiKeyResult = await verifyApiKey(bearerToken, { consume: false });
-      if (apiKeyResult?.status !== "valid") throw apiKeyRejection(apiKeyResult);
-
-      // Better Auth API key plugin validates from x-api-key by default.
-      headers.set("x-api-key", bearerToken);
-
-      const response = await withJsonRateLimit(
-        await withJsonNotFound(
-          await auth.handler(new Request(c.req.raw, { headers })),
-        ),
-      );
-      c.set(
-        "apiKeyHeaders",
-        await apiKeyResponseHeaders(
-          await readApiKeyCheck(bearerToken),
-          response,
-          new Date(),
-        ),
-      );
-      return response;
-    }
-
-    return withJsonRateLimit(
-      await withJsonNotFound(await auth.handler(c.req.raw)),
-    );
-  });
+  api.on(
+    ["POST", "GET", "PUT", "PATCH", "DELETE"],
+    "/auth/*",
+    forwardAuthRequest,
+  );
 
   api.route("/", mcpRoutes);
 
@@ -991,6 +963,11 @@ export function createApp() {
         });
         await assertProjectAccess(userId, projectId);
         workspaceId = project.workspaceId;
+        c.set("workspaceId", workspaceId);
+        await requireAnyWorkspacePermission(PROJECT_READ_PERMISSIONS)(
+          c,
+          async () => {},
+        );
       }
 
       const windowId = c.req.query("windowId");
@@ -1006,6 +983,7 @@ export function createApp() {
               userId,
               initiatorId,
               workspaceId,
+              c.get("apiKey")?.id,
             );
           }
         },

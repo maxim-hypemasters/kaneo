@@ -637,6 +637,8 @@ export async function deliverNotification(
       notification.userId,
       notification.resourceId,
       notification.resourceType,
+      db,
+      notification.type,
     ))
   ) {
     return;

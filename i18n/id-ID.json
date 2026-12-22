@@ -647,11 +647,12 @@
 			"approve": {
 				"pageTitle": "Setujui perangkat",
 				"title": "Hubungkan perangkat ini?",
-				"description": "Sebuah perangkat ingin masuk sebagai {{email}}. Setujui hanya jika Anda yang memulainya.",
+				"description": "{{app}} ingin masuk sebagai {{email}}, dengan akses penuh ke akun Anda. Setujui hanya jika Anda yang memulainya.",
 				"matchCode": "Pastikan kode ini sama dengan yang ada di perangkat Anda",
 				"deny": "Tolak",
 				"approve": "Setujui",
-				"failed": "Tidak dapat memperbarui permintaan. Coba lagi."
+				"failed": "Tidak dapat memperbarui permintaan. Coba lagi.",
+				"loadFailed": "Permintaan ini tidak dapat dimuat."
 			},
 			"approved": {
 				"title": "Perangkat terhubung",
@@ -660,6 +661,14 @@
 			"denied": {
 				"title": "Permintaan ditolak",
 				"description": "Tidak ada yang terhubung. Anda dapat menutup tab ini."
+			},
+			"unavailable": {
+				"title": "Kode ini tidak dapat digunakan",
+				"description": "Kode tidak valid, sudah kedaluwarsa, atau dibuka dari akun lain. Mulai lagi di perangkat Anda."
+			},
+			"apps": {
+				"cli": "Kaneo CLI",
+				"mcp": "Kaneo MCP"
 			},
 			"missing": {
 				"title": "Tidak ada kode perangkat",

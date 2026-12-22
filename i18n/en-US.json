@@ -652,11 +652,12 @@
 			"approve": {
 				"pageTitle": "Approve device",
 				"title": "Connect this device?",
-				"description": "A device wants to sign in as {{email}}. Approve it only if you started this.",
+				"description": "{{app}} wants to sign in as {{email}}, with full access to your account. Approve it only if you started this.",
 				"matchCode": "Check that this matches your device",
 				"deny": "Deny",
 				"approve": "Approve",
-				"failed": "Couldn't update the request. Try again."
+				"failed": "Couldn't update the request. Try again.",
+				"loadFailed": "Couldn't load this request."
 			},
 			"approved": {
 				"title": "Device connected",
@@ -665,6 +666,14 @@
 			"denied": {
 				"title": "Request denied",
 				"description": "Nothing was connected. You can close this tab."
+			},
+			"unavailable": {
+				"title": "This code can't be used",
+				"description": "It's invalid, has expired, or was opened from another account. Start again on your device."
+			},
+			"apps": {
+				"cli": "Kaneo CLI",
+				"mcp": "Kaneo MCP"
 			},
 			"missing": {
 				"title": "No device code",
