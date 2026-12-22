@@ -6,17 +6,17 @@ export const monday: Comparison = {
   category: "saas",
   title: "Open-source monday.com alternative",
   description:
-    "Kaneo is an open-source, self-hostable monday.com alternative with no seat minimums, SSO included, and free self-hosting under the MIT license.",
+    "HypeHub is an open-source, self-hostable monday.com alternative with no seat minimums, SSO included, and free self-hosting under the MIT license.",
   summary: "No seat blocks, no three-board free tier, no Enterprise-only SSO.",
   heading: "The open-source monday.com alternative",
   subheading:
-    "monday.com sells seats in blocks, caps its free plan at two people and three boards, and keeps single sign-on for Enterprise. Kaneo is open source and charges nothing to run yourself.",
+    "monday.com sells seats in blocks, caps its free plan at two people and three boards, and keeps single sign-on for Enterprise. HypeHub is open source and charges nothing to run yourself.",
   verdict:
-    "Kaneo is an open-source, self-hostable alternative to monday.com. It is MIT licensed, free to run on your own Docker host with unlimited users and boards, and its cloud starts at $4 a month with no seat minimums. monday.com is a broader work-OS with dashboards, forms, and CRM templates that Kaneo does not try to match.",
+    "HypeHub is an open-source, self-hostable alternative to monday.com. It is MIT licensed, free to run on your own Docker host with unlimited users and boards, and its cloud starts at $4 a month with no seat minimums. monday.com is a broader work-OS with dashboards, forms, and CRM templates that HypeHub does not try to match.",
   facts: {
     license: "MIT, versus a proprietary licence for monday.com",
     hosting: "Self-host anywhere, or EU-hosted cloud. monday.com is cloud only",
-    sso: "Free on every Kaneo build, Enterprise tier on monday.com",
+    sso: "Free on every HypeHub build, Enterprise tier on monday.com",
     pricing: "$0 self-hosted, cloud from $4 / month, no seat minimum",
   },
   rows: [
@@ -44,7 +44,7 @@ export const monday: Comparison = {
     },
     {
       title: "No feature ladder",
-      body: "Automations, integrations, and single sign-on sit on different monday.com tiers. Kaneo has one product: whichever way you run it, you get all of it.",
+      body: "Automations, integrations, and single sign-on sit on different monday.com tiers. HypeHub has one product: whichever way you run it, you get all of it.",
     },
     {
       title: "Simple on purpose",
@@ -52,12 +52,12 @@ export const monday: Comparison = {
     },
   ],
   honestNote:
-    "monday.com is a work OS, not just a tracker. If you want dashboards, forms, CRM boards, and a marketplace of apps in one place, and you are happy paying per seat for it, it does far more than Kaneo. Kaneo is for teams who want a fast project tracker they can own.",
+    "monday.com is a work OS, not just a tracker. If you want dashboards, forms, CRM boards, and a marketplace of apps in one place, and you are happy paying per seat for it, it does far more than HypeHub. HypeHub is for teams who want a fast project tracker they can own.",
   faq: [
     {
       question: "Is there an open-source monday.com alternative?",
       answer:
-        "Yes. Kaneo, OpenProject, Leantime, and Plane are all open source and self-hostable. Kaneo is the lightest of them to run: one container plus PostgreSQL, MIT licensed, with SSO included.",
+        "Yes. HypeHub, OpenProject, Leantime, and Plane are all open source and self-hostable. HypeHub is the lightest of them to run: one container plus PostgreSQL, MIT licensed, with SSO included.",
     },
     {
       question: "Can monday.com be self-hosted?",
@@ -70,15 +70,15 @@ export const monday: Comparison = {
         "The free plan is capped at 2 seats and 3 boards, with a limited set of views. Paid plans are per seat with minimum seat counts, and SSO arrives at the Enterprise tier.",
     },
     {
-      question: "Does Kaneo have automations?",
+      question: "Does HypeHub have automations?",
       answer:
-        "Kaneo has workflow rules per project that map integration events to target columns, plus outgoing webhooks, GitHub, GitLab, and Gitea integrations, and notifications in Slack, Discord, Telegram, and Mattermost. It does not have a general automation recipe builder.",
+        "HypeHub has workflow rules per project that map integration events to target columns, plus outgoing webhooks, GitHub, GitLab, and Gitea integrations, and notifications in Slack, Discord, Telegram, and Mattermost. It does not have a general automation recipe builder.",
     },
   ],
   related: ["clickup", "asana", "wrike", "leantime"],
   verifiedOn: "2026-08-19",
   sources: [
     { label: "monday.com pricing", href: "https://monday.com/pricing" },
-    { label: "Kaneo pricing", href: "/pricing" },
+    { label: "HypeHub pricing", href: "/pricing" },
   ],
 };

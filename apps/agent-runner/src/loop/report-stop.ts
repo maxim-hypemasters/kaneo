@@ -18,7 +18,7 @@ export async function reportStop(
         code: reason,
         message:
           reason === "cancelled"
-            ? "Cancelled from Kaneo"
+            ? "Cancelled from HypeHub"
             : "The run took longer than the runner allows",
       })
       .catch(() => {});

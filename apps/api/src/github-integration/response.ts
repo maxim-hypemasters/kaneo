@@ -30,7 +30,7 @@ export const githubIntegrationSchema = z
     }),
     commentTaskLinkOnGitHubIssue: z.boolean().optional().openapi({
       description:
-        "When on, Kaneo comments a link back to the task on the linked GitHub issue.",
+        "When on, HypeHub comments a link back to the task on the linked GitHub issue.",
     }),
     isActive: z.boolean().nullable(),
     createdAt: responseTimestamp,

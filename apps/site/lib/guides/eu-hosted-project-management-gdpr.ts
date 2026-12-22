@@ -9,13 +9,13 @@ export const euHostedProjectManagementGdpr: Guide = {
   summary:
     "Self-hosting, EU regions, and what data residency actually gets you under GDPR.",
   answer:
-    "There are two reliable ways to keep project data in the EU: self-host an open-source tool on EU infrastructure, or use a provider whose servers are in the EU. Kaneo covers both, since the self-hosted build runs wherever you put it and Kaneo Cloud is hosted in the EU. Most large SaaS vendors offer EU data residency only on higher tiers, and residency alone does not settle the question of transfers to a parent company outside the EU.",
+    "There are two reliable ways to keep project data in the EU: self-host an open-source tool on EU infrastructure, or use a provider whose servers are in the EU. HypeHub covers both, since the self-hosted build runs wherever you put it and Kaneo Cloud is hosted in the EU. Most large SaaS vendors offer EU data residency only on higher tiers, and residency alone does not settle the question of transfers to a parent company outside the EU.",
   sections: [
     {
       heading: "Self-hosting is the simple answer",
       body: [
         "If the software runs on a server you rent in Frankfurt, Amsterdam, or Helsinki, there is no transfer to assess and no processor agreement to negotiate for the tool itself. You are the controller and the infrastructure provider is your processor, which is a much shorter conversation with a data protection officer.",
-        "The open-source tools that make this straightforward are Kaneo, Plane, OpenProject, Redmine, Taiga, Vikunja, WeKan, and Kanboard. Kaneo is MIT licensed and runs as one container plus PostgreSQL, with attachments in S3-compatible storage you choose, so every byte stays where you put it.",
+        "The open-source tools that make this straightforward are HypeHub, Plane, OpenProject, Redmine, Taiga, Vikunja, WeKan, and Kanboard. HypeHub is MIT licensed and runs as one container plus PostgreSQL, with attachments in S3-compatible storage you choose, so every byte stays where you put it.",
       ],
     },
     {
@@ -48,10 +48,10 @@ export const euHostedProjectManagementGdpr: Guide = {
     {
       question: "Which open-source project tools can I host in the EU?",
       answer:
-        "All of them, since you choose the server. Kaneo, Plane, OpenProject, Redmine, Taiga, Vikunja, WeKan, and Kanboard all run on any EU provider such as Hetzner, Scaleway, OVH, or a local host.",
+        "All of them, since you choose the server. HypeHub, Plane, OpenProject, Redmine, Taiga, Vikunja, WeKan, and Kanboard all run on any EU provider such as Hetzner, Scaleway, OVH, or a local host.",
     },
     {
-      question: "Can I delete a user's data from Kaneo?",
+      question: "Can I delete a user's data from HypeHub?",
       answer:
         "Yes. Accounts can be removed, projects export to JSON so you can inspect exactly what is held, and on a self-hosted instance you have direct access to the PostgreSQL database for anything a retention policy requires.",
     },

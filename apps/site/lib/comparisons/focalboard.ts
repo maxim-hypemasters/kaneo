@@ -6,17 +6,17 @@ export const focalboard: Comparison = {
   category: "open-source",
   title: "Maintained Focalboard alternative",
   description:
-    "Kaneo is an actively maintained, MIT-licensed Focalboard alternative for teams that need a self-hosted board with a future.",
+    "HypeHub is an actively maintained, MIT-licensed Focalboard alternative for teams that need a self-hosted board with a future.",
   summary: "An actively maintained board, independent of Mattermost.",
   heading: "The maintained Focalboard alternative",
   subheading:
     "Standalone Focalboard has been looking for maintainers since Mattermost unbundled it. If you are self-hosting it today, you are running software nobody is on the hook for.",
   verdict:
-    "Kaneo is an actively maintained, MIT-licensed alternative to Focalboard. Mattermost stopped bundling the Focalboard plugin in 2023 and the standalone project moved to community maintenance, with the plugin continuing separately as Mattermost Boards. Kaneo offers a comparable self-hosted board with regular releases, SSO, and a documented API.",
+    "HypeHub is an actively maintained, MIT-licensed alternative to Focalboard. Mattermost stopped bundling the Focalboard plugin in 2023 and the standalone project moved to community maintenance, with the plugin continuing separately as Mattermost Boards. HypeHub offers a comparable self-hosted board with regular releases, SSO, and a documented API.",
   facts: {
     license: "MIT, versus Focalboard's mixed Mattermost licensing",
-    hosting: "Both self-host. Kaneo is Docker plus PostgreSQL",
-    sso: "Free on Kaneo through Google, GitHub, Discord, or any OIDC provider",
+    hosting: "Both self-host. HypeHub is Docker plus PostgreSQL",
+    sso: "Free on HypeHub through Google, GitHub, Discord, or any OIDC provider",
     pricing: "$0 self-hosted, cloud from $4 / month",
   },
   rows: [
@@ -40,11 +40,11 @@ export const focalboard: Comparison = {
   reasons: [
     {
       title: "Somebody is maintaining it",
-      body: "Kaneo ships releases, security fixes, and migrations that work on existing installations. That is the whole argument here: a self-hosted board is only as good as its next update.",
+      body: "HypeHub ships releases, security fixes, and migrations that work on existing installations. That is the whole argument here: a self-hosted board is only as good as its next update.",
     },
     {
       title: "Independent of a chat platform",
-      body: "Focalboard's future is as a Mattermost plugin. Kaneo is a standalone product with optional notifications in Mattermost, Slack, Discord, and Telegram.",
+      body: "Focalboard's future is as a Mattermost plugin. HypeHub is a standalone product with optional notifications in Mattermost, Slack, Discord, and Telegram.",
     },
     {
       title: "More than a board",
@@ -52,7 +52,7 @@ export const focalboard: Comparison = {
     },
   ],
   honestNote:
-    "If you already run Mattermost, the maintained Boards plugin keeps your tasks next to your conversations, and that adjacency is worth a lot. Kaneo also has custom fields for text, numbers, dates, dropdowns, and checkboxes, but it runs as a separate app with optional Mattermost notifications.",
+    "If you already run Mattermost, the maintained Boards plugin keeps your tasks next to your conversations, and that adjacency is worth a lot. HypeHub also has custom fields for text, numbers, dates, dropdowns, and checkboxes, but it runs as a separate app with optional Mattermost notifications.",
   faq: [
     {
       question: "Is Focalboard discontinued?",
@@ -62,17 +62,17 @@ export const focalboard: Comparison = {
     {
       question: "What should I use instead of Focalboard?",
       answer:
-        "For a maintained self-hosted board, Kaneo, PLANKA, WeKan, and Vikunja are the usual choices. Kaneo is MIT licensed with SSO included and adds backlog planning and time tracking.",
+        "For a maintained self-hosted board, HypeHub, PLANKA, WeKan, and Vikunja are the usual choices. HypeHub is MIT licensed with SSO included and adds backlog planning and time tracking.",
     },
     {
-      question: "Can I move my Focalboard data to Kaneo?",
+      question: "Can I move my Focalboard data to HypeHub?",
       answer:
-        "There is no dedicated importer. Focalboard exports boards as archive files, and Kaneo has a public API and per-project JSON import, so a scripted migration is possible. Open a GitHub issue if you want this supported properly.",
+        "There is no dedicated importer. Focalboard exports boards as archive files, and HypeHub has a public API and per-project JSON import, so a scripted migration is possible. Open a GitHub issue if you want this supported properly.",
     },
     {
-      question: "Does Kaneo need Mattermost or another chat tool?",
+      question: "Does HypeHub need Mattermost or another chat tool?",
       answer:
-        "No. Kaneo is standalone. It can post notifications into Mattermost, Slack, Discord, or Telegram, but nothing requires them.",
+        "No. HypeHub is standalone. It can post notifications into Mattermost, Slack, Discord, or Telegram, but nothing requires them.",
     },
   ],
   related: ["planka", "wekan", "trello", "notion"],
@@ -82,6 +82,6 @@ export const focalboard: Comparison = {
       label: "Focalboard repository",
       href: "https://github.com/mattermost-community/focalboard",
     },
-    { label: "Kaneo pricing", href: "/pricing" },
+    { label: "HypeHub pricing", href: "/pricing" },
   ],
 };

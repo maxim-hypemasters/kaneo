@@ -5,14 +5,14 @@ description: "Start with the symptom and check the part of the setup that contro
 
 Run Compose commands from the directory containing your deployment file. The service names below match the bundled setup: `kaneo` and `postgres`.
 
-## Kaneo will not start
+## HypeHub will not start
 
 ```bash
 docker compose ps
 docker compose logs --tail=100 kaneo postgres
 ```
 
-If PostgreSQL is unhealthy, check its logs and available disk space. If Kaneo cannot connect, check the database hostname and credentials. Inside Compose, the default hostname is `postgres`, not `localhost`.
+If PostgreSQL is unhealthy, check its logs and available disk space. If HypeHub cannot connect, check the database hostname and credentials. Inside Compose, the default hostname is `postgres`, not `localhost`.
 
 Changing `POSTGRES_PASSWORD` in `.env` does not change the password of an already initialized PostgreSQL user. Update the database credential deliberately and keep the application configuration in sync. Do not delete the volume to resolve a password mismatch.
 
@@ -40,10 +40,10 @@ Check these in order:
 
 1. **Configuration:** the bucket exists and the `S3_*` values are set on the API.
 2. **Reachability:** the browser and API both resolve and reach `S3_ENDPOINT`. Docker-only names do not work for browser uploads.
-3. **HTTPS:** an HTTPS Kaneo page must not upload to an HTTP storage endpoint.
-4. **CORS:** storage allows the exact Kaneo origin, PUT, and the requested headers. For Silo, a bucket-specific policy overrides global CORS.
+3. **HTTPS:** an HTTPS HypeHub page must not upload to an HTTP storage endpoint.
+4. **CORS:** storage allows the exact HypeHub origin, PUT, and the requested headers. For Silo, a bucket-specific policy overrides global CORS.
 5. **Permissions:** the credential can put, read, and delete objects in the bucket.
-6. **Limits:** the file fits Kaneo's upload limit and the proxy's body limit.
+6. **Limits:** the file fits HypeHub's upload limit and the proxy's body limit.
 7. **Signature:** the proxy preserves the host, path, query string, and signed headers. Check the storage server's clock too.
 
 An upload that reaches storage but cannot be finalized may have the wrong size or content type. Keep signed-header validation enabled and check the storage response.
@@ -62,6 +62,6 @@ Check the selected workspace, their membership, and their role. Being able to re
 
 ## Ask for help
 
-Open a [GitHub issue](https://github.com/usekaneo/kaneo/issues) with the Kaneo version, deployment method, steps to reproduce, expected result, and the relevant error. Include a screenshot when it helps explain the problem.
+Open a [GitHub issue](https://github.com/usekaneo/kaneo/issues) with the HypeHub version, deployment method, steps to reproduce, expected result, and the relevant error. Include a screenshot when it helps explain the problem.
 
 Remove passwords, tokens, connection strings, invitation links, and private task data from logs or screenshots before sharing them. Do not post your `.env` file.

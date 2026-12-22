@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
- * Generates the Open Graph image for every blog post.
+ * Generates the site preview and Open Graph images for the blog.
  *
  * SVG generation has no dependencies. Rasterising to PNG uses whichever of
  * rsvg-convert or ImageMagick is on the PATH, because `output: "export"` rules
  * out generating these at request time and the PNGs are committed instead.
  *
- *   node scripts/generate-og.mjs            # all posts
+ *   node scripts/generate-og.mjs            # site and all posts
  *   node scripts/generate-og.mjs <slug>...  # only these posts
  */
 
@@ -29,27 +29,17 @@ const TITLE_LEADING_RATIO = 1.32;
 const MAX_TITLE_LINES = 3;
 const FONT = "Geist, Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif";
 
-/**
- * Inlines the shipped logo lockup so the OG image never drifts from the brand
- * mark. logo-dark.svg is the dark-ink version, which is the one for a light card.
- */
+// Keep the icon's original viewBox, including its nonzero origin.
+const icon = fs.readFileSync(
+  path.join(ROOT, "public", "logo-dark.svg"),
+  "base64",
+);
+
 function logoMarkup(x, y, height) {
-  const source = fs.readFileSync(
-    path.join(ROOT, "public", "logo-dark.svg"),
-    "utf8",
-  );
-  const viewBox = source.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
-  const inner = source
-    .replace(/^[\s\S]*?<svg[^>]*>/, "")
-    .replace(/<\/svg>\s*$/, "")
-    .replace(/<defs>[\s\S]*?<\/defs>/g, "")
-    .replace(/\s*clip-path="url\(#[^"]*\)"/g, "")
-    .trim();
-
-  if (!viewBox) throw new Error("Could not read the logo viewBox.");
-  const scale = height / Number(viewBox[2]);
-
-  return `  <g transform="translate(${x} ${y}) scale(${scale.toFixed(5)})">\n${inner}\n  </g>`;
+  return `  <g transform="translate(${x} ${y}) scale(${height / 100})">
+    <image xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="data:image/svg+xml;base64,${icon}" width="100" height="100"/>
+    <text x="120" y="80" font-family="${FONT}" font-weight="700" font-size="90" letter-spacing="-4" fill="#0A0908">HypeHub</text>
+  </g>`;
 }
 
 const NARROW = new Set("ijltfrI.,:;'`|!()[]{}-");
@@ -247,6 +237,33 @@ function rasterise(svgPath, pngPath) {
 const only = new Set(process.argv.slice(2));
 fs.mkdirSync(SVG_DIR, { recursive: true });
 fs.mkdirSync(PNG_DIR, { recursive: true });
+
+if (only.size === 0) {
+  const svgPath = path.join(SVG_DIR, "hero.svg");
+  const pngPath = path.join(ROOT, "public", "images", "hero.png");
+  fs.writeFileSync(
+    svgPath,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="11" r="1.4" fill="#d9dadc"/>
+    </pattern>
+    <radialGradient id="paper">
+      <stop offset="45%" stop-color="white"/>
+      <stop offset="100%" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="100%" height="100%" fill="#f8f8f9"/>
+  <rect width="100%" height="100%" fill="url(#grid)"/>
+  <rect width="100%" height="100%" fill="url(#paper)"/>
+${logoMarkup(330, 222, 112)}
+  <text x="${WIDTH / 2}" y="395" text-anchor="middle" font-family="${FONT}" font-size="35" font-weight="500" letter-spacing="-1" fill="#404040">All you need. Nothing you don’t.</text>
+</svg>`,
+  );
+  if (!rasterise(svgPath, pngPath)) {
+    throw new Error("Install rsvg-convert or ImageMagick to build hero.png.");
+  }
+}
 
 const files = fs
   .readdirSync(CONTENT_DIR)

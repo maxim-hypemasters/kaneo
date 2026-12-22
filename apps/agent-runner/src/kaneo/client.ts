@@ -7,7 +7,7 @@ export class KaneoError extends Error {
     readonly status: number,
     readonly body: string,
   ) {
-    super(`Kaneo answered ${status}: ${body.slice(0, 300)}`);
+    super(`HypeHub answered ${status}: ${body.slice(0, 300)}`);
   }
 }
 

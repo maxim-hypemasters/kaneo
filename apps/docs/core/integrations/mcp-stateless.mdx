@@ -1,15 +1,15 @@
 ---
 title: MCP protocol reference
-description: Authentication, transport behavior, and deployment limits for Kaneo’s HTTP MCP endpoint.
+description: Authentication, transport behavior, and deployment limits for HypeHub’s HTTP MCP endpoint.
 ---
 
-Use the [MCP setup guide](/core/integrations/mcp) to connect a client. This page is for people operating Kaneo or building an MCP client.
+Use the [MCP setup guide](/core/integrations/mcp) to connect a client. This page is for people operating HypeHub or building an MCP client.
 
 ## Endpoint and authentication
 
-The HTTP endpoint is `/api/mcp`. Every request requires a bearer token that Kaneo can resolve to an authenticated user. Tools make internal API requests as that user, so workspace permissions still apply.
+The HTTP endpoint is `/api/mcp`. Every request requires a bearer token that HypeHub can resolve to an authenticated user. Tools make internal API requests as that user, so workspace permissions still apply.
 
-OAuth clients discover Kaneo’s authorization server, register a public client, and use the authorization code flow with PKCE (`S256`). The user must approve the connection in Kaneo. The token endpoint supports the authorization-code grant; it does not advertise a refresh-token grant.
+OAuth clients discover HypeHub’s authorization server, register a public client, and use the authorization code flow with PKCE (`S256`). The user must approve the connection in HypeHub. The token endpoint supports the authorization-code grant; it does not advertise a refresh-token grant.
 
 The discovery URLs at the public API origin are:
 
@@ -20,16 +20,16 @@ The API also serves these under `/api/.well-known/`. Preserve discovery routes a
 
 ## Supported transports
 
-| Client flow | Kaneo behavior |
+| Client flow | HypeHub behavior |
 | --- | --- |
 | MCP 2026-07-28 | A fresh server handles each request. No protocol session is retained between requests. |
-| Legacy HTTP flow | The client sends `initialize`, but Kaneo returns no `Mcp-Session-Id`. A fresh server handles each POST. |
-| Local stdio | The separate `@kaneo/mcp` package uses device authorization and communicates with the Kaneo API. |
+| Legacy HTTP flow | The client sends `initialize`, but HypeHub returns no `Mcp-Session-Id`. A fresh server handles each POST. |
+| Local stdio | The separate `@kaneo/mcp` package uses device authorization and communicates with the HypeHub API. |
 
-Let your client negotiate its supported protocol. No Kaneo environment switch is needed to choose between HTTP protocol versions.
+Let your client negotiate its supported protocol. No HypeHub environment switch is needed to choose between HTTP protocol versions.
 
 Neither HTTP flow needs session affinity. A request can reach any API replica,
-including after a replica restarts. Kaneo accepts `Mcp-Session-Id` headers issued
+including after a replica restarts. HypeHub accepts `Mcp-Session-Id` headers issued
 by older versions on authenticated POSTs, but does not retain their session
 state. OAuth registration and pending authorization state are stored in
 PostgreSQL and shared between API replicas.
@@ -38,7 +38,7 @@ PostgreSQL and shared between API replicas.
 
 Forward the client’s authorization, content type, and MCP headers unchanged. Allow streaming responses for clients that use them.
 
-HTTP MCP tools reach Kaneo’s API through `KANEO_INTERNAL_API_URL`, which defaults to `http://127.0.0.1:1337`. The in-app [assistant](/core/functional/assistant) uses the same address for its tool calls. This is a server-side address, separate from the public URL used for discovery and sign-in. Set it only when that loopback address does not reach the API from its own process.
+HTTP MCP tools reach HypeHub’s API through `KANEO_INTERNAL_API_URL`, which defaults to `http://127.0.0.1:1337`. The in-app [assistant](/core/functional/assistant) uses the same address for its tool calls. This is a server-side address, separate from the public URL used for discovery and sign-in. Set it only when that loopback address does not reach the API from its own process.
 
 ## Troubleshooting
 

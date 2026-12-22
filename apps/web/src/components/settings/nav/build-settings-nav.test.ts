@@ -64,7 +64,15 @@ describe("buildSettingsNav", () => {
     ]);
   });
 
-  it("only offers the assistant to settings managers when the instance has it", () => {
+  it("offers AI providers to all members when the assistant is enabled", () => {
+    const links = (enabled: boolean) =>
+      build({ hasAssistant: enabled }).account.links.map((link) => link.to);
+    const path = "/dashboard/settings/account/ai-providers";
+    expect(links(true)).toContain(path);
+    expect(links(false)).not.toContain(path);
+  });
+
+  it("only offers the workspace provider to settings managers when the instance has it", () => {
     const linkIds = (nav: ReturnType<typeof build>) =>
       nav.workspace.links.map((link) => link.id);
 

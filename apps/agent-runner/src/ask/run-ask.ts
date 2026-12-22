@@ -29,7 +29,7 @@ export async function runAsk(deps: RunDeps, claim: RunClaim) {
   if (!chat) {
     await kaneo.fail(run, {
       code: "internal",
-      message: "Kaneo sent an ask without its chat",
+      message: "HypeHub sent an ask without its chat",
     });
     return;
   }

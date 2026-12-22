@@ -25,7 +25,7 @@ export default function Page() {
     <>
       <JsonLd
         data={breadcrumbJsonLd([
-          { name: "Kaneo", path: "/" },
+          { name: "HypeHub", path: "/" },
           { name: "Guides", path: "/guides" },
         ])}
       />
@@ -33,7 +33,7 @@ export default function Page() {
         data={{
           "@context": "https://schema.org",
           "@type": "ItemList",
-          name: "Kaneo guides",
+          name: "HypeHub guides",
           itemListElement: guideList.map((guide, index) => ({
             "@type": "ListItem",
             position: index + 1,
@@ -49,7 +49,7 @@ export default function Page() {
             <PageIntro
               eyebrow="Guides"
               title={<>Straight answers about project tools</>}
-              description="The questions people actually ask before choosing a project manager, answered without pretending Kaneo is the answer to all of them."
+              description="The questions people actually ask before choosing a project manager, answered without pretending HypeHub is the answer to all of them."
             />
 
             <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

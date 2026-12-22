@@ -21,6 +21,7 @@ import admin from "./admin";
 import agent from "./agent";
 import agentRunner from "./agent-runner";
 import assistant from "./assistant";
+import { helperRoute } from "./assistant/personal/helper-route";
 import { auth } from "./auth";
 import { organizationRoutes } from "./auth-openapi";
 import billing from "./billing";
@@ -451,7 +452,8 @@ export function createApp() {
 
   api.post("/github-integration/webhook", handleGithubWebhookRoute);
 
-  // Agent runners authenticate with a workspace runner token, not a user.
+  // Helpers and runners authenticate with their own narrowly scoped tokens.
+  api.route("/assistant-helper", helperRoute);
   const agentRunnerApi = api.route("/agent-runner", agentRunner);
 
   api.post(
@@ -659,6 +661,11 @@ export function createApp() {
     scheme: "bearer",
     description: "Workspace AI agent runner token (Bearer kar_...)",
   });
+  api.openAPIRegistry.registerComponent("securitySchemes", "chatHelper", {
+    type: "http",
+    scheme: "bearer",
+    description: "One-use pairing code or personal chat helper token (kac_...)",
+  });
   api.openAPIRegistry.register("ApiError", apiErrorSchema);
   organizationRoutes(api.openAPIRegistry);
 
@@ -666,17 +673,17 @@ export function createApp() {
     const document = api.getOpenAPI31Document({
       openapi: "3.1.0",
       info: {
-        title: "Kaneo API",
+        title: "HypeHub API",
         version: "1.0.0",
         description:
-          "Kaneo Project Management API - Manage projects, tasks, labels, and more",
+          "HypeHub Project Management API - Manage projects, tasks, labels, and more",
       },
       servers: [
         {
           url: normalizeApiServerUrl(
             process.env.KANEO_API_URL || "https://cloud.kaneo.app",
           ),
-          description: "Kaneo API Server",
+          description: "HypeHub API Server",
         },
       ],
       security: [{ bearerAuth: [] }],

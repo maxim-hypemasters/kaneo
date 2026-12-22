@@ -52,13 +52,13 @@ describe("pickOwnPullRequest", () => {
     };
     expect(
       pickOwnPullRequest(
-        [{ ...own, body: `Work started from Kaneo.\n\n${START_MARKER}` }],
+        [{ ...own, body: `Work started from HypeHub.\n\n${START_MARKER}` }],
         "acme/app",
       ),
     ).toMatchObject({
       isDraft: true,
       startedByKaneo: true,
-      body: `Work started from Kaneo.\n\n${START_MARKER}`,
+      body: `Work started from HypeHub.\n\n${START_MARKER}`,
     });
     expect(
       pickOwnPullRequest([{ ...own, body: "WIP" }], "acme/app"),

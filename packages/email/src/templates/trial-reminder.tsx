@@ -74,7 +74,7 @@ const TrialReminderEmail = ({
     >
       <EmailIntro title={title(daysLeft)} subtitle={subtitle(daysLeft)} />
       <Frame
-        title="Kaneo Cloud trial"
+        title="HypeHub Cloud trial"
         description={
           endDate
             ? `${workspaceName} workspace, ends ${endDate}`
@@ -92,15 +92,15 @@ const TrialReminderEmail = ({
         Choose a plan
       </EmailButton>
       <EmailNote title="Rather run it yourself?">
-        Kaneo is free forever when you host it, with every feature included. You
-        can export your data at any time and move it to your own server.
+        HypeHub is free forever when you host it, with every feature included.
+        You can export your data at any time and move it to your own server.
       </EmailNote>
       <EmailFooter
-        title="Kaneo Cloud billing"
+        title="HypeHub Cloud billing"
         reason={
           email
-            ? `Sent to ${email} because you own the ${workspaceName} workspace on Kaneo Cloud.`
-            : `You are receiving this because you own this workspace on Kaneo Cloud.`
+            ? `Sent to ${email} because you own the ${workspaceName} workspace on HypeHub Cloud.`
+            : `You are receiving this because you own this workspace on HypeHub Cloud.`
         }
         links={footerLinks("en", [{ label: "Billing", href: billingUrl }])}
       />

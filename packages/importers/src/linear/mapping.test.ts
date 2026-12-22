@@ -81,7 +81,7 @@ describe("mapColumns", () => {
     ]);
   });
 
-  it("leaves backlog and triage states to the Kaneo backlog instead of columns", () => {
+  it("leaves backlog and triage states to the HypeHub backlog instead of columns", () => {
     expect(
       mapColumns(STATES, new Set(["triage", "backlog"])).map(
         (column) => column.key,

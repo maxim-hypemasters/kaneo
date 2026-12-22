@@ -195,12 +195,12 @@ export const runTaskCreate = Effect.fn("command.task.create")(
     // A server from before features ignores the type and sends none back.
     if (options.type === "feature" && created.type === undefined) {
       yield* note((ui) => [
-        `  ${ui.theme.warning(ui.glyphs.warning)} This Kaneo server has no features yet, so ${createdLabel} was created as a plain task. Update the server before creating knowledge Features.`,
+        `  ${ui.theme.warning(ui.glyphs.warning)} This HypeHub server has no features yet, so ${createdLabel} was created as a plain task. Update the server before creating knowledge Features.`,
       ]);
     }
     if (options.type === "bug" && created.type !== "bug") {
       yield* note((ui) => [
-        `  ${ui.theme.warning(ui.glyphs.warning)} This Kaneo server did not preserve the Bug type for ${createdLabel}. Update the server, then run kaneo task edit ${createdArgument} --type bug.`,
+        `  ${ui.theme.warning(ui.glyphs.warning)} This HypeHub server did not preserve the Bug type for ${createdLabel}. Update the server, then run kaneo task edit ${createdArgument} --type bug.`,
       ]);
     }
     const attached: ReadonlyArray<Label> =

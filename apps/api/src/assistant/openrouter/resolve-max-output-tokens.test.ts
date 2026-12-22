@@ -21,7 +21,7 @@ function stubModels(response: () => Response) {
 }
 
 const messages: ChatMessage[] = [
-  { role: "system", content: "You are the Kaneo assistant." },
+  { role: "system", content: "You are the HypeHub assistant." },
   { role: "user", content: "x".repeat(70_000) },
 ];
 const tools: ToolDefinition[] = [

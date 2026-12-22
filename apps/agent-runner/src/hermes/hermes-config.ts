@@ -11,7 +11,7 @@ import { ensureDir } from "../isolation/ownership";
  */
 export function buildHermesConfig(): string {
   return [
-    "# Written by the Kaneo agent runner for one run.",
+    "# Written by the HypeHub agent runner for one run.",
     "approvals:",
     "  single_query_mode: deny",
     "  deny:",

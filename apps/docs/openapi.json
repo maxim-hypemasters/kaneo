@@ -1,14 +1,14 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Kaneo API",
+    "title": "HypeHub API",
     "version": "1.0.0",
-    "description": "Kaneo Project Management API - Manage projects, tasks, labels, and more"
+    "description": "HypeHub Project Management API - Manage projects, tasks, labels, and more"
   },
   "servers": [
     {
       "url": "https://cloud.kaneo.app/api",
-      "description": "Kaneo API Server"
+      "description": "HypeHub API Server"
     }
   ],
   "security": [
@@ -65,6 +65,11 @@
         "type": "http",
         "scheme": "bearer",
         "description": "Workspace AI agent runner token (Bearer kar_...)"
+      },
+      "chatHelper": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "One-use pairing code or personal chat helper token (kac_...)"
       }
     },
     "schemas": {
@@ -274,7 +279,7 @@
               "string",
               "null"
             ],
-            "description": "The user who created the task. Null for work created by integrations or before Kaneo recorded it."
+            "description": "The user who created the task. Null for work created by integrations or before HypeHub recorded it."
           },
           "userId": {
             "type": [
@@ -1859,7 +1864,7 @@
           },
           "hasAssistant": {
             "type": "boolean",
-            "description": "Whether the workspace assistant is available on this instance. False when DISABLE_ASSISTANT is true. Each workspace still needs an admin to save an OpenRouter key before members can chat."
+            "description": "Whether the workspace assistant is available on this instance. False when DISABLE_ASSISTANT is true. Chat requires a personal subscription connection or a workspace OpenRouter key."
           },
           "hasAiAgent": {
             "type": "boolean",
@@ -2477,7 +2482,7 @@
               "string",
               "null"
             ],
-            "description": "The user who created the task. Null for work created by integrations or before Kaneo recorded it."
+            "description": "The user who created the task. Null for work created by integrations or before HypeHub recorded it."
           },
           "type": {
             "type": "string",
@@ -7423,7 +7428,7 @@
                     ]
                   }
                 ],
-                "description": "Kaneo workspace label IDs controlling task sync. Missing labels pause sync."
+                "description": "HypeHub workspace label IDs controlling task sync. Missing labels pause sync."
               },
               "incoming": {
                 "oneOf": [
@@ -8004,7 +8009,7 @@
           },
           "commentTaskLinkOnGitHubIssue": {
             "type": "boolean",
-            "description": "When on, Kaneo comments a link back to the task on the linked GitHub issue."
+            "description": "When on, HypeHub comments a link back to the task on the linked GitHub issue."
           },
           "isActive": {
             "type": [
@@ -8095,7 +8100,7 @@
           },
           "commentTaskLinkOnGitHubIssue": {
             "type": "boolean",
-            "description": "When on, Kaneo comments a link back to the task on the linked GitHub issue."
+            "description": "When on, HypeHub comments a link back to the task on the linked GitHub issue."
           },
           "isActive": {
             "type": [
@@ -8280,7 +8285,7 @@
           },
           "commentTaskLinkOnGiteaIssue": {
             "type": "boolean",
-            "description": "When on, Kaneo comments a link back to the task on the linked Gitea issue."
+            "description": "When on, HypeHub comments a link back to the task on the linked Gitea issue."
           },
           "isActive": {
             "type": [
@@ -8492,7 +8497,7 @@
           },
           "commentTaskLinkOnGitlabIssue": {
             "type": "boolean",
-            "description": "When on, Kaneo comments a link back to the task on each issue opened in GitLab. Issues Kaneo creates from tasks are not commented on."
+            "description": "When on, HypeHub comments a link back to the task on each issue opened in GitLab. Issues HypeHub creates from tasks are not commented on."
           },
           "isActive": {
             "type": [
@@ -10109,7 +10114,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 4096,
-            "description": "A Trello token authorized for this Kaneo instance. Used only for this import and never stored or logged."
+            "description": "A Trello token authorized for this HypeHub instance. Used only for this import and never stored or logged."
           },
           "apiKey": {
             "type": "string",
@@ -10136,14 +10141,14 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 2048,
-            "description": "Address of the Kaneo instance to import from.",
+            "description": "Address of the HypeHub instance to import from.",
             "example": "https://planka.example.com"
           },
           "apiKey": {
             "type": "string",
             "minLength": 1,
             "maxLength": 4096,
-            "description": "An API key from that Kaneo instance. Used only for this import and never stored or logged."
+            "description": "An API key from that HypeHub instance. Used only for this import and never stored or logged."
           }
         },
         "required": [
@@ -10262,7 +10267,7 @@
               "string",
               "null"
             ],
-            "description": "The Kaneo project created by the import, once completed."
+            "description": "The HypeHub project created by the import, once completed."
           },
           "projectSlug": {
             "type": [
@@ -10351,7 +10356,7 @@
               "string",
               "null"
             ],
-            "description": "Trello page where the user approves read access for Kaneo and copies a token. null when the server has no TRELLO_API_KEY; the user then sends their own Trello API key with the token."
+            "description": "Trello page where the user approves read access for HypeHub and copies a token. null when the server has no TRELLO_API_KEY; the user then sends their own Trello API key with the token."
           }
         },
         "required": [
@@ -10770,9 +10775,35 @@
       "AssistantStatus": {
         "type": "object",
         "properties": {
+          "personal": {
+            "type": "object",
+            "properties": {
+              "provider": {
+                "type": "string",
+                "enum": [
+                  "chatgpt",
+                  "claude"
+                ]
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "pairing",
+                  "online",
+                  "offline",
+                  "expired"
+                ]
+              }
+            },
+            "required": [
+              "provider",
+              "state"
+            ],
+            "description": "The caller’s personal provider and helper state, omitted when using workspace settings."
+          },
           "enabled": {
             "type": "boolean",
-            "description": "Whether a saved OpenRouter key can be decrypted, so members can chat. A key OpenRouter rejected last time still counts; `reason` reports that."
+            "description": "Whether this member can chat using their selected provider. A key OpenRouter rejected last time still counts; `reason` reports that."
           },
           "reason": {
             "type": [
@@ -10786,14 +10817,14 @@
               "out_of_credits",
               null
             ],
-            "description": "Why the assistant is unavailable or degraded. not_configured: no key saved. key_unreadable: the key can no longer be decrypted (AUTH_SECRET changed); an admin must enter it again. key_rejected and out_of_credits: OpenRouter's last answer for this key; they clear when an admin saves the settings again. Null when nothing is wrong."
+            "description": "Reports a missing, unreadable or rejected workspace key or exhausted OpenRouter credits. For personal providers this is null and personal.state reports the connection status."
           },
           "model": {
             "type": [
               "string",
               "null"
             ],
-            "description": "The saved model id, or null when no key is saved."
+            "description": "The active personal provider label or workspace model id, or null when unconfigured."
           },
           "canManage": {
             "type": "boolean",
@@ -12265,7 +12296,7 @@
               "ship",
               "start"
             ],
-            "description": "ship: the agent implements the task; start: Kaneo opens a draft pull request, no model involved"
+            "description": "ship: the agent implements the task; start: HypeHub opens a draft pull request, no model involved"
           },
           "status": {
             "type": "string",
@@ -13254,7 +13285,7 @@
         "properties": {
           "token": {
             "type": "string",
-            "description": "Shown only once; Kaneo keeps a hash"
+            "description": "Shown only once; HypeHub keeps a hash"
           },
           "status": {
             "$ref": "#/components/schemas/AgentRunnerStatus"
@@ -13735,6 +13766,252 @@
           },
           "404": {
             "description": "Calendar feed not found or revoked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/assistant-helper": {
+      "post": {
+        "tags": [
+          "Assistant"
+        ],
+        "operationId": "exchangeAssistantCall",
+        "summary": "Pair a personal chat helper or exchange a model call",
+        "description": "Requires a one-use pairing code for pair, then the returned personal helper token. Poll claims one request, check detects cancellation, finish answers it once (null on failure). The token cannot initiate chats or execute tools.",
+        "security": [
+          {
+            "chatHelper": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "pair"
+                        ]
+                      },
+                      "provider": {
+                        "type": "string",
+                        "enum": [
+                          "chatgpt",
+                          "claude"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "provider"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "poll"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "action"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "check"
+                        ]
+                      },
+                      "callId": {
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "callId"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "finish"
+                        ]
+                      },
+                      "callId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "reply": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "properties": {
+                          "content": {
+                            "type": "string",
+                            "maxLength": 128000
+                          },
+                          "calls": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string",
+                                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                                },
+                                "arguments": {
+                                  "type": "string",
+                                  "maxLength": 128000
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "arguments"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "maxItems": 10
+                          }
+                        },
+                        "required": [
+                          "content",
+                          "calls"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "callId",
+                      "reply"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Paired, claimed a call, or reported activity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "connectionId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "token": {
+                          "type": "string"
+                        },
+                        "expiresIn": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "description": "Lifetime of this worker token in seconds."
+                        }
+                      },
+                      "required": [
+                        "connectionId",
+                        "token",
+                        "expiresIn"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "callId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "prompt": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "callId",
+                        "prompt"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "active": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "active"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or expired helper credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ASSISTANT_DISABLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request too large",
             "content": {
               "application/json": {
                 "schema": {
@@ -16821,7 +17098,7 @@
           "MCP"
         ],
         "summary": "Start MCP authorization",
-        "description": "Begin an MCP OAuth authorization. Redirects the browser to the Kaneo consent page, which then approves or denies the request.",
+        "description": "Begin an MCP OAuth authorization. Redirects the browser to the HypeHub consent page, which then approves or denies the request.",
         "security": [],
         "parameters": [
           {
@@ -16888,7 +17165,7 @@
         ],
         "responses": {
           "302": {
-            "description": "Redirect to the Kaneo consent page"
+            "description": "Redirect to the HypeHub consent page"
           },
           "400": {
             "description": "Invalid authorization request",
@@ -23306,7 +23583,7 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 100,
-                    "description": "Used by updateDueDate and updateAssignee: the IANA timezone whose calendar days the dates name, to check them against the assignee's days away (approved time off and public holidays). Kaneo's web app sends the browser's. Defaults to each project's planning timezone, then UTC."
+                    "description": "Used by updateDueDate and updateAssignee: the IANA timezone whose calendar days the dates name, to check them against the assignee's days away (approved time off and public holidays). HypeHub's web app sends the browser's. Defaults to each project's planning timezone, then UTC."
                   }
                 },
                 "required": [
@@ -24787,7 +25064,7 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 100,
-                    "description": "IANA timezone whose calendar days these dates name, used to check them against the assignee's days away (approved time off and public holidays). Kaneo's web app sends the browser's. Defaults to the project's planning timezone, then UTC."
+                    "description": "IANA timezone whose calendar days these dates name, used to check them against the assignee's days away (approved time off and public holidays). HypeHub's web app sends the browser's. Defaults to the project's planning timezone, then UTC."
                   }
                 },
                 "required": [
@@ -26079,7 +26356,7 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 100,
-                    "description": "IANA timezone whose calendar days these dates name, used to check them against the assignee's days away (approved time off and public holidays). Kaneo's web app sends the browser's. Defaults to the project's planning timezone, then UTC."
+                    "description": "IANA timezone whose calendar days these dates name, used to check them against the assignee's days away (approved time off and public holidays). HypeHub's web app sends the browser's. Defaults to the project's planning timezone, then UTC."
                   }
                 },
                 "required": [
@@ -26192,7 +26469,7 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 100,
-                    "description": "IANA timezone whose calendar days these dates name, used to check them against the assignee's days away (approved time off and public holidays). Kaneo's web app sends the browser's. Defaults to the project's planning timezone, then UTC."
+                    "description": "IANA timezone whose calendar days these dates name, used to check them against the assignee's days away (approved time off and public holidays). HypeHub's web app sends the browser's. Defaults to the project's planning timezone, then UTC."
                   }
                 }
               }
@@ -26316,7 +26593,7 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 100,
-                    "description": "IANA timezone whose calendar days these dates name, used to check them against the assignee's days away (approved time off and public holidays). Kaneo's web app sends the browser's. Defaults to the project's planning timezone, then UTC."
+                    "description": "IANA timezone whose calendar days these dates name, used to check them against the assignee's days away (approved time off and public holidays). HypeHub's web app sends the browser's. Defaults to the project's planning timezone, then UTC."
                   }
                 },
                 "required": [
@@ -38601,7 +38878,7 @@
           "Time off"
         ],
         "summary": "List holiday calendar countries",
-        "description": "Countries a member can pick as their public holiday calendar, with names in lang. Holiday data ships with Kaneo (date-holidays); only public holidays are used, not bank, school or optional days. Needs any time_off permission.",
+        "description": "Countries a member can pick as their public holiday calendar, with names in lang. Holiday data ships with HypeHub (date-holidays); only public holidays are used, not bank, school or optional days. Needs any time_off permission.",
         "parameters": [
           {
             "schema": {
@@ -43357,7 +43634,7 @@
                             ]
                           }
                         ],
-                        "description": "Kaneo workspace label IDs controlling task sync. Missing labels pause sync."
+                        "description": "HypeHub workspace label IDs controlling task sync. Missing labels pause sync."
                       },
                       "incoming": {
                         "oneOf": [
@@ -43590,7 +43867,7 @@
                             ]
                           }
                         ],
-                        "description": "Kaneo workspace label IDs controlling task sync. Missing labels pause sync."
+                        "description": "HypeHub workspace label IDs controlling task sync. Missing labels pause sync."
                       },
                       "incoming": {
                         "oneOf": [
@@ -43849,7 +44126,7 @@
           "Integration sync"
         ],
         "summary": "Resume a reviewed issue link",
-        "description": "Explicitly choose the current Kaneo or repository title, description and open/closed state. Existing links are reused; historical comments are not replayed. The task must still match its outgoing rule. A changed comparison requires another review.",
+        "description": "Explicitly choose the current HypeHub or repository title, description and open/closed state. Existing links are reused; historical comments are not replayed. The task must still match its outgoing rule. A changed comparison requires another review.",
         "parameters": [
           {
             "schema": {
@@ -44134,7 +44411,7 @@
           "GitHub"
         ],
         "summary": "Verify GitHub installation",
-        "description": "Check that the GitHub App is installed on a repository and holds the permissions Kaneo needs. Always 200 -- problems are reported in the body so the client can guide the user.",
+        "description": "Check that the GitHub App is installed on a repository and holds the permissions HypeHub needs. Always 200 -- problems are reported in the body so the client can guide the user.",
         "requestBody": {
           "required": true,
           "content": {
@@ -44789,7 +45066,7 @@
           "Gitea"
         ],
         "summary": "Verify Gitea access",
-        "description": "Check that the base URL is a Gitea instance and that the token can reach the repository with the permissions Kaneo needs. Repository permission failures are reported in the body; invalid credentials and upstream errors return an error status. Omit accessToken to use the saved token for the unchanged base URL.",
+        "description": "Check that the base URL is a Gitea instance and that the token can reach the repository with the permissions HypeHub needs. Repository permission failures are reported in the body; invalid credentials and upstream errors return an error status. Omit accessToken to use the saved token for the unchanged base URL.",
         "requestBody": {
           "required": true,
           "content": {
@@ -44851,7 +45128,7 @@
             }
           },
           "401": {
-            "description": "Kaneo authentication required",
+            "description": "HypeHub authentication required",
             "content": {
               "application/json": {
                 "schema": {
@@ -45423,7 +45700,7 @@
           "GitLab"
         ],
         "summary": "Verify GitLab access",
-        "description": "Check that the base URL is a GitLab instance and that the token can reach the project with the permissions Kaneo needs. An unreachable instance, a missing project, or insufficient permissions are reported in a 200 body so the form can explain them; a token GitLab rejects outright is a 401.",
+        "description": "Check that the base URL is a GitLab instance and that the token can reach the project with the permissions HypeHub needs. An unreachable instance, a missing project, or insufficient permissions are reported in a 200 body so the form can explain them; a token GitLab rejects outright is a 401.",
         "requestBody": {
           "required": true,
           "content": {
@@ -45594,7 +45871,7 @@
           "GitLab"
         ],
         "summary": "Create GitLab integration",
-        "description": "Link a project to a GitLab project. Kaneo generates the secret GitLab must send with each webhook; add the webhook in GitLab afterwards. Use the verify route first to confirm the token really reaches the project.",
+        "description": "Link a project to a GitLab project. HypeHub generates the secret GitLab must send with each webhook; add the webhook in GitLab afterwards. Use the verify route first to confirm the token really reaches the project.",
         "parameters": [
           {
             "schema": {
@@ -45693,7 +45970,7 @@
             }
           },
           "409": {
-            "description": "That GitLab project is already linked to another Kaneo project",
+            "description": "That GitLab project is already linked to another HypeHub project",
             "content": {
               "application/json": {
                 "schema": {
@@ -46025,7 +46302,7 @@
           "Generic Webhook"
         ],
         "summary": "Create webhook integration",
-        "description": "Create or replace the outgoing webhook for a project. Kaneo POSTs the selected task events to this URL, signed with the secret when one is set.",
+        "description": "Create or replace the outgoing webhook for a project. HypeHub POSTs the selected task events to this URL, signed with the secret when one is set.",
         "parameters": [
           {
             "schema": {
@@ -50386,7 +50663,7 @@
           "Import"
         ],
         "summary": "List projects in an import source",
-        "description": "Sign in to PLANKA, Plane, Linear, Jira, Trello or another Kaneo instance and list the projects that can be imported. The credentials are used only for this request; they are never stored, logged, or returned.",
+        "description": "Sign in to PLANKA, Plane, Linear, Jira, Trello or another HypeHub instance and list the projects that can be imported. The credentials are used only for this request; they are never stored, logged, or returned.",
         "requestBody": {
           "required": true,
           "content": {
@@ -50494,7 +50771,7 @@
           "Import"
         ],
         "summary": "Start an import",
-        "description": "Import the selected source projects into the workspace as new Kaneo projects. The import runs in the background; poll getImportRun for progress. The credentials are held in memory only while the import runs; they are never stored, logged, or returned. Imported tasks do not send notifications or trigger integrations.",
+        "description": "Import the selected source projects into the workspace as new HypeHub projects. The import runs in the background; poll getImportRun for progress. The credentials are held in memory only while the import runs; they are never stored, logged, or returned. Imported tasks do not send notifications or trigger integrations.",
         "requestBody": {
           "required": true,
           "content": {
@@ -51910,7 +52187,7 @@
           "Assistant"
         ],
         "summary": "Get assistant availability",
-        "description": "Whether members can chat with the workspace assistant, the model it uses, and whether the caller can configure it. Never includes the key or its hint.",
+        "description": "The caller’s active chat provider, personal helper status if selected, and permission to manage workspace settings. Never includes the key or its hint.",
         "parameters": [
           {
             "schema": {
@@ -51954,6 +52231,346 @@
           },
           "404": {
             "description": "Workspace not found, or ASSISTANT_DISABLED when the instance turned the assistant off",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/assistant/{workspaceId}/personal": {
+      "put": {
+        "operationId": "pairPersonalAssistant",
+        "tags": [
+          "Assistant"
+        ],
+        "summary": "Connect a personal subscription for chat",
+        "description": "Select ChatGPT or Claude for the caller in this workspace and issue a five-minute pairing code. Revokes the previous helper and stops using the workspace key even while offline. Background jobs are unaffected.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "provider": {
+                    "type": "string",
+                    "enum": [
+                      "chatgpt",
+                      "claude"
+                    ]
+                  }
+                },
+                "required": [
+                  "provider"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A single-use pairing code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "Single-use helper credential. Expires after five minutes."
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid provider or content type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "SESSION_REQUIRED for API keys, or no access to the workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace not found, or ASSISTANT_DISABLED when the instance turned the assistant off",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "disconnectPersonalAssistant",
+        "tags": [
+          "Assistant"
+        ],
+        "summary": "Disconnect the caller’s personal chat helper",
+        "description": "Revoke the pairing and return to the workspace’s OpenRouter configuration, if present. Keeps chat history.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Disconnected"
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "SESSION_REQUIRED for API keys, or no access to the workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace not found, or ASSISTANT_DISABLED when the instance turned the assistant off",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/assistant/{workspaceId}/personal/renew": {
+      "post": {
+        "operationId": "renewPersonalAssistant",
+        "tags": [
+          "Assistant"
+        ],
+        "summary": "Renew a paired desktop chat connection",
+        "description": "Requires the owner's signed-in user session and the device's connection ID or its previous worker token. Replaces the short-lived worker token even after time offline. Revoked, unpaired and replaced devices cannot renew.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "provider": {
+                        "type": "string",
+                        "enum": [
+                          "chatgpt",
+                          "claude"
+                        ]
+                      },
+                      "connectionId": {
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    },
+                    "required": [
+                      "provider",
+                      "connectionId"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "provider": {
+                        "type": "string",
+                        "enum": [
+                          "chatgpt",
+                          "claude"
+                        ]
+                      },
+                      "previousToken": {
+                        "type": "string",
+                        "pattern": "^kac_[\\w-]{43}$"
+                      }
+                    },
+                    "required": [
+                      "provider",
+                      "previousToken"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "New worker credential for this device",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "connectionId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "token": {
+                      "type": "string"
+                    },
+                    "expiresIn": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "description": "Lifetime of this worker token in seconds."
+                    }
+                  },
+                  "required": [
+                    "connectionId",
+                    "token",
+                    "expiresIn"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid device or content type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "SESSION_REQUIRED for API keys, or no access to the workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace not found, or ASSISTANT_DISABLED when the instance turned the assistant off",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No matching paired device",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request too large",
             "content": {
               "application/json": {
                 "schema": {
@@ -52038,7 +52655,7 @@
           "Assistant"
         ],
         "summary": "Save assistant settings",
-        "description": "Save the workspace's OpenRouter key and model. A new key is checked with OpenRouter, encrypted at rest and never returned; leave it out to keep the saved key. The model must support tool calls on OpenRouter; when the model list can't be loaded, it is saved unchecked with modelUnverified. Every member then chats on this key. Saving clears the last provider error.",
+        "description": "Save the workspace's OpenRouter key and model. A new key is checked with OpenRouter, encrypted at rest and never returned; leave it out to keep the saved key. The model must support tool calls on OpenRouter; when the model list can't be loaded, it is saved unchecked with modelUnverified. Members without a personal provider chat on this key. Saving clears the last provider error.",
         "parameters": [
           {
             "schema": {
@@ -52164,7 +52781,7 @@
           "Assistant"
         ],
         "summary": "Remove assistant settings",
-        "description": "Remove the workspace's OpenRouter key and model, which turns the assistant off for every member. Chats are kept.",
+        "description": "Remove the workspace's OpenRouter key and model, which leaves only personal providers available. Chats are kept.",
         "parameters": [
           {
             "schema": {
@@ -52525,6 +53142,15 @@
                     "pattern": "^[A-Za-z0-9_+:/-]+$",
                     "description": "The browser's IANA time zone, used for dates and times in answers. A zone the server doesn't know falls back to UTC.",
                     "example": "Europe/Berlin"
+                  },
+                  "provider": {
+                    "type": "string",
+                    "enum": [
+                      "openrouter",
+                      "chatgpt",
+                      "claude"
+                    ],
+                    "description": "Guard against a provider change since the caller read status. A mismatch refuses the turn. Omit to use the current selection."
                   }
                 },
                 "required": [
@@ -52588,7 +53214,7 @@
             }
           },
           "409": {
-            "description": "ASSISTANT_NOT_CONFIGURED, or ASSISTANT_KEY_UNREADABLE when an admin must enter the key again",
+            "description": "ASSISTANT_NOT_CONFIGURED, ASSISTANT_KEY_UNREADABLE, ASSISTANT_HELPER_OFFLINE or ASSISTANT_PROVIDER_CHANGED",
             "content": {
               "application/json": {
                 "schema": {
@@ -52820,6 +53446,15 @@
                     "pattern": "^[A-Za-z0-9_+:/-]+$",
                     "description": "The browser's IANA time zone, used for dates and times in answers. A zone the server doesn't know falls back to UTC.",
                     "example": "Europe/Berlin"
+                  },
+                  "provider": {
+                    "type": "string",
+                    "enum": [
+                      "openrouter",
+                      "chatgpt",
+                      "claude"
+                    ],
+                    "description": "Guard against a provider change since the caller read status. A mismatch refuses the turn. Omit to use the current selection."
                   }
                 },
                 "required": [
@@ -52883,7 +53518,7 @@
             }
           },
           "409": {
-            "description": "ASSISTANT_NOT_CONFIGURED, or ASSISTANT_KEY_UNREADABLE when an admin must enter the key again; ASSISTANT_CHAT_BUSY while the chat is answering",
+            "description": "ASSISTANT_NOT_CONFIGURED, ASSISTANT_KEY_UNREADABLE, ASSISTANT_HELPER_OFFLINE or ASSISTANT_PROVIDER_CHANGED; ASSISTANT_CHAT_BUSY while the chat is answering",
             "content": {
               "application/json": {
                 "schema": {
@@ -52955,6 +53590,15 @@
                     "pattern": "^[A-Za-z0-9_+:/-]+$",
                     "description": "The browser's IANA time zone, used for dates and times in answers. A zone the server doesn't know falls back to UTC.",
                     "example": "Europe/Berlin"
+                  },
+                  "provider": {
+                    "type": "string",
+                    "enum": [
+                      "openrouter",
+                      "chatgpt",
+                      "claude"
+                    ],
+                    "description": "Guard against a provider change since the caller read status. A mismatch refuses the turn. Omit to use the current selection."
                   }
                 },
                 "additionalProperties": false
@@ -53015,7 +53659,7 @@
             }
           },
           "409": {
-            "description": "ASSISTANT_NOT_CONFIGURED, or ASSISTANT_KEY_UNREADABLE when an admin must enter the key again; ASSISTANT_CHAT_BUSY while the chat is answering; ASSISTANT_PENDING_APPROVALS while proposed changes wait; ASSISTANT_NOTHING_TO_CONTINUE when the chat already ends in an answer",
+            "description": "ASSISTANT_NOT_CONFIGURED, ASSISTANT_KEY_UNREADABLE, ASSISTANT_HELPER_OFFLINE or ASSISTANT_PROVIDER_CHANGED; ASSISTANT_CHAT_BUSY while the chat is answering; ASSISTANT_PENDING_APPROVALS while proposed changes wait; ASSISTANT_NOTHING_TO_CONTINUE when the chat already ends in an answer",
             "content": {
               "application/json": {
                 "schema": {

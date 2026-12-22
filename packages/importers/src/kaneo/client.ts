@@ -167,13 +167,13 @@ export const BOARD_PAGE_SIZE = 100;
 
 export function createKaneoClient(options: KaneoClientOptions): KaneoClient {
   const http = createJsonClient({
-    service: "Kaneo",
+    service: "HypeHub",
     baseUrl: options.baseUrl,
     headers: () => ({ Authorization: `Bearer ${options.apiKey}` }),
     fetch: options.fetch,
     signal: options.signal,
     describeUnauthorized:
-      "Kaneo rejected the API key (HTTP 401). Check that the key is active and was created on this instance.",
+      "HypeHub rejected the API key (HTTP 401). Check that the key is active and was created on this instance.",
   });
 
   async function list<T>(path: string): Promise<T[]> {
@@ -283,7 +283,7 @@ export function toBoardPage(body: unknown): KaneoBoardPage {
   }
   if (isBoard(body)) return { board: body, pagination: {} };
   throw new Error(
-    "Kaneo returned an unexpected response for the project board.",
+    "HypeHub returned an unexpected response for the project board.",
   );
 }
 
@@ -297,6 +297,6 @@ function isBoard(value: unknown): value is KaneoBoard {
 
 function notKaneoError(baseUrl: string): Error {
   return new Error(
-    `No Kaneo API answered at ${baseUrl}. Check the instance URL; if the web app and API are hosted separately, use the API URL.`,
+    `No HypeHub API answered at ${baseUrl}. Check the instance URL; if the web app and API are hosted separately, use the API URL.`,
   );
 }

@@ -9,7 +9,7 @@ describe("isRetryable", () => {
       expect(isRetryable(new KaneoError(status, "{}"))).toBe(true);
   });
 
-  it("gives up on Kaneo's other refusals", () => {
+  it("gives up on HypeHub's other refusals", () => {
     for (const status of [400, 401, 404, 409, 413])
       expect(isRetryable(new KaneoError(status, "{}"))).toBe(false);
   });

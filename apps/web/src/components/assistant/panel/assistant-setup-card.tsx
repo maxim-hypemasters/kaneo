@@ -49,7 +49,14 @@ export function AssistantSetupCard({
             : t("workspace:assistant.setup.description")}
         </p>
       </div>
-      <div className="flex shrink-0 items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          render={<Link to="/dashboard/settings/account/ai-providers" />}
+        >
+          {t("settings:personalAssistant.title")}
+        </Button>
         <Button variant="ghost" size="sm" onClick={() => setDismissed(true)}>
           {t("workspace:assistant.setup.dismiss")}
         </Button>

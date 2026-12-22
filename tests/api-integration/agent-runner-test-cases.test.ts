@@ -347,7 +347,7 @@ describe("Ship test cases", () => {
     expect(comment!.content).not.toContain("kaneo-mention");
     expect(comment!.content).not.toContain("evil.example");
     expect(comment!.content).toContain(
-      "_The evidence files weren't attached: this Kaneo instance has no file storage._",
+      "_The evidence files weren't attached: this HypeHub instance has no file storage._",
     );
     expect((await testCase(linked.id)).status).toBe("blocked");
     expect(await db.select().from(schema.assetTable)).toEqual([]);

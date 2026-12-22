@@ -60,7 +60,7 @@ Milestones replace Feature scheduling. Each milestone uses its own lead and a re
 
 When one Task/Bug blocks another (set under **Relations**), Gantt connects the blocker's final segment to its successor's first segment. The successor may begin at the same instant its blocker finishes. Prerequisites inherit the urgency of work they unblock. Completed blockers are satisfied; cycles and unschedulable blockers leave affected work unscheduled. Related relations do not create execution dependencies, and Features have no relations.
 
-If moving a bar would break a dependency, Kaneo asks first and lists the work that would move. **Move N related tasks** keeps everything in order: work it blocks is pushed later and work blocking it is pulled earlier, along the whole chain, by whole days. Overlaps that were already there stay as they are, and finished work never moves. **Move only this task** keeps just your change, and **Cancel** puts the bar back. If any task that would move can't start or end on its new dates because its assignee is away, nothing moves and Kaneo says why. When work blocks itself in a loop that moving would come back around to, only **Move only this task** and **Cancel** are offered.
+If moving a bar would break a dependency, HypeHub asks first and lists the work that would move. **Move N related tasks** keeps everything in order: work it blocks is pushed later and work blocking it is pulled earlier, along the whole chain, by whole days. Overlaps that were already there stay as they are, and finished work never moves. **Move only this task** keeps just your change, and **Cancel** puts the bar back. If any task that would move can't start or end on its new dates because its assignee is away, nothing moves and HypeHub says why. When work blocks itself in a loop that moving would come back around to, only **Move only this task** and **Cancel** are offered.
 
 An accessible blocker in another project uses its applied finish. Without an accessible applied schedule, the dependent item stays unscheduled with generic feedback. Private blocker titles and dates are not exposed.
 
@@ -90,7 +90,7 @@ If your role includes **View time off**, Gantt shows when assignees are away: ap
 - In every grouping, a Task/Bug bar has a thin strip under the days it covers while its assignee is away. The strip follows the bar while you drag it.
 - Bands show the type of time off, or the holiday's name, for your own days away and, if you can approve time off, everyone's. Otherwise they read **Away**.
 
-Planned work is laid out around those days. Work without a plan and resized bars can't start or end on one, though they may span them. Kaneo checks only the dates a change moves, or both when the work goes to someone else, so approving time off over existing work is allowed: the strip shows the conflict, and the work keeps its dates until someone changes them.
+Planned work is laid out around those days. Work without a plan and resized bars can't start or end on one, though they may span them. HypeHub checks only the dates a change moves, or both when the work goes to someone else, so approving time off over existing work is allowed: the strip shows the conflict, and the work keeps its dates until someone changes them.
 
 The same rule applies outside Gantt:
 

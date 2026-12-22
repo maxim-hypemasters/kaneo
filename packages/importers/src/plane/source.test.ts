@@ -400,7 +400,7 @@ describe("readProject", () => {
       { sourceKey: "w-parent", targetKey: "w-child", type: "subtask" },
     ]);
     expect(result.warnings).toEqual([
-      "1 work item has more than one assignee. Kaneo keeps one assignee per task, so only the first was assigned.",
+      "1 work item has more than one assignee. HypeHub keeps one assignee per task, so only the first was assigned.",
     ]);
   });
 

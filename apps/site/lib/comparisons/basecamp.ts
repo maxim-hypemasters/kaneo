@@ -6,18 +6,18 @@ export const basecamp: Comparison = {
   category: "saas",
   title: "Open-source Basecamp alternative",
   description:
-    "Kaneo is an open-source, self-hostable Basecamp alternative with real boards and a backlog, free to run yourself under the MIT license.",
+    "HypeHub is an open-source, self-hostable Basecamp alternative with real boards and a backlog, free to run yourself under the MIT license.",
   summary:
     "Boards and a backlog for shipping software, hosted by you rather than 37signals.",
   heading: "The open-source Basecamp alternative",
   subheading:
-    "Basecamp is calm, opinionated, and hosted by Basecamp. Kaneo is calm, opinionated, and hosted by you, with a board and backlog built for shipping software.",
+    "Basecamp is calm, opinionated, and hosted by Basecamp. HypeHub is calm, opinionated, and hosted by you, with a board and backlog built for shipping software.",
   verdict:
-    "Kaneo is an open-source, MIT-licensed alternative to Basecamp that you can run on your own server for free. Basecamp charges a flat monthly fee with no per-user pricing, which is a genuinely good deal for larger teams, but it is cloud-only and organised around message boards and to-do lists rather than a kanban board and backlog.",
+    "HypeHub is an open-source, MIT-licensed alternative to Basecamp that you can run on your own server for free. Basecamp charges a flat monthly fee with no per-user pricing, which is a genuinely good deal for larger teams, but it is cloud-only and organised around message boards and to-do lists rather than a kanban board and backlog.",
   facts: {
     license: "MIT, versus a proprietary licence for Basecamp",
     hosting: "Self-host anywhere, or EU-hosted cloud. Basecamp is cloud only",
-    sso: "Google, GitHub, Discord, or any OIDC provider, free on Kaneo",
+    sso: "Google, GitHub, Discord, or any OIDC provider, free on HypeHub",
     pricing: "$0 self-hosted, cloud from $4 / month. Basecamp is flat-rate",
   },
   rows: [
@@ -41,15 +41,15 @@ export const basecamp: Comparison = {
     },
     {
       title: "Runs on your infrastructure",
-      body: "Basecamp has been hosted-only since Basecamp 3. Kaneo installs with Docker and PostgreSQL on any box you control, under the MIT license.",
+      body: "Basecamp has been hosted-only since Basecamp 3. HypeHub installs with Docker and PostgreSQL on any box you control, under the MIT license.",
     },
     {
       title: "Free when you host it",
-      body: "A self-hosted Kaneo instance costs you a server. Basecamp's flat rate is fair at scale but starts at $25 a month whether you are two people or twenty.",
+      body: "A self-hosted HypeHub instance costs you a server. Basecamp's flat rate is fair at scale but starts at $25 a month whether you are two people or twenty.",
     },
   ],
   honestNote:
-    "Basecamp's flat pricing and its all-in-one approach to client work, messages, docs, and check-ins are hard to beat if that is how your company communicates. Kaneo has no message boards, no campfire chat, and no client access. If Basecamp is your intranet, keep it.",
+    "Basecamp's flat pricing and its all-in-one approach to client work, messages, docs, and check-ins are hard to beat if that is how your company communicates. HypeHub has no message boards, no campfire chat, and no client access. If Basecamp is your intranet, keep it.",
   faq: [
     {
       question: "Can Basecamp be self-hosted?",
@@ -64,18 +64,18 @@ export const basecamp: Comparison = {
     {
       question: "Is there an open-source Basecamp alternative?",
       answer:
-        "Kaneo, Leantime, OpenProject, and Taiga are the usual open-source options. Kaneo is the closest if what you want is a fast board and backlog. Leantime is closer if you want goals and light client-facing structure.",
+        "HypeHub, Leantime, OpenProject, and Taiga are the usual open-source options. HypeHub is the closest if what you want is a fast board and backlog. Leantime is closer if you want goals and light client-facing structure.",
     },
     {
-      question: "Does Kaneo have Basecamp's message boards?",
+      question: "Does HypeHub have Basecamp's message boards?",
       answer:
-        "No. Kaneo has task comments, notifications, and integrations with Slack, Discord, and Telegram, but no standalone message board or group chat. It assumes your team already talks somewhere else.",
+        "No. HypeHub has task comments, notifications, and integrations with Slack, Discord, and Telegram, but no standalone message board or group chat. It assumes your team already talks somewhere else.",
     },
   ],
   related: ["trello", "asana", "leantime", "notion"],
   verifiedOn: "2026-08-19",
   sources: [
     { label: "Basecamp pricing", href: "https://basecamp.com/pricing" },
-    { label: "Kaneo pricing", href: "/pricing" },
+    { label: "HypeHub pricing", href: "/pricing" },
   ],
 };

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'" />
+    <title>HypeHub</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script src="./open.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="logo-light.svg" />
+        <img src="logo-dark.svg" height="40" alt="" />
+      </picture>
+      <h1>Open HypeHub</h1>
+      <p>Enter your team’s HypeHub address to sign in and open your workspace.</p>
+      <form>
+        <label for="address">Server address</label>
+        <input type="url" id="address" placeholder="https://hub.example.com" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="error" required autofocus />
+        <p role="alert" id="error" hidden>Use an HTTPS server address without a page path, or HTTP for localhost.</p>
+        <button type="submit">Continue</button>
+      </form>
+      <footer>
+        <p>After signing in, connect ChatGPT or Claude in <strong>File → AI providers</strong>.</p>
+        <p>By default, HypeHub starts at login and keeps running when you close the window. Change either option in <strong>File</strong>.</p>
+      </footer>
+    </main>
+  </body>
+</html>

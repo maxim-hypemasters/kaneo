@@ -55,4 +55,4 @@ export const CHAT_MESSAGES_PAGE = 300;
 
 export const OPENROUTER_BASE = "https://openrouter.ai/api/v1";
 export const OPENROUTER_REFERER = "https://kaneo.app";
-export const OPENROUTER_TITLE = "Kaneo";
+export const OPENROUTER_TITLE = "HypeHub";

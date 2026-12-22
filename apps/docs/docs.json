@@ -1,7 +1,7 @@
 {
 	"$schema": "https://mintlify.com/docs.json",
 	"theme": "almond",
-	"name": "Kaneo",
+	"name": "HypeHub",
 	"colors": {
 		"primary": "#111111",
 		"light": "#fafafa",
@@ -48,7 +48,7 @@
 	"navigation": {
 		"tabs": [
 			{
-				"tab": "Using Kaneo",
+				"tab": "Using HypeHub",
 				"groups": [
 					{
 						"group": "Start here",
@@ -244,7 +244,7 @@
 		],
 		"primary": {
 			"type": "button",
-			"label": "Open Kaneo",
+			"label": "Open HypeHub",
 			"href": "https://cloud.kaneo.app"
 		}
 	},
@@ -261,7 +261,7 @@
 	"seo": {
 		"indexing": "all",
 		"metatags": {
-			"og:site_name": "Kaneo Docs",
+			"og:site_name": "HypeHub Docs",
 			"og:type": "website",
 			"og:image": "https://kaneo.app/images/hero.png",
 			"twitter:card": "summary_large_image",

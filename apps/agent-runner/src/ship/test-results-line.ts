@@ -22,5 +22,5 @@ export function testResultsLine(results: TestResult[]): string | null {
     counts.blocked ? `${counts.blocked} blocked` : null,
   ].filter((part) => part !== null);
   if (!parts.length) return null;
-  return `Test cases: ${parts.join(", ")}. Each one's report is on the test case in Kaneo.`;
+  return `Test cases: ${parts.join(", ")}. Each one's report is on the test case in HypeHub.`;
 }

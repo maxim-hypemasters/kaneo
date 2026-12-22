@@ -44,7 +44,7 @@ const members = new Map<string, KaneoMember>([
 ]);
 
 describe("mapPriority", () => {
-  it("passes Kaneo priorities through", () => {
+  it("passes HypeHub priorities through", () => {
     expect(mapPriority("urgent")).toBe("urgent");
     expect(mapPriority("no-priority")).toBe("no-priority");
     expect(mapPriority("Medium")).toBe("medium");
@@ -56,7 +56,7 @@ describe("mapPriority", () => {
   });
 });
 
-it("preserves canonical effort and explicit legacy schedule metadata from newer Kaneo", () => {
+it("preserves canonical effort and explicit legacy schedule metadata from newer HypeHub", () => {
   expect(
     mapTask(
       task({

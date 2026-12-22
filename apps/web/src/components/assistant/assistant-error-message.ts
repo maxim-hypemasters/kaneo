@@ -5,6 +5,8 @@ import type { AssistantStreamErrorCode } from "./assistant-stream-event";
 // apps/api/src/assistant/errors.ts.
 export const ASSISTANT_REQUEST_ERROR_CODES = [
   "ASSISTANT_DISABLED",
+  "ASSISTANT_HELPER_OFFLINE",
+  "ASSISTANT_PROVIDER_CHANGED",
   "ASSISTANT_CHAT_NOT_FOUND",
   "ASSISTANT_NOT_CONFIGURED",
   "ASSISTANT_KEY_UNREADABLE",
@@ -45,6 +47,9 @@ export type AssistantTurnFailure = {
 };
 
 const MESSAGE_KEYS: Record<AssistantErrorCode, string> = {
+  ASSISTANT_HELPER_OFFLINE: "workspace:assistant.errors.offline",
+  ASSISTANT_PROVIDER_CHANGED: "workspace:assistant.errors.providerChanged",
+  ASSISTANT_PERSONAL_FAILED: "workspace:assistant.errors.personal",
   // Stream errors.
   OPENROUTER_KEY_INVALID: "workspace:assistant.errors.keyInvalid",
   OPENROUTER_CREDITS: "workspace:assistant.errors.credits",

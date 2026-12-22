@@ -45,7 +45,7 @@ const listImportSourceProjectsRoute = createRoute({
   tags: ["Import"],
   summary: "List projects in an import source",
   description:
-    "Sign in to PLANKA, Plane, Linear, Jira, Trello or another Kaneo instance and list the projects that can be imported. The credentials are used only for this request; they are never stored, logged, or returned.",
+    "Sign in to PLANKA, Plane, Linear, Jira, Trello or another HypeHub instance and list the projects that can be imported. The credentials are used only for this request; they are never stored, logged, or returned.",
   middleware: [
     workspaceAccess.fromBody(),
     importPermission,
@@ -83,7 +83,7 @@ const startImportRunRoute = createRoute({
   tags: ["Import"],
   summary: "Start an import",
   description:
-    "Import the selected source projects into the workspace as new Kaneo projects. The import runs in the background; poll getImportRun for progress. The credentials are held in memory only while the import runs; they are never stored, logged, or returned. Imported tasks do not send notifications or trigger integrations.",
+    "Import the selected source projects into the workspace as new HypeHub projects. The import runs in the background; poll getImportRun for progress. The credentials are held in memory only while the import runs; they are never stored, logged, or returned. Imported tasks do not send notifications or trigger integrations.",
   middleware: [
     workspaceAccess.fromBody(),
     importPermission,

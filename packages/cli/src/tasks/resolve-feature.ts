@@ -10,7 +10,7 @@ export function notAFeature(task: ResolvedTask): InvalidArgument {
     message: `${taskLabel(taskRef(task))} is not a feature.`,
     hint:
       task.task.type === undefined
-        ? "This Kaneo server has no features yet. Update it, then try again."
+        ? "This HypeHub server has no features yet. Update it, then try again."
         : "Choose an existing Feature, or create one with kaneo task create --type feature.",
   });
 }

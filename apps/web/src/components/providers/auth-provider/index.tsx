@@ -5,6 +5,7 @@ import {
   useEffect,
   useRef,
 } from "react";
+import { personalEndpoint } from "@/fetchers/assistant/personal-endpoint";
 import { authClient } from "@/lib/auth-client";
 import type { User } from "@/types/user";
 import { LoadingSkeleton } from "../../ui/loading-skeleton";
@@ -32,6 +33,14 @@ function AuthProvider({ children }: PropsWithChildren) {
   if (!isPending) {
     hasLoadedOnce.current = true;
   }
+
+  useEffect(() => {
+    if (!isPending && !error)
+      window.hypehubDesktop?.identify(
+        data?.user.id ?? null,
+        personalEndpoint().href,
+      );
+  }, [isPending, error, data?.user.id]);
 
   // Tag transient Safari "Load failed" errors during the session fetch so
   // instrument.ts's beforeSend can drop them. Better Auth's useSession

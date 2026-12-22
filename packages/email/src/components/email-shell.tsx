@@ -63,7 +63,7 @@ export function EmailShell({
                 />
               </Column>
               <Column className="k-text" style={wordmark}>
-                Kaneo
+                HypeHub
               </Column>
             </Row>
             {children}
@@ -104,7 +104,6 @@ const markCell = {
 const mark = {
   display: "block",
   border: "0",
-  borderRadius: "7px",
 };
 
 const wordmark = {

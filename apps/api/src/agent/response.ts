@@ -142,7 +142,7 @@ export const agentRunSchema = z
     id: z.string(),
     kind: z.enum(WORK_RUN_KINDS).openapi({
       description:
-        "ship: the agent implements the task; start: Kaneo opens a draft pull request, no model involved",
+        "ship: the agent implements the task; start: HypeHub opens a draft pull request, no model involved",
     }),
     status: z.enum(AGENT_RUN_STATUSES),
     followUp: z.boolean().openapi({
@@ -311,7 +311,7 @@ export const agentRunnerStatusSchema = z
 export const agentRunnerTokenSchema = z
   .object({
     token: z.string().openapi({
-      description: "Shown only once; Kaneo keeps a hash",
+      description: "Shown only once; HypeHub keeps a hash",
     }),
     status: agentRunnerStatusSchema,
   })

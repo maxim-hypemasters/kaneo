@@ -47,7 +47,7 @@ const chooseWorkspace = Effect.fn("workspace.use.choose")(function* (
   if (!only) {
     return yield* new InvalidArgument({
       message: "You are not a member of any workspace yet.",
-      hint: "Create one in the Kaneo web app, then run this again.",
+      hint: "Create one in the HypeHub web app, then run this again.",
     });
   }
   if (workspaces.length === 1) return only;

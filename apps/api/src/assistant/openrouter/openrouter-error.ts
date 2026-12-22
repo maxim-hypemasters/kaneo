@@ -1,7 +1,7 @@
 import type { AssistantStreamErrorCode } from "../stream-events";
 
 export type OpenRouterErrorCode =
-  | AssistantStreamErrorCode
+  | Exclude<AssistantStreamErrorCode, "ASSISTANT_PERSONAL_FAILED">
   | "OPENROUTER_UNREACHABLE";
 
 // Fixed messages only: upstream text can echo prompts, keys or provider

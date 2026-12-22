@@ -132,7 +132,7 @@ function buildDeliveryContent(notification: {
         title: "New task created",
         body: taskTitle
           ? `A new task was created: ${taskTitle}`
-          : "A new task was created in Kaneo.",
+          : "A new task was created in HypeHub.",
       };
     }
     case "task_triage_new": {
@@ -173,7 +173,7 @@ function buildDeliveryContent(notification: {
         title: "Workspace created",
         body: workspaceName
           ? `Workspace created: ${workspaceName}`
-          : "A new workspace was created in Kaneo.",
+          : "A new workspace was created in HypeHub.",
       };
     }
     case "task_status_changed": {
@@ -185,7 +185,7 @@ function buildDeliveryContent(notification: {
         body:
           taskTitle && oldStatus && newStatus
             ? `${taskTitle} moved from ${oldStatus} to ${newStatus}.`
-            : "A task status changed in Kaneo.",
+            : "A task status changed in HypeHub.",
       };
     }
     case "task_assignee_changed": {
@@ -194,7 +194,7 @@ function buildDeliveryContent(notification: {
         title: "Task assigned to you",
         body: taskTitle
           ? `You were assigned to ${taskTitle}.`
-          : "A task was assigned to you in Kaneo.",
+          : "A task was assigned to you in HypeHub.",
       };
     }
     case "time_entry_created": {
@@ -203,7 +203,7 @@ function buildDeliveryContent(notification: {
         title: "Time entry created",
         body: taskTitle
           ? `A time entry was created for ${taskTitle}.`
-          : "A time entry was created in Kaneo.",
+          : "A time entry was created in HypeHub.",
       };
     }
     case "due_date_reminder": {
@@ -239,7 +239,7 @@ function buildDeliveryContent(notification: {
           : "You were mentioned",
         body: taskTitle
           ? `You were mentioned in ${taskTitle}.`
-          : "You were mentioned in a Kaneo task.",
+          : "You were mentioned in a HypeHub task.",
       };
     }
     case "test_case_mention": {
@@ -257,7 +257,7 @@ function buildDeliveryContent(notification: {
           : "You were mentioned",
         body: testCaseTitle
           ? `You were mentioned in the test case ${testCaseTitle}.`
-          : "You were mentioned in a Kaneo test case.",
+          : "You were mentioned in a HypeHub test case.",
       };
     }
     case "task_comment": {
@@ -272,7 +272,7 @@ function buildDeliveryContent(notification: {
           : "New task comment",
         body: taskTitle
           ? `A new comment was added to ${taskTitle}.`
-          : "A new comment was added to a Kaneo task.",
+          : "A new comment was added to a HypeHub task.",
       };
     }
     // Like task comments, the body names the document but leaves the comment
@@ -291,7 +291,7 @@ function buildDeliveryContent(notification: {
         title: actorName ? `${actorName} mentioned you` : "You were mentioned",
         body: documentTitle
           ? `You were mentioned in ${where}${documentTitle}.`
-          : `You were mentioned in ${where}a Kaneo document.`,
+          : `You were mentioned in ${where}a HypeHub document.`,
       };
     }
     case "document_comment_reply": {
@@ -306,7 +306,7 @@ function buildDeliveryContent(notification: {
           : "New reply to a comment",
         body: documentTitle
           ? `There is a new reply in a comment thread on ${documentTitle}.`
-          : "There is a new reply in a comment thread on a Kaneo document.",
+          : "There is a new reply in a comment thread on a HypeHub document.",
       };
     }
     case "time_off_requested": {
@@ -378,8 +378,8 @@ function buildDeliveryContent(notification: {
     }
     default:
       return {
-        title: notification.title ?? "New Kaneo notification",
-        body: notification.content ?? "You have a new notification in Kaneo.",
+        title: notification.title ?? "New HypeHub notification",
+        body: notification.content ?? "You have a new notification in HypeHub.",
       };
   }
 }

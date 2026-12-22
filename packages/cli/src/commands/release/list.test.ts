@@ -41,7 +41,7 @@ describe("runReleaseList", () => {
 
     expect(Result.isFailure(run.result) && run.result.failure).toMatchObject({
       _tag: "InvalidArgument",
-      message: "This Kaneo server has no releases yet.",
+      message: "This HypeHub server has no releases yet.",
       hint: "Update the server, then try again.",
     });
   });

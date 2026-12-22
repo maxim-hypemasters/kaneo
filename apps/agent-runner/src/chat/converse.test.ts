@@ -543,7 +543,7 @@ describe("startConversation", () => {
     expect(chat.session.stopReason()).toBe("cancelled");
   });
 
-  it("retries a take Kaneo couldn't answer for a moment", async () => {
+  it("retries a take HypeHub couldn't answer for a moment", async () => {
     vi.useFakeTimers();
     const chat = setup([
       answers("First.", () => chat.send("And this?")),
@@ -574,7 +574,7 @@ describe("startConversation", () => {
     expect(chatRef.conversation.taking()).toBe(false);
   });
 
-  it("stops the run when Kaneo asks to cancel after a turn", async () => {
+  it("stops the run when HypeHub asks to cancel after a turn", async () => {
     const chat = setup([answers("Done.", () => chat.cancel())]);
     await chat.conversation.start("Base prompt");
 

@@ -85,7 +85,7 @@ describe("testCaseReportMarkdown", () => {
     ).toBe(
       [
         "**Passed**, checked against [Pull request #12](https://github.com/acme/app/pull/12) from `bugfix/hub-7`.",
-        "_The evidence files weren't attached: this Kaneo instance has no file storage._",
+        "_The evidence files weren't attached: this HypeHub instance has no file storage._",
       ].join("\n\n"),
     );
   });

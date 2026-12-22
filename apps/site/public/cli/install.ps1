@@ -88,7 +88,7 @@ function Install-KaneoCli {
                 return $best.Version
             }
         }
-        throw 'No Kaneo CLI release found on GitHub. See https://github.com/usekaneo/kaneo/releases or set KANEO_VERSION.'
+        throw 'No HypeHub CLI release found on GitHub. See https://github.com/usekaneo/kaneo/releases or set KANEO_VERSION.'
     }
 
     function Get-UserPath {
@@ -154,7 +154,7 @@ function Install-KaneoCli {
         $machineArch = $env:PROCESSOR_ARCHITECTURE
     }
     if ($machineArch -ne 'AMD64' -and $machineArch -ne 'ARM64') {
-        throw "Unsupported CPU architecture: $machineArch. The Kaneo CLI for Windows runs on x64 and arm64 PCs."
+        throw "Unsupported CPU architecture: $machineArch. The HypeHub CLI for Windows runs on x64 and arm64 PCs."
     }
     $asset = 'kaneo-windows-x64.exe'
 
@@ -173,7 +173,7 @@ function Install-KaneoCli {
         throw 'KANEO_VERSION is required when KANEO_DOWNLOAD_URL is set, for example $env:KANEO_VERSION = "0.1.0".'
     }
     else {
-        Write-Line 'Looking up the latest Kaneo CLI release...' 'DarkGray'
+        Write-Line 'Looking up the latest HypeHub CLI release...' 'DarkGray'
         $version = Get-LatestVersion
     }
 
@@ -219,7 +219,7 @@ function Install-KaneoCli {
         $sumsFile = Join-Path $tempDir 'SHA256SUMS'
         $result = Get-RemoteFile -Url $sumsUrl -OutFile $sumsFile
         if ($result -eq 'missing') {
-            throw "Kaneo CLI $version was not found: $sumsUrl does not exist. Check the version at https://github.com/usekaneo/kaneo/releases."
+            throw "HypeHub CLI $version was not found: $sumsUrl does not exist. Check the version at https://github.com/usekaneo/kaneo/releases."
         }
         if ($result -ne 'ok') {
             throw "Could not download $sumsUrl ($($result.Substring(8))). Check your internet connection and try again."
@@ -234,7 +234,7 @@ function Install-KaneoCli {
             }
         }
         if (-not $expected) {
-            throw "Kaneo CLI $version has no build named $asset. Check https://github.com/usekaneo/kaneo/releases for the files it provides."
+            throw "HypeHub CLI $version has no build named $asset. Check https://github.com/usekaneo/kaneo/releases for the files it provides."
         }
         if ($expected -notmatch '^[0-9a-f]{64}$') {
             throw "SHA256SUMS has an invalid checksum for $asset."
@@ -247,7 +247,7 @@ function Install-KaneoCli {
             throw "Could not write to $installDir ($($_.Exception.Message)). Set KANEO_INSTALL_DIR to a directory you can write to."
         }
         if ($result -eq 'missing') {
-            throw "Kaneo CLI $version is missing the $asset file: $assetUrl was not found."
+            throw "HypeHub CLI $version is missing the $asset file: $assetUrl was not found."
         }
         if ($result -ne 'ok') {
             throw "Could not download $assetUrl ($($result.Substring(8))). Check your internet connection and try again."

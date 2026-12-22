@@ -2511,6 +2511,38 @@ export const workspaceAssistantSettingTable = pgTable(
   ],
 );
 
+// One personal chat provider per membership. Removing the member revokes
+// the pairing, including any requests the helper has not yet collected.
+export const assistantConnectionTable = pgTable("assistant_connection", {
+  id: text("id").primaryKey(),
+  memberId: text("member_id")
+    .notNull()
+    .unique()
+    .references(() => workspaceUserTable.id, { onDelete: "cascade" }),
+  provider: text("provider", { enum: ["chatgpt", "claude"] }).notNull(),
+  tokenHash: text("token_hash").notNull().unique(),
+  expiresAt: timestamp("expires_at", { mode: "date" }).notNull(),
+  lastSeenAt: timestamp("last_seen_at", { mode: "date" }),
+});
+
+// A short-lived handoff across API replicas, never part of chat history.
+export const assistantCallTable = pgTable(
+  "assistant_call",
+  {
+    id: text("id").primaryKey(),
+    connectionId: text("connection_id")
+      .notNull()
+      .references(() => assistantConnectionTable.id, { onDelete: "cascade" }),
+    expiresAt: timestamp("expires_at", { mode: "date" }).notNull(),
+    prompt: text("prompt"),
+    reply: text("reply"),
+  },
+  (table) => [
+    index("assistant_call_connection_idx").on(table.connectionId),
+    index("assistant_call_expiry_idx").on(table.expiresAt),
+  ],
+);
+
 // The instance's Google sign-in settings, edited by instance admins: a single
 // row with id 'google'. The client secret is sealed with utils/secret-box;
 // only its hint is ever returned. GOOGLE_CLIENT_ID/SECRET, when set, win over

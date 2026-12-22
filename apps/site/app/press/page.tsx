@@ -13,14 +13,14 @@ export const metadata: Metadata = {
   description: press.description,
   alternates: { canonical: "/press" },
   openGraph: {
-    title: `${press.title} | Kaneo`,
+    title: `${press.title} | HypeHub`,
     description: press.description,
     url: "/press",
     images: [{ url: "/images/hero.png", width: 1200, height: 630 }],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${press.title} | Kaneo`,
+    title: `${press.title} | HypeHub`,
     description: press.description,
     images: ["/images/hero.png"],
   },
@@ -35,27 +35,27 @@ const logos = [
     detail: press.darkLogoDetail,
     alt: press.darkLogoAlt,
     src: "/logo-dark.svg",
-    filename: "kaneo-wordmark-dark.svg",
+    filename: "hypemasters-icon-black.svg",
     background: "bg-[#f5f5f5]",
-    width: 450,
-    height: 104,
+    width: 356,
+    height: 364,
   },
   {
     title: press.lightLogo,
     detail: press.lightLogoDetail,
     alt: press.lightLogoAlt,
     src: "/logo-light.svg",
-    filename: "kaneo-wordmark-light.svg",
+    filename: "hypemasters-logo-white.svg",
     background: "bg-[#141414]",
-    width: 450,
-    height: 104,
+    width: 1790,
+    height: 360,
   },
   {
     title: press.icon,
     detail: press.iconDetail,
     alt: press.iconAlt,
     src: "/logo-512.png",
-    filename: "kaneo-icon.png",
+    filename: "hypehub-icon.png",
     background: "bg-[#e8e8e8]",
     width: 512,
     height: 512,
@@ -67,7 +67,7 @@ const screenshots = [
     title: press.lightScreenshot,
     alt: press.lightScreenshotAlt,
     src: "/images/light.png",
-    filename: "kaneo-board-light.png",
+    filename: "hypehub-board-light.png",
     width: 3456,
     height: 2000,
   },
@@ -75,7 +75,7 @@ const screenshots = [
     title: press.darkScreenshot,
     alt: press.darkScreenshotAlt,
     src: "/images/dark.png",
-    filename: "kaneo-board-dark.png",
+    filename: "hypehub-board-dark.png",
     width: 3456,
     height: 2000,
   },
@@ -83,7 +83,7 @@ const screenshots = [
     title: press.lightListScreenshot,
     alt: press.lightListScreenshotAlt,
     src: "/images/product/list-light.png",
-    filename: "kaneo-list-light.png",
+    filename: "hypehub-list-light.png",
     width: 3456,
     height: 2000,
   },
@@ -91,7 +91,7 @@ const screenshots = [
     title: press.darkListScreenshot,
     alt: press.darkListScreenshotAlt,
     src: "/images/product/list-dark.png",
-    filename: "kaneo-list-dark.png",
+    filename: "hypehub-list-dark.png",
     width: 3456,
     height: 2000,
   },
@@ -99,7 +99,7 @@ const screenshots = [
     title: press.lightTimelineScreenshot,
     alt: press.lightTimelineScreenshotAlt,
     src: "/images/product/timeline-light.png",
-    filename: "kaneo-timeline-light.png",
+    filename: "hypehub-timeline-light.png",
     width: 3456,
     height: 2000,
   },
@@ -107,7 +107,7 @@ const screenshots = [
     title: press.darkTimelineScreenshot,
     alt: press.darkTimelineScreenshotAlt,
     src: "/images/product/timeline-dark.png",
-    filename: "kaneo-timeline-dark.png",
+    filename: "hypehub-timeline-dark.png",
     width: 3456,
     height: 2000,
   },
@@ -115,7 +115,7 @@ const screenshots = [
     title: press.lightTaskScreenshot,
     alt: press.lightTaskScreenshotAlt,
     src: "/images/product/task-light.png",
-    filename: "kaneo-task-light.png",
+    filename: "hypehub-task-light.png",
     width: 3456,
     height: 2000,
   },
@@ -123,7 +123,7 @@ const screenshots = [
     title: press.darkTaskScreenshot,
     alt: press.darkTaskScreenshotAlt,
     src: "/images/product/task-dark.png",
-    filename: "kaneo-task-dark.png",
+    filename: "hypehub-task-dark.png",
     width: 3456,
     height: 2000,
   },
@@ -177,7 +177,7 @@ export default function PressPage() {
           <Button
             size="lg"
             className="mt-8 h-12 gap-3 px-5 text-sm sm:h-12"
-            render={<a href="/press/kaneo-press-kit.zip" download />}
+            render={<a href="/press/hypehub-press-kit.zip" download />}
           >
             <ArrowDown aria-hidden="true" className="size-4" />
             {press.downloadKit}
@@ -208,9 +208,7 @@ export default function PressPage() {
                     width={logo.width}
                     height={logo.height}
                     className={
-                      logo.width === 512
-                        ? "size-20 rounded-2xl"
-                        : "h-auto w-full"
+                      logo.width > logo.height ? "h-auto w-full" : "h-20 w-auto"
                     }
                   />
                 </div>

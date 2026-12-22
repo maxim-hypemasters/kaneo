@@ -43,7 +43,7 @@ export function BlogPostPage({
     <>
       <JsonLd
         data={breadcrumbJsonLd([
-          { name: "Kaneo", path: "/" },
+          { name: "HypeHub", path: "/" },
           { name: "Blog", path: "/blog" },
           {
             name: post.category.name,
@@ -73,7 +73,7 @@ export function BlogPostPage({
           },
           publisher: {
             "@type": "Organization",
-            name: "Kaneo",
+            name: "HypeHub",
             url: SITE,
             logo: `${SITE}/logo-512.png`,
           },

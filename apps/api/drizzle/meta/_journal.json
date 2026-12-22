@@ -624,6 +624,13 @@
       "when": 1796855854902,
       "tag": "0088_agent_chat",
       "breakpoints": true
+    },
+    {
+      "idx": 89,
+      "version": "7",
+      "when": 1797769460426,
+      "tag": "0089_personal_chat_provider",
+      "breakpoints": true
     }
   ]
 }

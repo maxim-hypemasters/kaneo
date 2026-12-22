@@ -27,7 +27,7 @@ const STATUS_LABELS: Record<RoundStatus, string> = {
 
 const NOTES: Record<NonNullable<ReportNote>, string> = {
   no_storage:
-    "_The evidence files weren't attached: this Kaneo instance has no file storage._",
+    "_The evidence files weren't attached: this HypeHub instance has no file storage._",
   storage_failed: "_The evidence files weren't attached: storing them failed._",
 };
 

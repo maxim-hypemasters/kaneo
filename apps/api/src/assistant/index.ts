@@ -43,8 +43,14 @@ import { deleteAssistantSettings } from "./settings/delete-settings";
 import { getAssistantKeyUsage } from "./settings/get-key-usage";
 import { getAssistantSettings } from "./settings/get-settings";
 import { saveAssistantSettings } from "./settings/save-settings";
-import { toAssistantStatus } from "./settings/to-assistant-status";
-import { loadAssistantConfig } from "./settings/load-assistant-config";
+import { memberStatus } from "./personal/resolve";
+import { changeConnection, renewConnection } from "./personal/connection";
+import {
+  pairingBody,
+  pairingResponse,
+  renewalBody,
+  workerCredential,
+} from "./personal/schema";
 import { continueTurn } from "./turn/continue-turn";
 import { decideApprovals } from "./turn/decide-approvals";
 import { sendMessageTurn } from "./turn/send-message";
@@ -113,7 +119,7 @@ const turnRefusals = {
   ),
 };
 const notReady =
-  "ASSISTANT_NOT_CONFIGURED, or ASSISTANT_KEY_UNREADABLE when an admin must enter the key again";
+  "ASSISTANT_NOT_CONFIGURED, ASSISTANT_KEY_UNREADABLE, ASSISTANT_HELPER_OFFLINE or ASSISTANT_PROVIDER_CHANGED";
 
 const assistant = apiRouter<BaseVariables & { workspaceId: string }>()
   .openapi(
@@ -124,7 +130,7 @@ const assistant = apiRouter<BaseVariables & { workspaceId: string }>()
       tags,
       summary: "Get assistant availability",
       description:
-        "Whether members can chat with the workspace assistant, the model it uses, and whether the caller can configure it. Never includes the key or its hint.",
+        "The caller’s active chat provider, personal helper status if selected, and permission to manage workspace settings. Never includes the key or its hint.",
       middleware: [...member],
       request: { params: workspaceIdParam },
       responses: {
@@ -134,12 +140,91 @@ const assistant = apiRouter<BaseVariables & { workspaceId: string }>()
     }),
     async (c) =>
       c.json(
-        toAssistantStatus(
-          await loadAssistantConfig(c.get("workspaceId")),
+        await memberStatus(
+          c.get("workspaceId"),
+          c.get("userId"),
           await hasWorkspacePermission(c, MANAGE_SETTINGS),
         ),
         200,
       ),
+  )
+  .openapi(
+    createRoute({
+      method: "put",
+      path: "/{workspaceId}/personal",
+      operationId: "pairPersonalAssistant",
+      tags,
+      summary: "Connect a personal subscription for chat",
+      description:
+        "Select ChatGPT or Claude for the caller in this workspace and issue a five-minute pairing code. Revokes the previous helper and stops using the workspace key even while offline. Background jobs are unaffected.",
+      middleware: [...member, requireJsonContentType, boundedRequestBody(1024)],
+      request: { params: workspaceIdParam, body: json(pairingBody) },
+      responses: {
+        200: jsonResponse("A single-use pairing code", pairingResponse),
+        400: errorResponse("Invalid provider or content type"),
+        413: errorResponse("Request too large"),
+        ...memberErrors,
+      },
+    }),
+    async (c) => {
+      const pairing = await changeConnection(
+        c.get("workspaceId"),
+        c.get("userId"),
+        c.req.valid("json").provider,
+      );
+      if (!pairing) throw new Error("Pairing failed");
+      c.header("Cache-Control", "no-store");
+      return c.json(pairing, 200);
+    },
+  )
+  .openapi(
+    createRoute({
+      method: "post",
+      path: "/{workspaceId}/personal/renew",
+      operationId: "renewPersonalAssistant",
+      tags,
+      summary: "Renew a paired desktop chat connection",
+      description:
+        "Requires the owner's signed-in user session and the device's connection ID or its previous worker token. Replaces the short-lived worker token even after time offline. Revoked, unpaired and replaced devices cannot renew.",
+      middleware: [...member, requireJsonContentType, boundedRequestBody(1024)],
+      request: { params: workspaceIdParam, body: json(renewalBody) },
+      responses: {
+        200: jsonResponse(
+          "New worker credential for this device",
+          workerCredential,
+        ),
+        400: errorResponse("Invalid device or content type"),
+        409: errorResponse("No matching paired device"),
+        413: errorResponse("Request too large"),
+        ...memberErrors,
+      },
+    }),
+    async (c) => {
+      const credential = await renewConnection(
+        c.get("workspaceId"),
+        c.get("userId"),
+        c.req.valid("json"),
+      );
+      return c.json(credential, 200);
+    },
+  )
+  .openapi(
+    createRoute({
+      method: "delete",
+      path: "/{workspaceId}/personal",
+      operationId: "disconnectPersonalAssistant",
+      tags,
+      summary: "Disconnect the caller’s personal chat helper",
+      description:
+        "Revoke the pairing and return to the workspace’s OpenRouter configuration, if present. Keeps chat history.",
+      middleware: [...member],
+      request: { params: workspaceIdParam },
+      responses: { 204: { description: "Disconnected" }, ...memberErrors },
+    }),
+    async (c) => {
+      await changeConnection(c.get("workspaceId"), c.get("userId"));
+      return c.body(null, 204);
+    },
   )
   .openapi(
     createRoute({
@@ -167,7 +252,7 @@ const assistant = apiRouter<BaseVariables & { workspaceId: string }>()
       tags,
       summary: "Save assistant settings",
       description:
-        "Save the workspace's OpenRouter key and model. A new key is checked with OpenRouter, encrypted at rest and never returned; leave it out to keep the saved key. The model must support tool calls on OpenRouter; when the model list can't be loaded, it is saved unchecked with modelUnverified. Every member then chats on this key. Saving clears the last provider error.",
+        "Save the workspace's OpenRouter key and model. A new key is checked with OpenRouter, encrypted at rest and never returned; leave it out to keep the saved key. The model must support tool calls on OpenRouter; when the model list can't be loaded, it is saved unchecked with modelUnverified. Members without a personal provider chat on this key. Saving clears the last provider error.",
       middleware: [
         ...admin,
         requireJsonContentType,
@@ -207,7 +292,7 @@ const assistant = apiRouter<BaseVariables & { workspaceId: string }>()
       tags,
       summary: "Remove assistant settings",
       description:
-        "Remove the workspace's OpenRouter key and model, which turns the assistant off for every member. Chats are kept.",
+        "Remove the workspace's OpenRouter key and model, which leaves only personal providers available. Chats are kept.",
       middleware: [...admin],
       request: { params: workspaceIdParam },
       responses: {

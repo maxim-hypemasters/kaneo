@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { kaneoColorToHex } from "./colors.js";
 
 describe("kaneoColorToHex", () => {
-  it("maps Kaneo palette names to hex", () => {
+  it("maps HypeHub palette names to hex", () => {
     expect(kaneoColorToHex("purple")).toBe("#8b5cf6");
     expect(kaneoColorToHex("dark-gray")).toBe("#64748b");
     expect(kaneoColorToHex("Red")).toBe("#dc2626");

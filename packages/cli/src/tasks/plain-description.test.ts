@@ -66,7 +66,7 @@ describe("inlineText", () => {
     ).toBe("[attachment: report.pdf]");
   });
 
-  it("reads Kaneo mentions, issue links and embeds", () => {
+  it("reads HypeHub mentions, issue links and embeds", () => {
     expect(
       inlineText(
         'ping <kaneo-mention id="u1" label="Ada Lovelace"></kaneo-mention>',

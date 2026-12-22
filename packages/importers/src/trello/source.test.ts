@@ -175,7 +175,7 @@ describe("connectTrello auth", () => {
     await expect(
       connectTrello({ apiKey: API_KEY, token: " " }, { fetch: trello.fetch }),
     ).rejects.toThrow(
-      "Paste the token Trello shows after you authorize Kaneo.",
+      "Paste the token Trello shows after you authorize HypeHub.",
     );
     const error = await connectTrello(
       { apiKey: API_KEY, token: 'ATTA"bad token' },
@@ -315,8 +315,8 @@ describe("readProject", () => {
       ],
       relations: [],
       warnings: [
-        "1 card had more than one member. Kaneo keeps one assignee per task, so only the first member was kept.",
-        "Trello does not share members' email addresses, so assignees are matched to Kaneo members by full name.",
+        "1 card had more than one member. HypeHub keeps one assignee per task, so only the first member was kept.",
+        "Trello does not share members' email addresses, so assignees are matched to HypeHub members by full name.",
       ],
     });
   });

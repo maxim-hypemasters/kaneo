@@ -21,7 +21,7 @@ export async function startChatTurn(
 ): Promise<Response> {
   const workspaceId = c.get("workspaceId");
   const userId = c.get("userId");
-  const setup = await prepareTurn(c);
+  const setup = await prepareTurn(c, body.provider);
   // The slot is a check too, so it is taken before the chat exists.
   const slot = takeTurnSlot(userId);
 

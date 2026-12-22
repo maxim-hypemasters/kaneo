@@ -32,7 +32,7 @@ export const configSchema = z
     billingEnabled: z.boolean(),
     hasAssistant: z.boolean().openapi({
       description:
-        "Whether the workspace assistant is available on this instance. False when DISABLE_ASSISTANT is true. Each workspace still needs an admin to save an OpenRouter key before members can chat.",
+        "Whether the workspace assistant is available on this instance. False when DISABLE_ASSISTANT is true. Chat requires a personal subscription connection or a workspace OpenRouter key.",
     }),
     hasAiAgent: z.boolean().openapi({
       description:

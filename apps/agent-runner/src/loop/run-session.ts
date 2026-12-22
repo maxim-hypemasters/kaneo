@@ -20,7 +20,7 @@ export type StopReason = "cancelled" | "timeout" | "lost";
 function lostReason(error: unknown): string | null {
   if (!(error instanceof KaneoError)) return null;
   if (error.status === 401)
-    return "Kaneo refused the runner token (replaced or revoked)";
+    return "HypeHub refused the runner token (replaced or revoked)";
   if (error.status === 404 || error.status === 409)
     return "the run is no longer this runner's";
   return null;
@@ -87,7 +87,7 @@ export function startRunSession(
     setInterval(beat, HEARTBEAT_MS),
     setInterval(() => {
       if (Date.now() - lastBeat >= LEASE_MS)
-        stop("lost", `no heartbeat reached Kaneo for ${LEASE_MS / 1000}s`);
+        stop("lost", `no heartbeat reached HypeHub for ${LEASE_MS / 1000}s`);
     }, LEASE_CHECK_MS),
     setTimeout(() => stop("timeout"), options.timeoutMs),
   ];

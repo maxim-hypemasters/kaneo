@@ -144,7 +144,7 @@ function input(
     apiKey: KEY,
     model: "anthropic/claude-sonnet-5.5",
     messages: [
-      { role: "system", content: "You are Kaneo's workspace assistant." },
+      { role: "system", content: "You are HypeHub's workspace assistant." },
       { role: "user", content: "What is left on Onboarding?" },
     ],
     tools: [TOOL],
@@ -190,7 +190,7 @@ describe("streamChatCompletion", () => {
     expect(request?.url).toBe("/api/v1/chat/completions");
     expect(request?.headers.authorization).toBe(`Bearer ${KEY}`);
     expect(request?.headers["http-referer"]).toBe("https://kaneo.app");
-    expect(request?.headers["x-openrouter-title"]).toBe("Kaneo");
+    expect(request?.headers["x-openrouter-title"]).toBe("HypeHub");
     expect(request?.headers["content-type"]).toBe("application/json");
 
     const body = JSON.parse(request?.body ?? "{}");

@@ -1,9 +1,9 @@
 ---
-title: "Self-host Kaneo"
+title: "Self-host HypeHub"
 description: "Choose a deployment method and know what you need to run it."
 ---
 
-Kaneo runs as one application container plus PostgreSQL. You can add file storage and email when you need them. Redis is only needed when multiple API instances must share live updates.
+HypeHub runs as one application container plus PostgreSQL. You can add file storage and email when you need them. Redis is only needed when multiple API instances must share live updates.
 
 ## Choose your setup
 
@@ -22,10 +22,10 @@ For a small installation, plan for at least 2 GB of memory and 10 GB of free dis
 ```mermaid
 flowchart LR
   Browser[Your browser] -->|HTTPS| Proxy[Reverse proxy]
-  Proxy --> Kaneo[Kaneo: web app and API]
-  Kaneo --> DB[(PostgreSQL)]
+  Proxy --> HypeHub[HypeHub: web app and API]
+  HypeHub --> DB[(PostgreSQL)]
   Browser -->|File uploads| Storage[(Optional S3 storage)]
-  Kaneo -->|Read and validate files| Storage
+  HypeHub -->|Read and validate files| Storage
 ```
 
 PostgreSQL stores accounts, projects, tasks, comments, and upload records. File contents live in your configured object storage. Account avatars are stored in PostgreSQL.

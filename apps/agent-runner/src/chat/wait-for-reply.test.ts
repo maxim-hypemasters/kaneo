@@ -97,7 +97,7 @@ describe("waitForReply", () => {
     expect(read).toHaveBeenCalledTimes(1);
   });
 
-  it("passes a cancel Kaneo asks for on, and ends", async () => {
+  it("passes a cancel HypeHub asks for on, and ends", async () => {
     vi.useFakeTimers();
     const { waiting, onCancel } = wait({ queued: 0, cancelRequested: true });
     await vi.advanceTimersByTimeAsync(3000);

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { BrandLogo } from "@/components/common/brand-logo";
 import { AuthLegalFooter } from "./auth-legal-footer";
 
 type AuthPageProps = {
@@ -20,11 +21,7 @@ export function AuthPage({
         <div className="flex w-full grow flex-col items-center justify-center px-4 py-12 sm:px-6">
           <div className="flex w-full max-w-[360px] flex-col">
             <div className="flex flex-col gap-5 pb-8">
-              <img
-                src="/favicon.svg"
-                alt=""
-                className="size-10 shrink-0 rounded-lg border border-border"
-              />
+              <BrandLogo className="h-10 self-start" />
               <div className="flex flex-col gap-1.5">
                 <h1 className="font-semibold text-[22px] text-foreground leading-7 tracking-[-0.02em]">
                   {title}

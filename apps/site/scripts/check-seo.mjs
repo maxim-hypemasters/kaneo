@@ -124,7 +124,7 @@ for (const url of urls) {
   );
   check(
     meta("twitter:title") === title ||
-      `${meta("twitter:title")} | Kaneo` === title,
+      `${meta("twitter:title")} | HypeHub` === title,
     `Twitter title differs from page title: ${url}`,
   );
   for (const name of ["og:description", "twitter:description"]) {

@@ -14,7 +14,7 @@ describe("getInvitationEmailSubject", () => {
     );
 
     expect(subject).toBe(
-      "Alice vous invite à rejoindre Équipe produit sur Kaneo",
+      "Alice vous invite à rejoindre Équipe produit sur HypeHub",
     );
   });
 
@@ -30,7 +30,7 @@ describe("getInvitationEmailSubject", () => {
     );
 
     expect(subject).toBe(
-      "Alice hat dich eingeladen, Produkt auf Kaneo beizutreten",
+      "Alice hat dich eingeladen, Produkt auf HypeHub beizutreten",
     );
   });
 
@@ -46,7 +46,7 @@ describe("getInvitationEmailSubject", () => {
     );
 
     expect(subject).toBe(
-      "Alice convidou você para participar de Equipe produto no Kaneo",
+      "Alice convidou você para participar de Equipe produto no HypeHub",
     );
   });
 
@@ -62,13 +62,13 @@ describe("getInvitationEmailSubject", () => {
     );
 
     expect(subject).toBe(
-      "Alice さんが Kaneo の「プロダクト」にあなたを招待しました",
+      "Alice さんが HypeHub の「プロダクト」にあなたを招待しました",
     );
   });
 
   it("uses Traditional Chinese copy for zh-TW", () => {
     expect(getInvitationEmailSubject("zh-TW", "Alice", "產品團隊")).toBe(
-      "Alice 邀請你加入 Kaneo 上的 產品團隊",
+      "Alice 邀請你加入 HypeHub 上的 產品團隊",
     );
   });
 
@@ -83,6 +83,6 @@ describe("getInvitationEmailSubject", () => {
       workspaceName,
     );
 
-    expect(subject).toBe("Alice invited you to join Producto on Kaneo");
+    expect(subject).toBe("Alice invited you to join Producto on HypeHub");
   });
 });

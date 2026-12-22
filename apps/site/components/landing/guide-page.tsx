@@ -32,7 +32,7 @@ export function GuidePage({ data }: { data: Guide }) {
       <JsonLd data={faqJsonLd(data.faq)} />
       <JsonLd
         data={breadcrumbJsonLd([
-          { name: "Kaneo", path: "/" },
+          { name: "HypeHub", path: "/" },
           { name: "Guides", path: "/guides" },
           { name: data.question, path },
         ])}
@@ -47,7 +47,7 @@ export function GuidePage({ data }: { data: Guide }) {
           inLanguage: "en",
           mainEntityOfPage: `https://kaneo.app${path}`,
           author: { "@type": "Organization", name: "Kaneo" },
-          publisher: { "@type": "Organization", name: "Kaneo" },
+          publisher: { "@type": "Organization", name: "HypeHub" },
         }}
       />
       <Navbar />

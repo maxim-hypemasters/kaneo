@@ -81,7 +81,7 @@ describe("buildAskPrompt", () => {
     );
   });
 
-  it("leaves the thread out when Kaneo sends none", () => {
+  it("leaves the thread out when HypeHub sends none", () => {
     const { chat: _chat, ...withoutChat } = context;
     expect(
       buildAskPrompt(withoutChat, { messages, hasCode: true, nonce: NONCE }),

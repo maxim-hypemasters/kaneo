@@ -20,7 +20,7 @@ export function ManagedInstance() {
         <div className="min-w-0 max-w-2xl">
           <h2 className="font-medium text-base">Managed instance</h2>
           <p className="mt-1 text-muted-foreground text-sm">
-            Your own Kaneo, run by us
+            Your own HypeHub, run by us
           </p>
           <p className="mt-4 text-muted-foreground text-sm leading-relaxed">
             For teams that want an isolated instance without being the ones on

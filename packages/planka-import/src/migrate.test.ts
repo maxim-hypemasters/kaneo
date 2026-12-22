@@ -205,7 +205,7 @@ function twoFeaturesBundle(): BoardBundle {
 }
 
 describe("migrate (dry run)", () => {
-  it("reports counts without calling Kaneo", async () => {
+  it("reports counts without calling HypeHub", async () => {
     const calls: Call[] = [];
     const [report] = await migrate({
       planka: fakePlanka(bundleWith({})),
@@ -241,7 +241,7 @@ describe("migrate (dry run)", () => {
 });
 
 describe("migrate (write)", () => {
-  it("removes Kaneo's seeded columns before creating the PLANKA ones", async () => {
+  it("removes HypeHub's seeded columns before creating the PLANKA ones", async () => {
     const calls: Call[] = [];
     await migrate({
       planka: fakePlanka(bundleWith({})),
@@ -664,7 +664,7 @@ describe("migrate (write)", () => {
     expect(report?.relations).toBe(1);
   });
 
-  it("links the cards as related on a Kaneo server without features", async () => {
+  it("links the cards as related on a HypeHub server without features", async () => {
     const calls: Call[] = [];
     const [report] = await migrate({
       planka: fakePlanka(linkedBundle()),

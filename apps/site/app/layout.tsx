@@ -18,11 +18,11 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://kaneo.app"),
   title: {
     default: siteTitle,
-    template: "%s | Kaneo",
+    template: "%s | HypeHub",
   },
   description: siteDescription,
   keywords: [
-    "kaneo",
+    "HypeHub",
     "project management",
     "open source",
     "kanban",
@@ -30,14 +30,14 @@ export const metadata: Metadata = {
     "self-hosted",
     "team collaboration",
   ],
-  applicationName: "Kaneo",
+  applicationName: "HypeHub",
   alternates: {
     canonical: "/",
   },
   openGraph: {
     type: "website",
     url: "https://kaneo.app",
-    siteName: "Kaneo",
+    siteName: "HypeHub",
     title: siteTitle,
     description: siteDescription,
     images: [
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
         url: "/images/hero.png",
         width: 1200,
         height: 630,
-        alt: "Kaneo",
+        alt: "HypeHub",
       },
     ],
   },
@@ -65,15 +65,15 @@ export const metadata: Metadata = {
     apple: "/apple-touch-icon.png",
   },
   category: "productivity",
-  creator: "Kaneo",
-  publisher: "Kaneo",
+  creator: "HypeHub",
+  publisher: "HypeHub",
 };
 
 const jsonLd = [
   {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: "Kaneo",
+    name: "HypeHub",
     url: "https://kaneo.app",
     logo: "https://kaneo.app/logo-512.png",
     sameAs: ["https://github.com/usekaneo/kaneo"],
@@ -81,14 +81,14 @@ const jsonLd = [
   {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "Kaneo",
+    name: "HypeHub",
     url: "https://kaneo.app",
     inLanguage: "en",
   },
   {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name: "Kaneo",
+    name: "HypeHub",
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web, Linux, macOS, Windows",
     description: siteDescription,

@@ -323,14 +323,14 @@ describe("connectKaneo", () => {
     ]);
   });
 
-  it("reports a URL that does not serve the Kaneo API", async () => {
+  it("reports a URL that does not serve the HypeHub API", async () => {
     const fake = fakeFetch({
       "/api/workspace": ok("<!doctype html><html></html>"),
     });
 
     await expect(
       connectKaneo({ url: BASE, apiKey: API_KEY }, { fetch: fake.fetch }),
-    ).rejects.toThrow(`No Kaneo API answered at ${BASE}`);
+    ).rejects.toThrow(`No HypeHub API answered at ${BASE}`);
   });
 
   it("requires a URL and an API key", async () => {
@@ -512,7 +512,7 @@ describe("readProject", () => {
     expect(project.relations).toEqual([]);
     expect(project.warnings).toEqual([
       "Workspace members could not be read, so assignees and comment authors carry over by name only.",
-      "This Kaneo version does not expose task links, so they are not copied.",
+      "This HypeHub version does not expose task links, so they are not copied.",
     ]);
     expect(
       fake.paths().filter((path) => path.startsWith("/api/task-relation/")),
@@ -588,7 +588,7 @@ describe("readProject", () => {
     const project = await source.readProject("p1", { includeComments: true });
 
     expect(project.warnings).not.toContain(
-      "This Kaneo version does not expose task links, so they are not copied.",
+      "This HypeHub version does not expose task links, so they are not copied.",
     );
     expect(fake.paths()).toContain("/api/task-relation/t4");
     expect(project.relations).toContainEqual({
@@ -599,7 +599,7 @@ describe("readProject", () => {
   });
 });
 
-it("preserves connected Kaneo Feature and milestone hierarchy", async () => {
+it("preserves connected HypeHub Feature and milestone hierarchy", async () => {
   const feature = boardTask("t1", "to-do", { type: "feature" });
   const task = boardTask("t2", "to-do", {
     type: "bug",

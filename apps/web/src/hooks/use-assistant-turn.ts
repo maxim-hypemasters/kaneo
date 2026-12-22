@@ -6,6 +6,7 @@ import {
 } from "@/components/assistant/assistant-error-message";
 import type { AssistantStreamEvent } from "@/components/assistant/assistant-stream-event";
 import { parseAssistantStreamEvent } from "@/components/assistant/parse-assistant-stream-event";
+import type { AssistantMessageInput } from "@/fetchers/assistant/start-assistant-chat";
 import continueAssistantTurn from "@/fetchers/assistant/continue-assistant-turn";
 import type { AssistantChatDetail } from "@/fetchers/assistant/get-assistant-chat";
 import type { AssistantStatus } from "@/fetchers/assistant/get-assistant-status";
@@ -71,6 +72,9 @@ const STATUS_CODES: ReadonlySet<string> = new Set([
   "ASSISTANT_NOT_CONFIGURED",
   "ASSISTANT_KEY_UNREADABLE",
   "ASSISTANT_DISABLED",
+  "ASSISTANT_HELPER_OFFLINE",
+  "ASSISTANT_PROVIDER_CHANGED",
+  "ASSISTANT_PERSONAL_FAILED",
 ]);
 
 function browserTimeZone(): string | undefined {
@@ -94,10 +98,14 @@ const cancelFrame = (handle: number) =>
 function openTurn(
   workspaceId: string,
   request: AssistantTurnRequest,
+  provider: AssistantMessageInput["provider"],
   signal: AbortSignal,
 ): Promise<Response> {
   const timeZone = browserTimeZone();
-  const zone = timeZone ? { timeZone } : {};
+  const zone = {
+    ...(timeZone ? { timeZone } : {}),
+    ...(provider ? { provider } : {}),
+  };
   switch (request.kind) {
     case "start":
       return startAssistantChat(
@@ -128,7 +136,9 @@ function openTurn(
 export function useAssistantTurn({
   workspaceId,
   onChatCreated,
+  provider,
 }: {
+  provider?: AssistantMessageInput["provider"];
   workspaceId: string;
   onChatCreated?: (chatId: string) => void;
 }) {
@@ -316,7 +326,12 @@ export function useAssistantTurn({
       void (async () => {
         let response: Response;
         try {
-          response = await openTurn(workspaceId, request, controller.signal);
+          response = await openTurn(
+            workspaceId,
+            request,
+            provider,
+            controller.signal,
+          );
         } catch (error) {
           controllerRef.current = null;
           resolveAccepted(false);
@@ -405,7 +420,7 @@ export function useAssistantTurn({
 
       return accepted;
     },
-    [flushDraft, queryClient, resetDraft, workspaceId],
+    [flushDraft, queryClient, resetDraft, workspaceId, provider],
   );
 
   const start = useCallback(

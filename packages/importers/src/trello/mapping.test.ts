@@ -327,8 +327,8 @@ describe("mapBoard assignees and warnings", () => {
       undefined,
     ]);
     expect(project.warnings).toEqual([
-      "2 cards had more than one member. Kaneo keeps one assignee per task, so only the first member was kept.",
-      "Trello does not share members' email addresses, so assignees are matched to Kaneo members by full name.",
+      "2 cards had more than one member. HypeHub keeps one assignee per task, so only the first member was kept.",
+      "Trello does not share members' email addresses, so assignees are matched to HypeHub members by full name.",
     ]);
   });
 

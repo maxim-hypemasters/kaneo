@@ -88,21 +88,13 @@ describe("AssistantPanel", () => {
     );
   });
 
-  it("shows nothing while unknown, when turned off, or to members without a key", () => {
+  it("shows nothing while unknown or when turned off", () => {
     for (const setup of [
       () => {
         m.status = undefined;
       },
       () => {
         m.hasAssistant = false;
-      },
-      () => {
-        m.status = {
-          enabled: false,
-          reason: "not_configured",
-          model: null,
-          canManage: false,
-        };
       },
     ]) {
       m.hasAssistant = true;
@@ -112,6 +104,19 @@ describe("AssistantPanel", () => {
       expect(container).toBeEmptyDOMElement();
       cleanup();
     }
+  });
+
+  it("lets members connect their own subscription without a workspace key", () => {
+    m.status = {
+      enabled: false,
+      reason: "not_configured",
+      model: null,
+      canManage: false,
+    };
+    renderPanel();
+    expect(
+      screen.getByRole("link", { name: "workspace:assistant.setup.personal" }),
+    ).toHaveAttribute("href", "/dashboard/settings/account/ai-providers");
   });
 
   it("invites admins to set it up until they choose Not now", () => {

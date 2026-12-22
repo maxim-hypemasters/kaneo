@@ -56,7 +56,7 @@ export function describeError(error: AppError): Failure {
       return { message: error.message, hint: null };
     case "RateLimited":
       return {
-        message: "Too many requests to the Kaneo API.",
+        message: "Too many requests to the HypeHub API.",
         hint:
           error.retryAfterSeconds === null
             ? "Wait a moment and try again."
@@ -96,7 +96,7 @@ export function describeError(error: AppError): Failure {
       };
     case "DeviceClientRejected":
       return {
-        message: `${host(error.apiUrl)} does not allow browser sign-in from the Kaneo CLI (client ID ${error.clientId}).`,
+        message: `${host(error.apiUrl)} does not allow browser sign-in from the HypeHub CLI (client ID ${error.clientId}).`,
         hint: `Ask the server admin to add ${error.clientId} to DEVICE_AUTH_CLIENT_IDS, or use an API key with KANEO_API_KEY.`,
       };
     case "DeviceLoginDenied":

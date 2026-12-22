@@ -43,10 +43,10 @@ beforeAll(async () => {
   spec = (await response.json()) as Spec;
 });
 
-describe("Kaneo API OpenAPI spec", () => {
+describe("HypeHub API OpenAPI spec", () => {
   it("is a valid OpenAPI 3.1 document", () => {
     expect(spec.openapi).toBe("3.1.0");
-    expect(spec.info.title).toBe("Kaneo API");
+    expect(spec.info.title).toBe("HypeHub API");
   });
 
   it("requires bearer auth globally", () => {
@@ -238,7 +238,7 @@ describe("Kaneo API OpenAPI spec", () => {
     }
   });
 
-  it("documents Kaneo errors as ApiError JSON", () => {
+  it("documents HypeHub errors as ApiError JSON", () => {
     expect(spec.components.schemas.ApiError).toMatchObject({
       type: "object",
       required: ["message", "code"],
@@ -298,7 +298,7 @@ describe("Kaneo API OpenAPI spec", () => {
     expect(missing).toEqual([]);
   });
 
-  it("documents the API key rate limit on every operation that requires auth", () => {
+  it("documents the rate limit on protected operations that accept API keys", () => {
     expect(
       Object.keys(
         spec.components.responses.ApiKeyRateLimited?.headers ?? {},
@@ -319,13 +319,15 @@ describe("Kaneo API OpenAPI spec", () => {
       const isPublic =
         Array.isArray(operation.security) && operation.security.length === 0;
       if (isPublic) continue;
-      // Agent runners send a runner token, never an API key.
-      const runnerOnly =
+      // Runners and chat helpers use their own credentials and bypass API key middleware.
+      const tokenOnly =
         Array.isArray(operation.security) &&
         (operation.security as Array<Record<string, unknown>>).every((scheme) =>
-          Object.keys(scheme).every((name) => name === "runnerToken"),
+          Object.keys(scheme).every(
+            (name) => name === "runnerToken" || name === "chatHelper",
+          ),
         );
-      if (runnerOnly) {
+      if (tokenOnly) {
         expect(operation.responses["429"], path).toBeUndefined();
         continue;
       }

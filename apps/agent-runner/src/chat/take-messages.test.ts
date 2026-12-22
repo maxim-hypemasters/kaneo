@@ -40,7 +40,7 @@ describe("takeMessages", () => {
     expect(client.takeMessages).toHaveBeenCalledTimes(5);
   });
 
-  it("gives up at once when Kaneo refuses the take", async () => {
+  it("gives up at once when HypeHub refuses the take", async () => {
     const client = kaneo([new KaneoError(409, "{}")]);
     await expect(
       takeMessages(client, RUN, {

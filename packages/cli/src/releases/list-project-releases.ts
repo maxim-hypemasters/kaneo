@@ -15,7 +15,7 @@ export const listProjectReleases = Effect.fnUntraced(function* (project: {
     Effect.catchTag("NotFound", () =>
       Effect.fail(
         new InvalidArgument({
-          message: "This Kaneo server has no releases yet.",
+          message: "This HypeHub server has no releases yet.",
           hint: "Update the server, then try again.",
         }),
       ),

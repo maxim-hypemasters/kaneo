@@ -49,7 +49,7 @@ describe("createTranscriptBuffer", () => {
     ]);
   });
 
-  it("cuts bodies to Kaneo's limits", async () => {
+  it("cuts bodies to HypeHub's limits", async () => {
     vi.useFakeTimers();
     const { transcript, sent } = buffer();
     transcript.push(
@@ -134,7 +134,7 @@ describe("createTranscriptBuffer", () => {
     await flushed;
   });
 
-  it("stops for good when Kaneo refuses the attempt", async () => {
+  it("stops for good when HypeHub refuses the attempt", async () => {
     vi.useFakeTimers();
     for (const status of [401, 404, 409, 400]) {
       const { transcript, sent, log } = buffer(async () => {
@@ -144,7 +144,7 @@ describe("createTranscriptBuffer", () => {
       await transcript.flush();
       expect(transcript.stopped()).toBe(true);
       expect(log).toHaveBeenCalledWith(
-        expect.stringContaining(`Kaneo answered ${status}`),
+        expect.stringContaining(`HypeHub answered ${status}`),
       );
       transcript.push(tool("b"));
       await transcript.flush();
@@ -219,7 +219,7 @@ describe("createTranscriptBuffer", () => {
     expect(sent).toHaveLength(attempts);
   });
 
-  it("drops NUL characters, which Kaneo can't store, before redacting", async () => {
+  it("drops NUL characters, which HypeHub can't store, before redacting", async () => {
     vi.useFakeTimers();
     const { transcript, sent } = buffer(async (call) => {
       const batch = sent[call - 1]!;

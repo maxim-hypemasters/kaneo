@@ -30,7 +30,7 @@ export default function Page() {
     <>
       <JsonLd
         data={breadcrumbJsonLd([
-          { name: "Kaneo", path: "/" },
+          { name: "HypeHub", path: "/" },
           { name: "Blog", path: "/blog" },
         ])}
       />
@@ -38,10 +38,10 @@ export default function Page() {
         data={{
           "@context": "https://schema.org",
           "@type": "Blog",
-          name: "Kaneo blog",
+          name: "HypeHub blog",
           url: "https://kaneo.app/blog",
           inLanguage: "en",
-          publisher: { "@type": "Organization", name: "Kaneo" },
+          publisher: { "@type": "Organization", name: "HypeHub" },
           blogPost: posts.map((post) => ({
             "@type": "BlogPosting",
             headline: post.title,

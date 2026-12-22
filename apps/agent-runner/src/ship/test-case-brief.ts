@@ -42,7 +42,7 @@ export function testCaseBrief(
   const browser = options.chromiumPath
     ? ` A headless Chromium is at ${options.chromiumPath}; for a screenshot of a page: "${options.chromiumPath}" --headless --no-sandbox --window-size=1280,800 --screenshot=<file> <url>.`
     : "";
-  return `Kaneo test cases to check once the work is done. ${scopeSentence(testCases)}
+  return `HypeHub test cases to check once the work is done. ${scopeSentence(testCases)}
 
 ${testCases.cases.map(caseText).join("\n\n")}${unlisted > 0 ? `\n\n(${unlisted} more test cases aren't listed.)` : ""}
 

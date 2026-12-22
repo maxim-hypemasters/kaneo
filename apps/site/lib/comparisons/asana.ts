@@ -6,17 +6,17 @@ export const asana: Comparison = {
   category: "saas",
   title: "Open-source, self-hosted Asana alternative",
   description:
-    "Asana is not open source and cannot be self-hosted. Kaneo is an MIT-licensed Asana alternative you can self-host for free with unlimited users and SSO included.",
+    "Asana is not open source and cannot be self-hosted. HypeHub is an MIT-licensed Asana alternative you can self-host for free with unlimited users and SSO included.",
   summary: "No two-user free tier and no Enterprise gate on single sign-on.",
   heading: "The open-source Asana alternative",
   subheading:
-    "Asana's free plan now stops at two people, and single sign-on only arrives at the Enterprise tier. Kaneo is open source, self-hostable, and gives every team the whole product.",
+    "Asana's free plan now stops at two people, and single sign-on only arrives at the Enterprise tier. HypeHub is open source, self-hostable, and gives every team the whole product.",
   verdict:
-    "Asana is not open source and cannot be self-hosted. Kaneo is an open-source, MIT-licensed alternative to Asana that you can self-host for free with unlimited users. Asana is cloud-only, priced per user from $10.99 a month, and keeps SAML single sign-on for its Enterprise tier. Kaneo covers boards, backlog, Gantt and calendar views, custom fields, workflows, roles, and time tracking. Asana's portfolios, goals, and workload views remain outside Kaneo's scope.",
+    "Asana is not open source and cannot be self-hosted. HypeHub is an open-source, MIT-licensed alternative to Asana that you can self-host for free with unlimited users. Asana is cloud-only, priced per user from $10.99 a month, and keeps SAML single sign-on for its Enterprise tier. HypeHub covers boards, backlog, Gantt and calendar views, custom fields, workflows, roles, and time tracking. Asana's portfolios, goals, and workload views remain outside HypeHub's scope.",
   facts: {
     license: "MIT, versus a proprietary licence for Asana",
     hosting: "Self-host anywhere, or EU-hosted cloud. Asana is cloud only",
-    sso: "Free on every Kaneo build, Enterprise tier on Asana",
+    sso: "Free on every HypeHub build, Enterprise tier on Asana",
     pricing: "$0 self-hosted, cloud from $4 / month",
   },
   rows: [
@@ -40,29 +40,29 @@ export const asana: Comparison = {
   reasons: [
     {
       title: "The free tier is the whole product",
-      body: "Self-hosted Kaneo has no seat cap and no feature gates. Asana's Personal plan tops out at two users and holds back timeline, forms, and automations.",
+      body: "Self-hosted HypeHub has no seat cap and no feature gates. Asana's Personal plan tops out at two users and holds back timeline, forms, and automations.",
     },
     {
       title: "Single sign-on without a sales call",
-      body: "Connect Google, GitHub, Discord, or any OIDC provider on any Kaneo build. Asana puts SAML behind Enterprise, which is quote-only pricing.",
+      body: "Connect Google, GitHub, Discord, or any OIDC provider on any HypeHub build. Asana puts SAML behind Enterprise, which is quote-only pricing.",
     },
     {
       title: "Work, not work management",
-      body: "Kaneo brings boards, backlog, Gantt and calendar planning, custom fields, workflow rules, and time tracking together. Teams can organise tasks and schedules without setting up a portfolio reporting layer.",
+      body: "HypeHub brings boards, backlog, Gantt and calendar planning, custom fields, workflow rules, and time tracking together. Teams can organise tasks and schedules without setting up a portfolio reporting layer.",
     },
   ],
   honestNote:
-    "Asana is genuinely strong at cross-team coordination: portfolios, goals, workload balancing, and approval flows for a marketing or operations org. If a program manager needs to see fifty projects roll up into one status view, Asana does that and Kaneo does not.",
+    "Asana is genuinely strong at cross-team coordination: portfolios, goals, workload balancing, and approval flows for a marketing or operations org. If a program manager needs to see fifty projects roll up into one status view, Asana does that and HypeHub does not.",
   faq: [
     {
       question: "Is Asana open source?",
       answer:
-        "No. Asana is proprietary software under a commercial licence, sold only as a hosted service. Kaneo is an open-source alternative under the MIT license that you can run on your own server.",
+        "No. Asana is proprietary software under a commercial licence, sold only as a hosted service. HypeHub is an open-source alternative under the MIT license that you can run on your own server.",
     },
     {
       question: "Is there an open-source alternative to Asana?",
       answer:
-        "Yes. Kaneo is MIT licensed and free to self-host with unlimited users. Other open-source options include OpenProject, Plane, Taiga, and Leantime. None of them replicate Asana's portfolio and goals layer, which is usually the point of switching.",
+        "Yes. HypeHub is MIT licensed and free to self-host with unlimited users. Other open-source options include OpenProject, Plane, Taiga, and Leantime. None of them replicate Asana's portfolio and goals layer, which is usually the point of switching.",
     },
     {
       question: "Can Asana be self-hosted?",
@@ -75,15 +75,15 @@ export const asana: Comparison = {
         "Asana's Personal plan is limited to 2 users. Paid plans start at $10.99 per user a month billed annually for Starter and $24.99 for Advanced, with SAML SSO first appearing on Enterprise.",
     },
     {
-      question: "Does Kaneo have time tracking like Asana?",
+      question: "Does HypeHub have time tracking like Asana?",
       answer:
-        "Yes. Time entries are built into Kaneo tasks on every build, including the free self-hosted one. In Asana, time tracking is a paid-tier feature.",
+        "Yes. Time entries are built into HypeHub tasks on every build, including the free self-hosted one. In Asana, time tracking is a paid-tier feature.",
     },
   ],
   related: ["clickup", "monday", "jira", "notion"],
   verifiedOn: "2026-08-19",
   sources: [
     { label: "Asana pricing", href: "https://asana.com/pricing" },
-    { label: "Kaneo pricing", href: "/pricing" },
+    { label: "HypeHub pricing", href: "/pricing" },
   ],
 };

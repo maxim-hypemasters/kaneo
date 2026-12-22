@@ -9,11 +9,12 @@ const SUGGESTION_KEYS = [
 
 type EmptyChatProps = {
   model: string | null;
+  personal?: boolean;
   /** Puts a suggestion in the composer; it is not sent. */
   onSuggestion: (text: string) => void;
 };
 
-export function EmptyChat({ model, onSuggestion }: EmptyChatProps) {
+export function EmptyChat({ model, personal, onSuggestion }: EmptyChatProps) {
   const { t } = useTranslation();
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-4 px-4 py-8 text-center">
@@ -47,7 +48,9 @@ export function EmptyChat({ model, onSuggestion }: EmptyChatProps) {
       </ul>
       {model ? (
         <p className="max-w-md text-muted-foreground/80 text-xs">
-          {t("workspace:assistant.empty.disclosure", { model })}
+          {personal
+            ? t("workspace:assistant.empty.personal", { model })
+            : t("workspace:assistant.empty.disclosure", { model })}
         </p>
       ) : null}
     </div>

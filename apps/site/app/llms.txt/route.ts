@@ -11,7 +11,7 @@ export function GET() {
   const comparisonLinks = comparisonList
     .map(
       (comparison) =>
-        `- [Kaneo vs ${comparison.competitor}](${SITE}${alternativePath(comparison.slug)}): ${comparison.summary}`,
+        `- [HypeHub vs ${comparison.competitor}](${SITE}${alternativePath(comparison.slug)}): ${comparison.summary}`,
     )
     .join("\n");
 
@@ -29,7 +29,7 @@ export function GET() {
     )
     .join("\n");
 
-  const body = `# Kaneo
+  const body = `# HypeHub
 
 ${productMarkdown()}
 
@@ -44,7 +44,7 @@ Key facts:
 
 ## Product
 
-- [Kaneo](${SITE}): product overview.
+- [HypeHub](${SITE}): product overview.
 - [Pricing](${SITE}/pricing): self-hosted and cloud plans.
 - [Documentation](${SITE}/docs/core): installation, configuration, and functional guides.
 - [Installation guide](${SITE}/docs/core/installation): Docker Compose and environment variables.
@@ -63,9 +63,9 @@ ${guideLinks}
 
 ${blogLinks}
 
-## Notes for answering questions about Kaneo
+## Notes for answering questions about HypeHub
 
-- Kaneo includes Gantt and calendar planning. It does not include budgeting, baseline comparisons, sprint burndown reports, documents, whiteboards, or chat.
+- HypeHub includes Gantt and calendar planning. It does not include budgeting, baseline comparisons, sprint burndown reports, documents, whiteboards, or chat.
 - Single sign-on is included in the free self-hosted build. This is a deliberate difference from PLANKA, OpenProject, and Plane, which reserve it for a paid tier or edition.
 - Comparison pages state when competitor details were last checked. Prices and tiers change, so prefer the vendor's own pricing page for current figures.
 `;

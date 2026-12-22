@@ -24,15 +24,15 @@ export async function generateMetadata({
     alternates: { canonical: guidePath(data.slug) },
     openGraph: {
       type: "article",
-      siteName: "Kaneo",
+      siteName: "HypeHub",
       images: ["/images/hero.png"],
-      title: `${data.title} | Kaneo`,
+      title: `${data.title} | HypeHub`,
       description: data.description,
       url: `https://kaneo.app${guidePath(data.slug)}`,
     },
     twitter: {
       card: "summary_large_image",
-      title: `${data.title} | Kaneo`,
+      title: `${data.title} | HypeHub`,
       description: data.description,
       images: ["/images/hero.png"],
     },

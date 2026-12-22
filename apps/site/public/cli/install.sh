@@ -79,13 +79,13 @@ detect_platform() {
     MINGW* | MSYS* | CYGWIN* | Windows_NT)
       fail "This script does not run on Windows. Open PowerShell and run: irm https://kaneo.app/cli/install.ps1 | iex"
       ;;
-    *) fail "Unsupported operating system: $kernel. The Kaneo CLI is available for macOS, Linux and Windows." ;;
+    *) fail "Unsupported operating system: $kernel. The HypeHub CLI is available for macOS, Linux and Windows." ;;
   esac
 
   case $machine in
     x86_64 | amd64 | x64) arch=x64 ;;
     arm64 | aarch64) arch=arm64 ;;
-    *) fail "Unsupported CPU architecture: $machine. The Kaneo CLI is available for x64 and arm64." ;;
+    *) fail "Unsupported CPU architecture: $machine. The HypeHub CLI is available for x64 and arm64." ;;
   esac
 
   if [ "$os" = darwin ] && [ "$arch" = x64 ]; then
@@ -199,7 +199,7 @@ resolve_version() {
     fail "KANEO_VERSION is required when KANEO_DOWNLOAD_URL is set, for example KANEO_VERSION=0.1.0."
   fi
 
-  say "${dim}Looking up the latest Kaneo CLI release...${reset}"
+  say "${dim}Looking up the latest HypeHub CLI release...${reset}"
   releases_file="$tmp_dir/releases.json"
   page=1
   while [ "$page" -le 3 ]; do
@@ -216,7 +216,7 @@ resolve_version() {
     page=$((page + 1))
   done
 
-  fail "No Kaneo CLI release found on GitHub. See https://github.com/usekaneo/kaneo/releases or set KANEO_VERSION."
+  fail "No HypeHub CLI release found on GitHub. See https://github.com/usekaneo/kaneo/releases or set KANEO_VERSION."
 }
 
 prepare_install_dir() {
@@ -275,13 +275,13 @@ install_binary() {
   download "$sums_url" "$sums_file"
   case $? in
     0) ;;
-    2) fail "Kaneo CLI $version was not found: $sums_url does not exist. Check the version at https://github.com/usekaneo/kaneo/releases." ;;
+    2) fail "HypeHub CLI $version was not found: $sums_url does not exist. Check the version at https://github.com/usekaneo/kaneo/releases." ;;
     *) fail "Could not download $sums_url${download_error:+ ($download_error)}. Check your internet connection and try again." ;;
   esac
 
   expected=$(awk -v name="$asset" '$2 == name || $2 == "*" name { print tolower($1); exit }' "$sums_file")
   if [ -z "$expected" ]; then
-    fail "Kaneo CLI $version has no build named $asset. Check https://github.com/usekaneo/kaneo/releases for the files it provides."
+    fail "HypeHub CLI $version has no build named $asset. Check https://github.com/usekaneo/kaneo/releases for the files it provides."
   fi
   case $expected in
     *[!0-9a-f]*) fail "SHA256SUMS has an invalid checksum for $asset." ;;
@@ -299,7 +299,7 @@ install_binary() {
   download "$asset_url" "$staged"
   case $? in
     0) ;;
-    2) fail "Kaneo CLI $version is missing the $asset file: $asset_url was not found." ;;
+    2) fail "HypeHub CLI $version is missing the $asset file: $asset_url was not found." ;;
     *) fail "Could not download $asset_url${download_error:+ ($download_error)}. Check your internet connection and try again." ;;
   esac
 

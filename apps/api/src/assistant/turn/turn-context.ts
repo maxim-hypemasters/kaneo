@@ -14,10 +14,8 @@ import { releaseChatLease, renewChatLease } from "../chats/chat-lease";
 import { READ_TIMEOUT_MS } from "../constants";
 import { assistantError } from "../errors";
 import { createProposeWrite } from "../proposals/propose-write";
-import {
-  type ReadyAssistantConfig,
-  requireReadyConfig,
-} from "../settings/load-assistant-config";
+import { resolveTurnConfig, type TurnConfig } from "../personal/resolve";
+import type { AssistantMessageInput } from "../schema";
 import {
   type AssistantTools,
   createAssistantTools,
@@ -37,7 +35,7 @@ export type AssistantContext = Context<{
 export type TurnSetup = {
   workspace: { id: string; name: string; slug: string };
   user: { id: string; name: string };
-  config: ReadyAssistantConfig;
+  config: TurnConfig;
   tools: AssistantTools;
   /** The tools' read-only client, which write proposals read through. */
   readClient: ToolClient;
@@ -47,14 +45,17 @@ const TURN_RETRY_AFTER_SECONDS = 5;
 
 /**
  * The checks every turn passes before anything is written, in order: a
- * usable key (409), then the user's daily allowance (429). Then the tools,
+ * usable provider (409), then the user's daily allowance (429). Then the tools,
  * which act as the caller over loopback HTTP, read-only and pinned to this
  * workspace.
  */
-export async function prepareTurn(c: AssistantContext): Promise<TurnSetup> {
+export async function prepareTurn(
+  c: AssistantContext,
+  provider?: AssistantMessageInput["provider"],
+): Promise<TurnSetup> {
   const workspaceId = c.get("workspaceId");
   const userId = c.get("userId");
-  const config = await requireReadyConfig(workspaceId);
+  const config = await resolveTurnConfig(workspaceId, userId, provider);
   await checkDailyAllowance(workspaceId, userId);
 
   const token = c.get("session")?.token;

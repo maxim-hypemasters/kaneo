@@ -36,7 +36,7 @@ const releaseIdSchema = z.string().nullable().openapi({
 
 const createdBySchema = z.string().nullable().openapi({
   description:
-    "The user who created the task. Null for work created by integrations or before Kaneo recorded it.",
+    "The user who created the task. Null for work created by integrations or before HypeHub recorded it.",
 });
 
 const taskBaseSchema = z

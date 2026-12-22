@@ -115,7 +115,7 @@ const STARTED_DRAFT = {
   isCrossRepository: false,
   headRepositoryOwner: { login: "acme" },
   isDraft: true,
-  body: `Work on [HUB-7](http://kaneo/task/t1) started from Kaneo; no changes yet.\n\n${START_MARKER}`,
+  body: `Work on [HUB-7](http://kaneo/task/t1) started from HypeHub; no changes yet.\n\n${START_MARKER}`,
 };
 
 describe("runShip", () => {
@@ -564,7 +564,7 @@ echo '{"type":"result","exit_code":0,"text":"Nothing to do."}'`,
     );
     expect(body).toMatch(/^Fixed it\./);
     expect(body).not.toContain(START_MARKER);
-    expect(body).not.toContain("started from Kaneo");
+    expect(body).not.toContain("started from HypeHub");
     expect(eventMessages(ctx)).toContain(
       "Marking the pull request ready for review",
     );
@@ -593,7 +593,7 @@ echo '{"type":"result","exit_code":0,"text":"Nothing to do."}'`,
     );
     expect(body.startsWith(`${note}\n\n---\n\nFixed it.`)).toBe(true);
     expect(body).not.toContain(START_MARKER);
-    expect(body).not.toContain("started from Kaneo");
+    expect(body).not.toContain("started from HypeHub");
   });
 
   it("leaves a draft pull request a person opened as it is", async () => {
@@ -689,7 +689,7 @@ ${finalAnswer(`Fixed the login form.\n\n\`\`\`kaneo-test-results\n${JSON.stringi
 
     expect(called(ctx, "fail")).toBeUndefined();
     const summary =
-      "Fixed the login form.\n\nTest cases: 1 passed (1 after a fix). Each one's report is on the test case in Kaneo.";
+      "Fixed the login form.\n\nTest cases: 1 passed (1 after a fix). Each one's report is on the test case in HypeHub.";
     expect(ctx.kaneo.calls.filter(([name]) => name !== "events")).toEqual([
       [
         "testCaseReport",

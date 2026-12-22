@@ -55,11 +55,11 @@ Only approvers can change approved time off, and after its first day, only they 
 
 ## Approve or decline
 
-Open **Approvals**. The tab shows how many time-off requests and [holiday calendar changes](#holiday-calendar-changes) are waiting. Requests are listed oldest first, with the member, the dates, the number of working days, the type, and the note. A request that would take the person past their allowance for its type gets a badge for each year it goes over, such as **2 days over the 2026 allowance**. The badge counts the person's approved time off of that type, not their other pending requests. Choose **Approve** or **Decline**. Kaneo doesn't record a reason, so tell the person directly if they need one.
+Open **Approvals**. The tab shows how many time-off requests and [holiday calendar changes](#holiday-calendar-changes) are waiting. Requests are listed oldest first, with the member, the dates, the number of working days, the type, and the note. A request that would take the person past their allowance for its type gets a badge for each year it goes over, such as **2 days over the 2026 allowance**. The badge counts the person's approved time off of that type, not their other pending requests. Choose **Approve** or **Decline**. HypeHub doesn't record a reason, so tell the person directly if they need one.
 
 Approvers can approve or decline their own requests. To change a request before deciding it, select its bar in **Team** and choose **Edit**.
 
-If the request was edited after you last saw it, Kaneo doesn't decide it and says **This request changed since you opened it. Review it again before deciding.** The list then shows the current version. If someone else already decided or cancelled it, Kaneo says **This request was already decided or cancelled.** instead.
+If the request was edited after you last saw it, HypeHub doesn't decide it and says **This request changed since you opened it. Review it again before deciding.** The list then shows the current version. If someone else already decided or cancelled it, HypeHub says **This request was already decided or cancelled.** instead.
 
 Approving time off over work that already starts or is due on those days is allowed. The work keeps its dates, and [Gantt](/core/functional/calendar-and-gantt#time-off-and-public-holidays) marks the conflict.
 
@@ -72,7 +72,7 @@ Members' changes to their [public holiday calendar](#change-your-calendar) are l
 
 The member is notified either way, unless they decided it themselves. Approvers' own changes apply at once, but one they sent before their role could approve still waits here, and they can decide it.
 
-If the member changed the request after you opened it, Kaneo doesn't decide it and says **This request changed since you opened it. Review it again before deciding.** If it was already decided or withdrawn, Kaneo says **This request was already decided or cancelled.** If an upgrade removed the calendar they asked for from the holiday data, approving says **That holiday calendar is no longer available. Decline the request instead.**
+If the member changed the request after you opened it, HypeHub doesn't decide it and says **This request changed since you opened it. Review it again before deciding.** If it was already decided or withdrawn, HypeHub says **This request was already decided or cancelled.** If an upgrade removed the calendar they asked for from the holiday data, approving says **That holiday calendar is no longer available. Decline the request instead.**
 
 ### Record time off for someone else
 
@@ -134,7 +134,7 @@ A calendar has no start date. It applies to every year, so changing it also chan
 
 Other members see your holidays as **Away**, like your approved time off. They never see a holiday's name, your country, or your region, or that you asked to change your calendar. You and approvers see the names. Names follow your language when the holiday data has a translation, and otherwise use the country's own language.
 
-Holiday data comes from [date-holidays](https://github.com/commenthol/date-holidays) (ISC license; holiday data CC BY-SA 4.0). It ships with Kaneo, so nothing is fetched online. Upgrading Kaneo may update it, which can change members' holidays, past years included, and marks the plans that include members with a calendar outdated.
+Holiday data comes from [date-holidays](https://github.com/commenthol/date-holidays) (ISC license; holiday data CC BY-SA 4.0). It ships with HypeHub, so nothing is fetched online. Upgrading HypeHub may update it, which can change members' holidays, past years included, and marks the plans that include members with a calendar outdated.
 
 ### Change your calendar
 
@@ -166,7 +166,7 @@ The reminder goes away once you choose a calendar, **No calendar** included, or 
 
 A Task or Bug can't start or be due on a day its assignee is away: approved time off of any type, or a public holiday of their calendar. Work may still span such days. Pending requests never block, so they stay private.
 
-- Kaneo checks only the dates a change moves, or both dates when the work goes to someone else. Time off approved over existing work never blocks an unrelated edit.
+- HypeHub checks only the dates a change moves, or both dates when the work goes to someone else. Time off approved over existing work never blocks an unrelated edit.
 - Planned work moved in Gantt is laid out around its planned assignee's days away instead, as Apply does.
 - The rule applies wherever dates or assignees change: task properties, a card's right-click menu, the bulk bar, Gantt, the API, the CLI, and MCP. Creating, duplicating, or importing work, and moving it to another project, don't check it. Applying a plan doesn't need to: the planner already skips those days.
 - A refused change returns 409 `TASK_ASSIGNEE_AWAY`. Its message names the dates, never the type of time off or a holiday's name. A bulk change saves nothing and lists each task in `issues`, with the path `tasks.<id>`.
@@ -300,12 +300,12 @@ A balance has one entry per type under `types`, each with `allowanceDays`, `allo
 ## Limits
 
 - Time off and public holidays are whole days. There are no half days.
-- Kaneo has no accrual or carry-over.
+- HypeHub has no accrual or carry-over.
 - A holiday calendar has only the public holidays of a country or one of its regions. Request other days off, such as bank holidays, as **Public holiday** time off.
 - In the app, approvers can't change another member's holiday calendar. Use the API or MCP.
 - The workspace has one setup deadline for everyone. To give someone more time, an approver can set their calendar for them or approve their change.
 - A calendar change waiting for approval has no effective date. Once approved, it applies to every year, past ones included.
 - The server's "today" is the UTC date. It decides which years you can request, whether the person away can still cancel approved time off, whether time off has ended for the teammate notice, and whether the setup deadline has passed. Away badges use your device's date, so near midnight the two can differ by a day.
-- Someone whose role can see project plans but not time off may still notice the gaps that time off leaves in a schedule. A task date that Kaneo refuses also tells them the assignee is away that day, though never why.
+- Someone whose role can see project plans but not time off may still notice the gaps that time off leaves in a schedule. A task date that HypeHub refuses also tells them the assignee is away that day, though never why.
 - An approver who loses **Approve time off** keeps the request notifications they already received. Those name only who asked and for which days, or, for a holiday calendar change, only who asked.
 - Work calendars (`/api/work-calendar`, under **Planning** in the endpoint reference) are separate from time off. Their unavailable times need no approval, don't count against an allowance, and only affect project-wide plans made through the API.

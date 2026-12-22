@@ -6,17 +6,17 @@ export const planka: Comparison = {
   category: "open-source",
   title: "PLANKA alternative with SSO included",
   description:
-    "Kaneo is an MIT-licensed PLANKA alternative with SSO on every self-hosted build, built-in export, and an importer that moves your PLANKA boards over.",
+    "HypeHub is an MIT-licensed PLANKA alternative with SSO on every self-hosted build, built-in export, and an importer that moves your PLANKA boards over.",
   summary: "MIT licensed, with OIDC single sign-on free and a PLANKA importer.",
   heading: "The PLANKA alternative with SSO included",
   subheading:
-    "PLANKA 2.2 moved SSO into its paid Pro tier, and self-hosters who signed in with OIDC woke up to deactivated accounts. Kaneo is MIT-licensed, self-hostable, and ships SSO to everyone at no cost.",
+    "PLANKA 2.2 moved SSO into its paid Pro tier, and self-hosters who signed in with OIDC woke up to deactivated accounts. HypeHub is MIT-licensed, self-hostable, and ships SSO to everyone at no cost.",
   verdict:
-    "Kaneo is an MIT-licensed alternative to PLANKA that keeps OIDC single sign-on free on the self-hosted build. It has an importer that reads boards, lists, cards, labels, assignees, checklists, and comments straight from the PLANKA API, since PLANKA has no export of its own.",
+    "HypeHub is an MIT-licensed alternative to PLANKA that keeps OIDC single sign-on free on the self-hosted build. It has an importer that reads boards, lists, cards, labels, assignees, checklists, and comments straight from the PLANKA API, since PLANKA has no export of its own.",
   facts: {
     license: "MIT, versus PLANKA's source-available Fair Use licence",
-    hosting: "Both self-host. Kaneo also offers an EU-hosted cloud",
-    sso: "Free on Kaneo, Pro tier on PLANKA since 2.2",
+    hosting: "Both self-host. HypeHub also offers an EU-hosted cloud",
+    sso: "Free on HypeHub, Pro tier on PLANKA since 2.2",
     pricing: "$0 self-hosted, cloud from $4 / month",
   },
   rows: [
@@ -36,20 +36,20 @@ export const planka: Comparison = {
     },
     {
       title: "Genuinely MIT",
-      body: "Kaneo is MIT end to end, with no Pro-only files carved out of the repository. You can fork it, run it, and change it without checking which licence a given file falls under.",
+      body: "HypeHub is MIT end to end, with no Pro-only files carved out of the repository. You can fork it, run it, and change it without checking which licence a given file falls under.",
     },
     {
       title: "Your data stays portable",
-      body: "Every project exports to JSON from the UI, and the whole API is public and documented. Getting out of Kaneo is as easy as getting in, which is rather the point.",
+      body: "Every project exports to JSON from the UI, and the whole API is public and documented. Getting out of HypeHub is as easy as getting in, which is rather the point.",
     },
   ],
   migration: {
-    body: "PLANKA has no export feature, so we wrote an importer that reads your boards straight from its API and recreates them in Kaneo: lists, cards, labels, assignees, checklists, and comments. Run it from the Kaneo app, or use the command line importer when PLANKA sits on a private network.",
+    body: "PLANKA has no export feature, so we wrote an importer that reads your boards straight from its API and recreates them in HypeHub: lists, cards, labels, assignees, checklists, and comments. Run it from the HypeHub app, or use the command line importer when PLANKA sits on a private network.",
     href: "https://kaneo.app/docs/core/migrations/from-planka",
     linkText: "Read the migration guide",
   },
   honestNote:
-    "PLANKA is a good piece of software with a real team behind it, and paid tiers are a legitimate way to fund open-source work. If you're happy on the Community edition with password logins, or SSO is worth the Pro licence to you, there's no reason to move. Kaneo is for teams that need SSO and don't want it behind a paywall.",
+    "PLANKA is a good piece of software with a real team behind it, and paid tiers are a legitimate way to fund open-source work. If you're happy on the Community edition with password logins, or SSO is worth the Pro licence to you, there's no reason to move. HypeHub is for teams that need SSO and don't want it behind a paywall.",
   faq: [
     {
       question: "Why did PLANKA move SSO behind a paid tier?",
@@ -57,19 +57,19 @@ export const planka: Comparison = {
         "PLANKA 2.2 reorganised its editions and put OIDC single sign-on in the paid Pro tier. Self-hosters who had been signing in with OIDC found those accounts deactivated after upgrading. It is a legitimate way to fund the project, but it changes what the free build can do.",
     },
     {
-      question: "How do I migrate from PLANKA to Kaneo?",
+      question: "How do I migrate from PLANKA to HypeHub?",
       answer:
-        "In Settings, open Workspace, then Import, choose PLANKA, and connect with your PLANKA URL and an API key. Kaneo recreates lists, cards, labels, assignees, checklists, and comments. If Kaneo cannot reach your PLANKA server, use the @kaneo/planka-import command line tool, which runs on your own machine and has a dry-run mode.",
+        "In Settings, open Workspace, then Import, choose PLANKA, and connect with your PLANKA URL and an API key. HypeHub recreates lists, cards, labels, assignees, checklists, and comments. If HypeHub cannot reach your PLANKA server, use the @kaneo/planka-import command line tool, which runs on your own machine and has a dry-run mode.",
     },
     {
-      question: "Is Kaneo's licence really MIT?",
+      question: "Is HypeHub's licence really MIT?",
       answer:
         "Yes, the whole repository is MIT with no source-available carve-outs and no separate enterprise directory. You can fork it, modify it, and run it commercially without checking which licence covers a given file.",
     },
     {
-      question: "Does Kaneo have PLANKA's card features?",
+      question: "Does HypeHub have PLANKA's card features?",
       answer:
-        "Kaneo has boards, lists as workflow columns, labels, assignees, due dates, priorities, comments, attachments, task relations, and time tracking, plus backlog planning that PLANKA does not have. Some PLANKA card details, such as its stopwatch UI, work differently.",
+        "HypeHub has boards, lists as workflow columns, labels, assignees, due dates, priorities, comments, attachments, task relations, and time tracking, plus backlog planning that PLANKA does not have. Some PLANKA card details, such as its stopwatch UI, work differently.",
     },
   ],
   related: ["trello", "wekan", "kanboard", "vikunja"],
@@ -77,7 +77,7 @@ export const planka: Comparison = {
   sources: [
     { label: "PLANKA pricing", href: "https://planka.app/pricing" },
     {
-      label: "Kaneo migration guide",
+      label: "HypeHub migration guide",
       href: "/docs/core/migrations/from-planka",
     },
   ],

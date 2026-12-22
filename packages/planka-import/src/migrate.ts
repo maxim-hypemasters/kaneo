@@ -186,7 +186,7 @@ async function migrateBoard(context: {
   for (const column of columns) {
     if (column.renamedFrom) {
       report.warnings.push(
-        `List "${column.renamedFrom}" was imported as column "${column.name}" to avoid a naming conflict in Kaneo.`,
+        `List "${column.renamedFrom}" was imported as column "${column.name}" to avoid a naming conflict in HypeHub.`,
       );
     }
   }
@@ -400,7 +400,7 @@ async function migrateBoard(context: {
   }
   if (notAWorkspaceMember > 0) {
     report.warnings.push(
-      `${notAWorkspaceMember} card assignment(s) were skipped because no member of this Kaneo workspace has a matching email. Invite those people to the workspace first, then re-run.`,
+      `${notAWorkspaceMember} card assignment(s) were skipped because no member of this HypeHub workspace has a matching email. Invite those people to the workspace first, then re-run.`,
     );
   }
 }
