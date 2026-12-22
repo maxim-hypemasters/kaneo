@@ -21,16 +21,16 @@ describe("testResultsLine", () => {
         result("d", "blocked"),
       ]),
     ).toBe(
-      "Test cases: 2 passed (1 after a fix), 1 failed, 1 blocked. Each one's report is on the test case in Kaneo.",
+      "Test cases: 2 passed (1 after a fix), 1 failed, 1 blocked. Each one's report is on the test case in HypeHub.",
     );
   });
 
   it("leaves out what didn't happen", () => {
     expect(testResultsLine([result("a", "passed")])).toBe(
-      "Test cases: 1 passed. Each one's report is on the test case in Kaneo.",
+      "Test cases: 1 passed. Each one's report is on the test case in HypeHub.",
     );
     expect(testResultsLine([result("a", "failed", "failed")])).toBe(
-      "Test cases: 1 failed. Each one's report is on the test case in Kaneo.",
+      "Test cases: 1 failed. Each one's report is on the test case in HypeHub.",
     );
   });
 });

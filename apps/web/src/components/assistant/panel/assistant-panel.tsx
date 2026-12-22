@@ -1,3 +1,5 @@
+import { Link } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { useAssistantStatus } from "@/hooks/queries/assistant/use-assistant-status";
 import useGetConfig from "@/hooks/queries/config/use-get-config";
 import useActiveWorkspace from "@/hooks/queries/workspace/use-active-workspace";
@@ -11,16 +13,13 @@ type AssistantPanelProps = {
   onSelectChat: (chatId: string | null, options?: SelectChatOptions) => void;
 };
 
-/**
- * The assistant on Home. Members see it once an admin has connected a key;
- * admins see a setup card until then. Nothing shows when the instance turned
- * the assistant off, or while its availability is unknown.
- */
+// Keep history accessible when a member's helper goes offline.
 export function AssistantPanel({
   workspaceId,
   chatId,
   onSelectChat,
 }: AssistantPanelProps) {
+  const { t } = useTranslation();
   const { data: config } = useGetConfig();
   const { data: workspace } = useActiveWorkspace();
   const hasAssistant = config?.hasAssistant === true;
@@ -30,13 +29,20 @@ export function AssistantPanel({
 
   if (!hasAssistant || !status) return null;
 
-  if (!status.enabled) {
+  if (!status.enabled && !status.personal) {
     return status.canManage ? (
       <AssistantSetupCard
         workspaceId={workspaceId}
         unreadable={status.reason === "key_unreadable"}
       />
-    ) : null;
+    ) : (
+      <Link
+        className="text-muted-foreground text-sm hover:underline"
+        to="/dashboard/settings/account/ai-providers"
+      >
+        {t("workspace:assistant.setup.personal")}
+      </Link>
+    );
   }
 
   return (
@@ -46,6 +52,18 @@ export function AssistantPanel({
       workspaceSlug={workspace?.slug ?? undefined}
       chatId={chatId}
       model={status.model}
+      personal={status.personal}
+      providerLink={
+        <Link
+          className="truncate text-muted-foreground text-xs hover:underline"
+          to="/dashboard/settings/account/ai-providers"
+          title={t("settings:personalAssistant.title")}
+        >
+          {status.personal
+            ? status.model
+            : t("settings:personalAssistant.workspace")}
+        </Link>
+      }
       warning={
         status.reason === "key_rejected" || status.reason === "out_of_credits"
           ? status.reason

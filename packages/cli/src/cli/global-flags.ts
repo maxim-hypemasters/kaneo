@@ -30,7 +30,7 @@ export const TokenFlag = GlobalFlag.Setting("token")({
 
 export const ApiUrlFlag = GlobalFlag.Setting("api-url")({
   flag: Flag.String("api-url").pipe(
-    Flag.withDescription("Kaneo server URL (or KANEO_API_URL)"),
+    Flag.withDescription("HypeHub server URL (or KANEO_API_URL)"),
     Flag.optional,
   ),
 });

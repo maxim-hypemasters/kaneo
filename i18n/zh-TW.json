@@ -1,6 +1,6 @@
 {
 	"common": {
-		"appName": "Kaneo",
+		"appName": "HypeHub",
 		"actions": {
 			"cancel": "取消",
 			"close": "關閉",
@@ -96,7 +96,7 @@
 				"errorToast": "無法建立專案"
 			},
 			"createWorkspace": {
-				"breadcrumbKaneo": "KANEO",
+				"breadcrumbKaneo": "HypeHub",
 				"title": "建立新工作區",
 				"description": "輸入工作區名稱即可建立新工作區。",
 				"namePlaceholder": "工作區名稱",
@@ -321,7 +321,7 @@
 				"unable_to_get_user_info": "Google didn't return an account this instance accepts. If sign-in is limited to company accounts, choose one from an allowed domain."
 			},
 			"instanceStatusError": "無法連線到伺服器，請稍後再試。",
-			"heading": "登入 Kaneo",
+			"heading": "登入 HypeHub",
 			"submitPassword": "登入",
 			"invitation": {
 				"title": "{{inviterName}} 邀請你加入 {{workspaceName}}",
@@ -329,7 +329,7 @@
 				"description": "請使用收到邀請的電子郵件登入。登入後你會立即加入該工作區。"
 			},
 			"footer": {
-				"newHere": "第一次使用 Kaneo？",
+				"newHere": "第一次使用 HypeHub？",
 				"createAccount": "建立帳號",
 				"inviteOnly": "此處僅限受邀者建立帳號。請向管理員索取邀請。",
 				"providerSignUp": "新使用者？使用上方任一服務登入即可建立帳號。",
@@ -384,7 +384,7 @@
 			"toggleMessage": "已經有帳號了？",
 			"toggleLink": "登入",
 			"instanceStatusError": "無法連線到伺服器，請稍後再試。",
-			"instanceAdminTitle": "設定你的 Kaneo 執行個體",
+			"instanceAdminTitle": "設定你的 HypeHub 執行個體",
 			"instanceAdminSubtitle": "此帳號將成為擁有完整權限的執行個體管理員。",
 			"heading": "建立你的帳號",
 			"submitPassword": "建立帳號",
@@ -436,7 +436,7 @@
 				"acceptFailed": "無法接受邀請",
 				"acceptSuccess": "已接受邀請！歡迎加入團隊。"
 			},
-			"description": "{{inviterName}} 邀請你加入 Kaneo 上的這個工作區。",
+			"description": "{{inviterName}} 邀請你加入 HypeHub 上的這個工作區。",
 			"invitedBy": "邀請人",
 			"sentTo": "寄送至",
 			"signedInAs": "目前登入帳號",
@@ -444,7 +444,7 @@
 			"notNow": "暫時不要",
 			"join": "加入工作區",
 			"switchAccount": "切換帳號",
-			"goToKaneo": "前往 Kaneo",
+			"goToKaneo": "前往 HypeHub",
 			"mismatch": {
 				"title": "目前登入的電子郵件不同",
 				"description": "此邀請寄送至 {{invitedEmail}}，但你目前以 {{email}} 登入。"
@@ -463,7 +463,7 @@
 			}
 		},
 		"onboarding": {
-			"pageTitle": "歡迎使用 Kaneo",
+			"pageTitle": "歡迎使用 HypeHub",
 			"workspaceName": "工作區名稱",
 			"workspaceNamePlaceholder": "例如：Acme Inc、我的團隊",
 			"toast": {
@@ -507,7 +507,7 @@
 				"details": {},
 				"invite": {
 					"title": "邀請你的團隊",
-					"description": "大家都在的時候，Kaneo 最好用。打開側邊欄中的 **成員**，透過電子郵件邀請成員。"
+					"description": "大家都在的時候，HypeHub 最好用。打開側邊欄中的 **成員**，透過電子郵件邀請成員。"
 				},
 				"integrations": {
 					"title": "連接 GitHub、GitLab 或 Gitea",
@@ -637,7 +637,7 @@
 		"device": {
 			"connect": {
 				"title": "連結裝置",
-				"description": "輸入終端機或應用程式中顯示的代碼，將其連結到你的 Kaneo 帳號。",
+				"description": "輸入終端機或應用程式中顯示的代碼，將其連結到你的 HypeHub 帳號。",
 				"label": "裝置代碼",
 				"submit": "繼續",
 				"noCode": "還沒有代碼？請先從應用程式開始登入。",
@@ -742,7 +742,7 @@
 		"notificationsPage": {
 			"pageTitle": "通知",
 			"title": "通知",
-			"subtitle": "Kaneo 會通知你哪些事，以及透過哪些管道通知你。",
+			"subtitle": "HypeHub 會通知你哪些事，以及透過哪些管道通知你。",
 			"statusConnected": "已連線",
 			"statusPaused": "已暫停",
 			"emailTitle": "電子郵件",
@@ -772,10 +772,10 @@
 			"webhookDescription": "以 JSON 格式將每則通知傳送到你自己的端點。",
 			"endpointUrl": "端點 URL",
 			"signingSecret": "簽章密鑰",
-			"webhookUrlPlaceholder": "https://example.com/webhooks/kaneo",
+			"webhookUrlPlaceholder": "https://example.com/webhooks/hypehub",
 			"webhookSecretPlaceholder": "共用密鑰（選填）",
 			"webhookSecretHintConfigured": "已設定簽章密鑰（{{masked}}）。輸入新的密鑰即可取代。",
-			"webhookSecretHintOptional": "設定密鑰後，Kaneo 會為請求內容簽章。",
+			"webhookSecretHintOptional": "設定密鑰後，HypeHub 會為請求內容簽章。",
 			"connectWebhook": "連接 Webhook",
 			"eventPreferencesTitle": "通知我以下事項",
 			"eventPreferencesDescription": "你自己的留言、提及與狀態變更不會通知你。",
@@ -813,7 +813,7 @@
 			"toastRuleRemovedGeneric": "工作區通知規則已移除",
 			"channelNotConnected": "未連接",
 			"channelOff": "關閉",
-			"channelsDescription": "通知一律會顯示在 Kaneo 中。連接管道後，也能在其他地方收到通知。",
+			"channelsDescription": "通知一律會顯示在 HypeHub 中。連接管道後，也能在其他地方收到通知。",
 			"channelsTitle": "管道",
 			"configure": "設定",
 			"configureChannel": "設定 {{channel}}",
@@ -829,7 +829,7 @@
 			"eventStatusChangesHint": "你的任務移動到其他欄位時。",
 			"eventTaskAssignmentsHint": "有人將任務指派給你時。",
 			"loadFailed": "無法載入通知設定。",
-			"onlyInKaneo": "僅在 Kaneo 中",
+			"onlyInKaneo": "僅在 HypeHub 中",
 			"optional": "選填",
 			"projectCount_other": "{{count}} 個專案",
 			"reminderLeadTimeUnitDaysBefore_other": "天前",
@@ -852,7 +852,7 @@
 			"statusSending": "傳送中",
 			"stopping": "停止中...",
 			"stopSending": "停止傳送",
-			"stopSendingDescription": "此工作區的通知將只會顯示在 Kaneo 中。",
+			"stopSendingDescription": "此工作區的通知將只會顯示在 HypeHub 中。",
 			"stopSendingTitle": "要停止從 {{workspaceName}} 傳送通知嗎？",
 			"workspacesDescription": "選擇哪些工作區與專案可以使用你的管道。",
 			"workspacesTitle": "工作區",
@@ -861,7 +861,7 @@
 		},
 		"preferencesPage": {
 			"title": "偏好設定",
-			"subtitle": "自訂 Kaneo 的外觀與運作方式。",
+			"subtitle": "自訂 HypeHub 的外觀與運作方式。",
 			"appearanceTitle": "一般",
 			"theme": "主題",
 			"selectTheme": "選擇主題",
@@ -898,7 +898,7 @@
 		"developerPage": {
 			"pageTitle": "API 金鑰",
 			"title": "API 金鑰",
-			"subtitle": "讓指令碼、CLI 與 MCP 用戶端以你的身分使用 Kaneo。",
+			"subtitle": "讓指令碼、CLI 與 MCP 用戶端以你的身分使用 HypeHub。",
 			"unnamedKey": "未命名",
 			"emptyDescription": "建立金鑰，即可在 CLI、MCP 用戶端或你自己的指令碼中使用。",
 			"emptyTitle": "尚無 API 金鑰",
@@ -1477,11 +1477,11 @@
 				"removeError": "無法移除 GitHub 整合",
 				"issuesImported": "已匯入 Issue",
 				"importError": "無法匯入 Issue",
-				"commentOnEnabled": "Kaneo 會在新的 Issue 下留言並附上任務連結",
+				"commentOnEnabled": "HypeHub 會在新的 Issue 下留言並附上任務連結",
 				"commentOnDisabled": "已關閉在新 Issue 下留言任務連結",
 				"settingsUpdateError": "無法更新 GitHub 整合"
 			},
-			"commentTaskLinkTitle": "在新 Issue 下留言 Kaneo 連結",
+			"commentTaskLinkTitle": "在新 Issue 下留言 HypeHub 連結",
 			"commentTaskLinkHint": "方便 GitHub 上的人直接前往任務。",
 			"updatePermissions": "更新權限",
 			"installGithubApp": "安裝 GitHub App",
@@ -1498,9 +1498,9 @@
 			"linkAccountTitle": "連結你的 GitHub 帳號",
 			"linked": "已連結",
 			"linkGithub": "連結 GitHub",
-			"verifyMissingPermissions": "Kaneo GitHub App 缺少以下權限：{{list}}。",
-			"verifyNotInstalled": "Kaneo GitHub App 尚未安裝在此 Repo。",
-			"verifyReady": "Kaneo GitHub App 已安裝，且具備所需權限。",
+			"verifyMissingPermissions": "HypeHub GitHub App 缺少以下權限：{{list}}。",
+			"verifyNotInstalled": "HypeHub GitHub App 尚未安裝在此 Repo。",
+			"verifyReady": "HypeHub GitHub App 已安裝，且具備所需權限。",
 			"workflowHint": "若要在 Pull Request 開啟或合併時移動任務，請前往",
 			"workflowLink": "工作流程"
 		},
@@ -1518,13 +1518,13 @@
 				"removeError": "無法移除 Gitea 整合",
 				"issuesImported": "已匯入 Issue",
 				"importError": "無法匯入 Issue",
-				"commentOnEnabled": "Kaneo 會在新的 Issue 下留言並附上任務連結",
+				"commentOnEnabled": "HypeHub 會在新的 Issue 下留言並附上任務連結",
 				"commentOnDisabled": "已關閉在新 Issue 下留言任務連結",
 				"settingsUpdateError": "無法更新 Gitea 整合"
 			},
-			"commentTaskLinkTitle": "在新 Issue 下留言 Kaneo 連結",
+			"commentTaskLinkTitle": "在新 Issue 下留言 HypeHub 連結",
 			"commentTaskLinkHint": "方便 Gitea 上的人直接前往任務。",
-			"webhookHint": "請在 Repo 設定中新增此 Webhook，讓變更同步回 Kaneo。",
+			"webhookHint": "請在 Repo 設定中新增此 Webhook，讓變更同步回 HypeHub。",
 			"baseUrlLabel": "Gitea URL",
 			"tokenLabel": "個人存取 Token",
 			"tokenPlaceholder": "貼上 Token",
@@ -1606,11 +1606,11 @@
 				"removeError": "無法移除通用 Webhook 整合"
 			},
 			"webhookLabel": "端點 URL",
-			"webhookPlaceholder": "https://example.com/webhooks/kaneo",
-			"webhookHint": "Kaneo 會針對每個已啟用的事件傳送帶有 JSON 負載的 POST 請求。",
+			"webhookPlaceholder": "https://example.com/webhooks/hypehub",
+			"webhookHint": "HypeHub 會針對每個已啟用的事件傳送帶有 JSON 負載的 POST 請求。",
 			"secretLabel": "簽署密鑰",
 			"secretPlaceholder": "共用密鑰",
-			"secretHint": "Kaneo 會用它為每個請求簽章，並在 X-Kaneo-Signature 標頭中傳送摘要。",
+			"secretHint": "HypeHub 會用它為每個請求簽章，並在 X-Kaneo-Signature 標頭中傳送摘要。",
 			"secretHintConfigured": "目前的密鑰：{{secret}}。貼上新的密鑰即可取代。",
 			"eventsTitle": "傳送時機",
 			"events": {
@@ -1630,7 +1630,7 @@
 			"reminderLeadTimeLabel": "任務截止前的小時數",
 			"connect": "連線 Webhook",
 			"activeTitle": "正在傳送事件",
-			"disconnectDescription": "Kaneo 將停止傳送事件，並移除已儲存的端點與密鑰。",
+			"disconnectDescription": "HypeHub 將停止傳送事件，並移除已儲存的端點與密鑰。",
 			"disconnectTitle": "要中斷 Webhook 連線嗎？",
 			"reminderLeadTimeAfter": "小時傳送提醒",
 			"reminderLeadTimeBefore": "在任務截止前"
@@ -1666,7 +1666,7 @@
 		},
 		"repositoryBrowser": {
 			"title": "選擇 Repo",
-			"description": "Kaneo GitHub App 可存取的 Repo。",
+			"description": "HypeHub GitHub App 可存取的 Repo。",
 			"searchPlaceholder": "搜尋 Repo",
 			"loadError": "無法載入 Repo。",
 			"tryAgain": "重試",
@@ -1866,7 +1866,7 @@
 				"active": "使用中",
 				"deactivated": "已停用"
 			},
-			"subtitle": "在此 Kaneo 執行個體上擁有帳號的所有人。",
+			"subtitle": "在此 HypeHub 執行個體上擁有帳號的所有人。",
 			"title": "使用者",
 			"toast": {
 				"actionError": "更新使用者狀態失敗",
@@ -1894,7 +1894,7 @@
 			"sectionTitle": "登入",
 			"submit": "變更密碼",
 			"submitting": "變更中...",
-			"subtitle": "你登入 Kaneo 的方式。",
+			"subtitle": "你登入 HypeHub 的方式。",
 			"title": "安全性",
 			"updateError": "無法更新密碼。",
 			"updateSuccess": "密碼已更新。",
@@ -1916,14 +1916,14 @@
 			"browseModalHint": "你的 Token 具有成員身分的專案。",
 			"browseNeedsCredentials": "請輸入 GitLab URL 與 Token 以瀏覽。",
 			"commentTaskLinkHint": "方便 GitLab 上的人直接前往任務。",
-			"commentTaskLinkTitle": "在 GitLab 建立的 Issue 下留言 Kaneo 連結",
+			"commentTaskLinkTitle": "在 GitLab 建立的 Issue 下留言 HypeHub 連結",
 			"importSectionHint": "將未關閉的 Issue 與 Merge Request 匯入為任務。",
 			"openInGitlab": "在 GitLab 中開啟 {{project}}",
 			"projectPathLabel": "專案路徑",
 			"searchProjects": "搜尋專案",
 			"toast": {
 				"commentOnDisabled": "已關閉在 GitLab 建立的 Issue 下留言任務連結",
-				"commentOnEnabled": "Kaneo 會在 GitLab 中建立的 Issue 下留言並附上任務連結",
+				"commentOnEnabled": "HypeHub 會在 GitLab 中建立的 Issue 下留言並附上任務連結",
 				"importError": "無法匯入 Issue",
 				"issuesImported": "已匯入 Issue",
 				"removed": "GitLab 整合已移除",
@@ -1945,7 +1945,7 @@
 				"baseUrlRequired": "必須提供 GitLab 基礎 URL",
 				"pathInvalid": "請輸入完整路徑，例如 group/project"
 			},
-			"webhookHint": "請在專案設定中新增此 Webhook，讓變更同步回 Kaneo。",
+			"webhookHint": "請在專案設定中新增此 Webhook，讓變更同步回 HypeHub。",
 			"loadProjectsError": "無法載入專案。",
 			"importPermissionHint": "匯入需要建立與更新任務的權限。",
 			"browseEmpty": "此 Token 不是任何專案的成員。",
@@ -2002,7 +2002,7 @@
 			"currentPlan": {
 				"title": "目前方案"
 			},
-			"disabled": "此執行個體未啟用帳單功能。自架版 Kaneo 內含所有功能，永久免費。",
+			"disabled": "此執行個體未啟用帳單功能。自架版 HypeHub 內含所有功能，永久免費。",
 			"expiredCallout": {
 				"action": "選擇方案",
 				"adminDescription": "你仍可檢視所有內容，但在選擇方案之前無法建立與編輯。沒有任何資料被刪除。",
@@ -2020,7 +2020,7 @@
 			},
 			"foundingFree": {
 				"badge": "免費",
-				"description": "此工作區以早期支持者身分，享有 Kaneo Cloud 的免費使用權。感謝你從一開始就陪伴我們。",
+				"description": "此工作區以早期支持者身分，享有 HypeHub Cloud 的免費使用權。感謝你從一開始就陪伴我們。",
 				"title": "創始免費方案"
 			},
 			"interval": {
@@ -2094,10 +2094,10 @@
 		"syncRules": {
 			"title": "同步內容",
 			"sharedHint": "這些規則適用於此專案的所有使用者。隱藏進階設定不會停用規則。",
-			"outgoing": "Kaneo → repo",
-			"incoming": "repo → Kaneo",
-			"outgoingHint": "選擇哪些 Kaneo 任務可以同步。現有任務若失去符合條件的標籤，雙向同步都會暫停。",
-			"incomingHint": "選擇哪些 Issue 可以匯入或建立任務。請使用 repo 中的完整標籤名稱。現有連結則依 Kaneo 任務規則處理。",
+			"outgoing": "HypeHub → repo",
+			"incoming": "repo → HypeHub",
+			"outgoingHint": "選擇哪些 HypeHub 任務可以同步。現有任務若失去符合條件的標籤，雙向同步都會暫停。",
+			"incomingHint": "選擇哪些 Issue 可以匯入或建立任務。請使用 repo 中的完整標籤名稱。現有連結則依 HypeHub 任務規則處理。",
 			"all": "所有任務與 Issue",
 			"filtered": "僅限符合標籤的項目",
 			"any": "任一選取的標籤",
@@ -2140,7 +2140,7 @@
 			"closed": "已關閉",
 			"noDescription": "沒有描述",
 			"useRepository": "保留 repo 的內容",
-			"useKaneo": "保留 Kaneo 的內容",
+			"useKaneo": "保留 HypeHub 的內容",
 			"exportPending": "匯出符合條件的任務",
 			"inactiveHint": "此整合已暫停。重新啟用前，不會匯出任何任務。",
 			"allIssues": "所有 Issue",
@@ -2150,9 +2150,9 @@
 			"issuesLabelled": "標有標籤的 Issue：",
 			"joinAnd": "且",
 			"joinOr": "或",
-			"kaneoToProvider": "Kaneo → {{provider}}",
+			"kaneoToProvider": "HypeHub → {{provider}}",
 			"pausedSummary_other": "有 {{count}} 個任務不再符合同步規則，已停止同步。",
-			"providerToKaneo": "{{provider}} → Kaneo",
+			"providerToKaneo": "{{provider}} → HypeHub",
 			"reviewPaused": "檢視",
 			"tasksLabelled": "標有標籤的任務："
 		},
@@ -2220,7 +2220,7 @@
 			"searchCount_other": "{{count}} matching workspaces",
 			"searchLabel": "Search workspaces",
 			"searchPlaceholder": "依名稱或 slug 搜尋",
-			"subtitle": "此 Kaneo 執行個體上的所有工作區，包括你未加入的工作區。",
+			"subtitle": "此 HypeHub 執行個體上的所有工作區，包括你未加入的工作區。",
 			"title": "工作區",
 			"toast": {
 				"added": "Member added",
@@ -2243,7 +2243,7 @@
 				"cancel": "Cancel",
 				"continue": "Continue",
 				"hideSecret": "Hide {{field}}",
-				"sectionDescription": "Kaneo only reads from {{source}}. The key is used for this import and never stored.",
+				"sectionDescription": "HypeHub only reads from {{source}}. The key is used for this import and never stored.",
 				"sectionTitle": "Connect",
 				"showSecret": "Show {{field}}",
 				"title": "Import from {{source}}",
@@ -2268,11 +2268,11 @@
 				"title": "Recent imports"
 			},
 			"kaneo": {
-				"apiKeyDescription": "In that Kaneo, open Settings, then API Keys.",
+				"apiKeyDescription": "In that HypeHub, open Settings, then API Keys.",
 				"apiKeyLabel": "API key",
 				"apiKeyPlaceholder": "Paste API key",
 				"urlDescription": "The instance you are moving from.",
-				"urlLabel": "Kaneo URL"
+				"urlLabel": "HypeHub URL"
 			},
 			"linear": {
 				"apiKeyDescription": "Read access is enough. You can revoke it after the import.",
@@ -2356,9 +2356,9 @@
 				"connectTo": "Connect {{source}}",
 				"description": "Pick the tool you are moving from. Each project you choose becomes a new project here.",
 				"kaneo": {
-					"description": "Move projects between Kaneo Cloud and a self-hosted instance.",
+					"description": "Copy projects from another self-hosted instance or from Kaneo Cloud.",
 					"intro": "Projects from every workspace the key can see. Each one you pick is copied here.",
-					"pickerName": "Another Kaneo"
+					"pickerName": "Another HypeHub"
 				},
 				"linear": {
 					"description": "Teams, issues, labels, sub-issues and comments. Paste a personal API key.",
@@ -2395,7 +2395,7 @@
 				"import": "Import",
 				"label": "Import steps"
 			},
-			"subtitle": "Bring your projects from another tool into {{workspace}}. Kaneo only reads from the source.",
+			"subtitle": "Bring your projects from another tool into {{workspace}}. HypeHub only reads from the source.",
 			"title": "Import",
 			"toast": {
 				"failed": "Import from {{source}} failed",
@@ -2408,7 +2408,7 @@
 				"apiKeyPlaceholder": "Paste API key",
 				"authorizeButton": "Authorize on Trello",
 				"authorizeDescription": "Opens Trello in a new tab. Read only, expires after a day.",
-				"authorizeLabel": "Authorize Kaneo",
+				"authorizeLabel": "Authorize HypeHub",
 				"authorizeNeedsKey": "Enter the API key first. Read only, expires after a day.",
 				"tokenDescription": "Click Allow on Trello, then paste the token it shows you.",
 				"tokenLabel": "Token",
@@ -2478,7 +2478,7 @@
 			"channelLabel": "頻道",
 			"channelPlaceholder": "#team-updates",
 			"disconnect": "中斷連線",
-			"disconnectDescription": "Kaneo 將停止發佈到 {{provider}}，並移除已儲存的設定。",
+			"disconnectDescription": "HypeHub 將停止發佈到 {{provider}}，並移除已儲存的設定。",
 			"disconnecting": "正在中斷連線…",
 			"disconnectTitle": "要中斷與 {{provider}} 的連線嗎？",
 			"events": {
@@ -2593,7 +2593,7 @@
 			"saveError": "無法更新分診成員"
 		},
 		"assistantPage": {
-			"disabledDescription": "This Kaneo instance turned the assistant off with DISABLE_ASSISTANT.",
+			"disabledDescription": "This HypeHub instance turned the assistant off with DISABLE_ASSISTANT.",
 			"disabledTitle": "The assistant is turned off",
 			"errors": {
 				"keyFormat": "Enter the full key: 20 to 256 characters.",
@@ -2608,7 +2608,7 @@
 				"allModels": "All models",
 				"connect": "Connect",
 				"getKey": "Get a key",
-				"keyHintRequired": "Kaneo checks the key with OpenRouter, then stores it encrypted.",
+				"keyHintRequired": "HypeHub checks the key with OpenRouter, then stores it encrypted.",
 				"keyHintSaved": "Saved key ends in {{hint}}. Leave blank to keep it.",
 				"keyHintUnreadable": "Enter the key again to turn the assistant back on.",
 				"keyLabel": "OpenRouter API key",
@@ -2626,15 +2626,15 @@
 				"recommended": "Recommended",
 				"save": "Save changes",
 				"saving": "Saving…",
-				"sectionDescription": "The key and model every member chats on.",
+				"sectionDescription": "The default key and model for members without a personal provider.",
 				"sectionTitle": "Configuration"
 			},
 			"loadError": "Could not load the assistant settings. Please try again.",
-			"membersDescription": "Ask a workspace admin to connect an OpenRouter key. Everyone can then use the assistant on Home.",
-			"membersTitle": "Only admins can set up the assistant",
+			"membersDescription": "Open AI providers under Account to connect your own subscription, or ask an admin for a workspace key.",
+			"membersTitle": "Only admins can set up OpenRouter",
 			"notes": {
 				"dataSharing": "Workspace data you ask about, such as tasks, documents and comments, is sent to OpenRouter and the model provider.",
-				"sharedKey": "Every member chats on this key, and chats are private to the person who started them. If AUTH_SECRET changes, enter the key again."
+				"sharedKey": "Members without a personal provider share this key. Chats stay private. If AUTH_SECRET changes, enter the key again."
 			},
 			"opensInNewTab": "(opens in a new tab)",
 			"pageTitle": "Assistant",
@@ -2645,8 +2645,8 @@
 			"remove": {
 				"button": "Remove key",
 				"confirm": "Remove key",
-				"description": "Turns the assistant off for everyone. Chats are kept.",
-				"dialogDescription": "Members can't use the assistant until an admin adds a key again. Their chats are kept.",
+				"description": "Removes the workspace provider. Personal providers and chats are kept.",
+				"dialogDescription": "Members will need a personal provider to chat until an admin adds a key again. All chats are kept.",
 				"dialogTitle": "Remove the OpenRouter key?",
 				"removing": "Removing…",
 				"sectionTitle": "Remove key",
@@ -2687,7 +2687,7 @@
 			}
 		},
 		"aiAgentPage": {
-			"disabledDescription": "This Kaneo instance turned the AI agent off with DISABLE_AI_AGENT.",
+			"disabledDescription": "This HypeHub instance turned the AI agent off with DISABLE_AI_AGENT.",
 			"disabledTitle": "The AI agent is turned off",
 			"loadError": "Could not load the runner status.",
 			"membersDescription": "Ask a workspace admin to set up the runner.",
@@ -2728,7 +2728,7 @@
 					"title": "Runner environment",
 					"tokenPlaceholder": "<runner-token>"
 				},
-				"note": "The runner is a container you host. It asks Kaneo for work, runs Hermes, and pushes branches with its own Git credentials.",
+				"note": "The runner is a container you host. It asks HypeHub for work, runs Hermes, and pushes branches with its own Git credentials.",
 				"revoke": {
 					"button": "Revoke token",
 					"description": "The runner stops getting work. Tasks can't be checked or shipped until you create a new token.",
@@ -2764,7 +2764,7 @@
 					"replaceDialogTitle": "Replace the runner token?",
 					"replacing": "Replacing…",
 					"sectionTitle": "Token",
-					"shownOnce": "Copy this token now. Kaneo keeps only a hash, so it can't be shown again.",
+					"shownOnce": "Copy this token now. HypeHub keeps only a hash, so it can't be shown again.",
 					"title": "Runner token"
 				}
 			},
@@ -2846,13 +2846,55 @@
 				"sectionTitle": "Remove",
 				"title": "Remove Google settings"
 			},
-			"subtitle": "How people sign in to this Kaneo instance.",
+			"subtitle": "How people sign in to this HypeHub instance.",
 			"title": "Authentication",
 			"toast": {
 				"removed": "Google settings removed",
 				"removeFailed": "Google settings could not be removed.",
 				"saved": "Authentication settings saved"
 			}
+		},
+		"personalAssistant": {
+			"chat": "Chat provider",
+			"chatgpt": "ChatGPT",
+			"claude": "Claude",
+			"claudeCode": "Use your Claude subscription through Claude Code on your computer.",
+			"code": "Pairing code",
+			"codex": "Use your ChatGPT plan through Codex on your computer.",
+			"claudeDesktop": "Claude Code",
+			"signIn": "Sign in with {{name}}",
+			"signingIn": "Confirm the connection in HypeHub Desktop and finish signing in through your browser.",
+			"cancel": "Cancel sign-in",
+			"signOut": "Disconnect and sign out",
+			"signInError": "Couldn’t sign in. Check your connection and make sure your plan includes access, then try again.",
+			"signOutError": "Disconnected from HypeHub. Couldn’t confirm sign-out on this computer.",
+			"desktopPrivacy": "Personal chat works while HypeHub Desktop runs in the background. Your provider handles sign-in on this computer. Chat history and workspace data you request go to that provider. Desktop renews the connection automatically while you’re signed in to HypeHub.",
+			"desktopHint": "Using HypeHub Desktop? Open AI providers in the app to sign in without a separate helper. For browser-only setup, follow the steps below.",
+			"connect": "Connect {{name}}",
+			"copyCode": "Copy pairing code",
+			"copyCommand": "Copy helper command",
+			"description": "Connect one personal subscription at a time. Background tasks keep using the workspace’s agent runner.",
+			"disconnect": "Disconnect personal provider",
+			"download": "Download helper",
+			"error": "Could not update your chat provider. Try again.",
+			"expired": "Pairing expired",
+			"expires": "Only paste this code into your own helper. It expires in five minutes and works once. Pair again after 24 hours or if you restart the helper.",
+			"install": "Install Node.js 24 or later and the latest Codex CLI or Claude Code. Run codex login or claude auth login and sign in with your subscription.",
+			"newCode": "Get new code",
+			"offline": "Device offline",
+			"online": "Connected",
+			"open": "Open chat",
+			"paste": "Choose a provider above. Paste the code into the helper, check the HypeHub address and confirm. Keep the helper running while you chat.",
+			"privacy": "Connecting replaces your previous device. Chat history and workspace data you ask about go to your chosen provider. Your sign-in stays on your computer.",
+			"return": "Disconnect to use the workspace key if one is available. Chat history stays here.",
+			"run": "Download the helper and run this command in the download folder.",
+			"setup": "Connect your computer",
+			"subtitle": "Choose how you chat on Home in {{name}}. This setting only affects your account in this workspace.",
+			"title": "AI providers",
+			"waiting": "Waiting for device",
+			"workspace": "OpenRouter",
+			"workspaceOff": "No workspace key is available. You can still connect a personal subscription.",
+			"workspaceOn": "Your chats use the workspace model {{model}}."
 		}
 	},
 	"navigation": {
@@ -4940,14 +4982,14 @@
 	},
 	"invitations": {
 		"email": {
-			"subject": "{{inviterName}} 邀請你加入 Kaneo 上的 {{workspaceName}}",
-			"preview": "你受邀加入 Kaneo 上的 {{workspaceName}}",
+			"subject": "{{inviterName}} 邀請你加入 HypeHub 上的 {{workspaceName}}",
+			"preview": "你受邀加入 HypeHub 上的 {{workspaceName}}",
 			"title": "加入 {{workspaceName}}",
-			"subtitle": "{{inviterName}}（{{inviterEmail}}）邀請你在 Kaneo 上協作。",
+			"subtitle": "{{inviterName}}（{{inviterEmail}}）邀請你在 HypeHub 上協作。",
 			"cta": "接受邀請",
 			"sameEmail": "請使用收到這封郵件的同一個電子郵件地址接受邀請。",
 			"ignore": "如果你沒有預期收到這封郵件，請直接忽略。",
-			"footer": "Kaneo 工作區邀請",
+			"footer": "HypeHub 工作區邀請",
 			"details": {
 				"title": "邀請詳細資料",
 				"sentTo": "寄送至",
@@ -5132,7 +5174,8 @@
 					"recentChanges": "What changed in the workspace in the last few days?"
 				},
 				"suggestionsLabel": "Suggestions",
-				"title": "What can I help with?"
+				"title": "What can I help with?",
+				"personal": "Answers use your {{model}} subscription. Chat history and workspace data you ask about are sent to it."
 			},
 			"errors": {
 				"chatBusy": "This chat is still answering. Try again in a moment.",
@@ -5141,13 +5184,13 @@
 				"contentFiltered": "The model provider declined to answer this request.",
 				"credits": "The workspace's OpenRouter key is out of credits. A workspace admin can add credits on OpenRouter.",
 				"dailyLimit": "You reached today's assistant limit. You can ask again tomorrow.",
-				"disabled": "The assistant is turned off on this Kaneo instance.",
+				"disabled": "The assistant is turned off on this HypeHub instance.",
 				"internal": "Something went wrong while answering. Try again.",
 				"keyInvalid": "OpenRouter rejected the workspace's key. A workspace admin can update it in settings.",
 				"keyUnreadable": "A workspace admin must enter the OpenRouter key again.",
 				"messageTooLong": "This message is too long to send.",
 				"model": "The model couldn't take this request. A workspace admin can pick another model in settings.",
-				"network": "Kaneo couldn't be reached. Check your connection and try again.",
+				"network": "HypeHub couldn't be reached. Check your connection and try again.",
 				"notConfigured": "The assistant isn't set up. A workspace admin can add an OpenRouter key in settings.",
 				"nothingPending": "Nothing in this chat waits for approval.",
 				"nothingToContinue": "There's nothing to continue in this chat.",
@@ -5156,7 +5199,10 @@
 				"requestFailed": "The message couldn't be sent. Try again.",
 				"stepLimit": "This answer needed more steps than one turn allows. Continue to let the assistant keep going.",
 				"tooManyTurns": "Too many answers are running at once. Try again in a moment.",
-				"unavailable": "OpenRouter or the model provider is unavailable. Try again in a moment."
+				"unavailable": "OpenRouter or the model provider is unavailable. Try again in a moment.",
+				"offline": "Your chat device is offline. Open HypeHub Desktop or restart your helper, then reconnect in AI providers.",
+				"personal": "Your provider couldn’t answer. Check your sign-in and usage limit, then retry.",
+				"providerChanged": "Your chat provider changed. Check the selected provider before resending."
 			},
 			"history": {
 				"actions": "Actions for {{title}}",
@@ -5307,12 +5353,13 @@
 			},
 			"setup": {
 				"action": "Set up assistant",
-				"description": "Connect an OpenRouter key so everyone in the workspace can ask about Features, tasks, bugs, documents and releases right here.",
+				"description": "Connect your subscription under AI providers, or set up an OpenRouter key for the workspace.",
 				"dismiss": "Not now",
 				"title": "Ask the assistant about your work",
 				"unreadableAction": "Enter key",
 				"unreadableDescription": "The assistant's key can no longer be read, usually because AUTH_SECRET changed. Enter it again to turn the assistant back on.",
-				"unreadableTitle": "Enter the OpenRouter key again"
+				"unreadableTitle": "Enter the OpenRouter key again",
+				"personal": "Connect ChatGPT or Claude to chat about your work"
 			},
 			"status": {
 				"answering": "The assistant is answering.",
@@ -5750,59 +5797,59 @@
 	},
 	"press": {
 		"title": "媒體資料包",
-		"headline": "Kaneo 媒體資料包",
-		"intro": "提供文章、影片與其他媒體使用的 Kaneo 標誌與產品截圖。",
-		"description": "Kaneo 媒體資源：產品資訊、標誌、截圖，以及供記者與創作者使用的聯絡方式。",
+		"headline": "HypeHub 媒體資料包",
+		"intro": "提供文章、影片與其他媒體使用的 HypeHub 標誌與產品截圖。",
+		"description": "HypeHub 媒體資源：產品資訊、標誌、截圖，以及供記者與創作者使用的聯絡方式。",
 		"downloadKit": "下載所有素材",
-		"boilerplateTitle": "關於 Kaneo",
-		"boilerplate": "Kaneo 是由 Andrej Acevski 創立的開源專案管理平台。團隊可以在看板與清單檢視中整理任務、指派工作、設定優先順序與截止日期，並串接 GitHub。Kaneo 以 MIT 授權條款釋出，可自行架設，也可透過 Kaneo Cloud 以託管服務使用。",
+		"boilerplateTitle": "關於 HypeHub",
+		"boilerplate": "HypeHub 是一款可自行架設的開源專案管理平台，基於 Andrej Acevski 創立的 Kaneo。團隊可以在看板與清單檢視中整理任務、指派工作、設定優先順序與截止日期，並串接 GitHub。HypeHub 以 MIT 授權條款釋出。",
 		"logosTitle": "標誌",
-		"darkLogo": "深色字標",
-		"darkLogoAlt": "淺色背景上的深色 Kaneo 標誌",
+		"darkLogo": "黑色圖示",
+		"darkLogoAlt": "淺色背景上的黑色 Hypemasters H 圖示",
 		"darkLogoDetail": "SVG",
-		"lightLogo": "淺色字標",
-		"lightLogoAlt": "深色背景上的淺色 Kaneo 標誌",
+		"lightLogo": "白色標誌",
+		"lightLogoAlt": "深色背景上的白色 Hypemasters 標誌",
 		"lightLogoDetail": "SVG",
 		"icon": "應用程式圖示",
-		"iconAlt": "Kaneo 應用程式圖示",
+		"iconAlt": "HypeHub 應用程式圖示",
 		"iconDetail": "PNG，512 × 512",
 		"download": "下載",
 		"screenshotsTitle": "截圖",
 		"lightScreenshot": "看板（淺色）",
-		"lightScreenshotAlt": "淺色主題的 Kaneo 看板，任務卡片依狀態排列",
+		"lightScreenshotAlt": "淺色主題的 HypeHub 看板，任務卡片依狀態排列",
 		"darkScreenshot": "看板（深色）",
-		"darkScreenshotAlt": "深色主題的 Kaneo 看板，任務卡片依狀態排列",
+		"darkScreenshotAlt": "深色主題的 HypeHub 看板，任務卡片依狀態排列",
 		"contactTitle": "媒體洽詢",
-		"contactBody": "若有產品問題、訪談或需要其他素材，歡迎聯絡 Kaneo 團隊。",
-		"usageContrast": "深色背景請使用淺色字標，淺色背景請使用深色字標。",
+		"contactBody": "若有產品問題、訪談或需要其他素材，歡迎聯絡 HypeHub 團隊。",
+		"usageContrast": "淺色背景請使用黑色圖示，深色背景請使用白色標誌。",
 		"usageProportions": "請維持原始比例與色彩，不要拉伸或加上特效。",
 		"usageSpace": "請在標誌周圍保留足夠空間，確保清晰易讀。",
 		"darkListScreenshot": "清單（深色）",
-		"darkListScreenshotAlt": "深色主題的 Kaneo 任務清單，依狀態分組，並顯示負責人、優先順序、標籤與截止日期",
+		"darkListScreenshotAlt": "深色主題的 HypeHub 任務清單，依狀態分組，並顯示負責人、優先順序、標籤與截止日期",
 		"darkTaskScreenshot": "任務詳細資料（深色）",
-		"darkTaskScreenshotAlt": "深色主題的 Kaneo 任務詳細資料，包含說明、檢查清單、團隊留言與任務屬性",
+		"darkTaskScreenshotAlt": "深色主題的 HypeHub 任務詳細資料，包含說明、檢查清單、團隊留言與任務屬性",
 		"darkTimelineScreenshot": "時間軸（深色）",
-		"darkTimelineScreenshotAlt": "深色主題的 Kaneo 甘特圖時間軸，顯示已排程的任務及其期間",
+		"darkTimelineScreenshotAlt": "深色主題的 HypeHub 甘特圖時間軸，顯示已排程的任務及其期間",
 		"lightListScreenshot": "清單（淺色）",
-		"lightListScreenshotAlt": "淺色主題的 Kaneo 任務清單，依狀態分組，並顯示負責人、優先順序、標籤與截止日期",
+		"lightListScreenshotAlt": "淺色主題的 HypeHub 任務清單，依狀態分組，並顯示負責人、優先順序、標籤與截止日期",
 		"lightTaskScreenshot": "任務詳細資料（淺色）",
-		"lightTaskScreenshotAlt": "淺色主題的 Kaneo 任務詳細資料，包含說明、檢查清單、團隊留言與任務屬性",
+		"lightTaskScreenshotAlt": "淺色主題的 HypeHub 任務詳細資料，包含說明、檢查清單、團隊留言與任務屬性",
 		"lightTimelineScreenshot": "時間軸（淺色）",
-		"lightTimelineScreenshotAlt": "淺色主題的 Kaneo 甘特圖時間軸，顯示已排程的任務及其期間"
+		"lightTimelineScreenshotAlt": "淺色主題的 HypeHub 甘特圖時間軸，顯示已排程的任務及其期間"
 	},
 	"landing": {
 		"sponsors": {
 			"ciSponsor": "合作夥伴"
 		},
 		"founder": {
-			"title": "Kaneo 為什麼存在",
+			"title": "HypeHub 的起源：Andrej Acevski 為什麼創立 Kaneo",
 			"intro": "我是 Andrej，我創立 Kaneo，是因為受夠了那些礙事多過幫忙的專案管理工具。多年來使用臃腫又過度複雜、讓人無法專心做事的平台後，我知道一定有更好的方式。",
 			"problem": "這些工具的問題不是功能不夠，而是太多。每一則通知、每一個多餘的按鈕、每一道複雜的流程，都把我的團隊從真正重要的事情上拉開：做出優秀的產品。",
 			"principle": "我相信最好的工具是隱形的。它們應該放大團隊原本的工作方式，不該逼你去適應它們的流程。Kaneo 建立在「少即是多」的原則上：每個功能都是為了解決真實的問題才存在，不為展示時好看。"
 		},
 		"hero": {
 			"cloudCta": "試用 Kaneo Cloud",
-			"selfHostCta": "自行架設 Kaneo",
+			"selfHostCta": "自行架設 HypeHub",
 			"trialNote": "14 天雲端試用，無需信用卡。",
 			"github": "GitHub",
 			"productHunt": "Product Hunt",
@@ -5821,13 +5868,13 @@
 			"roadmap": "路線圖",
 			"menu": "選單",
 			"closeMenu": "關閉選單",
-			"home": "Kaneo 首頁",
+			"home": "HypeHub 首頁",
 			"signIn": "登入",
 			"getStarted": "開始使用",
 			"community": "社群"
 		},
 		"showcase": {
-			"label": "Kaneo 產品檢視",
+			"label": "HypeHub 產品檢視",
 			"controls": "選擇產品檢視",
 			"play": "播放產品檢視",
 			"pause": "暫停產品檢視",
@@ -5850,7 +5897,7 @@
 			"hosting": {
 				"title": "在你自己的伺服器上執行。",
 				"description": "使用 Docker 部署，把工作區放在你能掌控的基礎設施上。",
-				"link": "自行架設 Kaneo"
+				"link": "自行架設 HypeHub"
 			},
 			"source": {
 				"title": "程式碼也是開放的。",
@@ -5858,8 +5905,8 @@
 				"link": "檢視原始碼"
 			},
 			"preview": {
-				"taskAlt": "可互動的 Kaneo 任務與子任務預覽。",
-				"githubAlt": "可互動的預覽，示範 GitHub 合併如何更新 Kaneo 任務。",
+				"taskAlt": "可互動的 HypeHub 任務與子任務預覽。",
+				"githubAlt": "可互動的預覽，示範 GitHub 合併如何更新 HypeHub 任務。",
 				"taskTitle": "發布全新首頁",
 				"taskDescription": "在下次發版前更新文案並檢查版面。",
 				"checklistDone": "審閱文案",
@@ -5869,7 +5916,7 @@
 				"date": "10 月 12 日",
 				"design": "設計",
 				"done": "完成",
-				"relationsAlt": "可互動的 Kaneo 任務相依性預覽。",
+				"relationsAlt": "可互動的 HypeHub 任務相依性預覽。",
 				"inReview": "審查中",
 				"trySubtasks": "試著勾選一個子任務。",
 				"tryGithub": "預覽一次合併，看看任務如何更新。",
@@ -5891,13 +5938,13 @@
 			}
 		},
 		"seo": {
-			"title": "Kaneo：開源、可自行架設的專案管理工具",
+			"title": "HypeHub：開源、可自行架設的專案管理工具",
 			"description": "開源專案管理工具，提供看板、甘特圖與 GitHub 整合。可免費自行架設且內建 SSO，或使用 Kaneo Cloud。"
 		},
 		"resources": {
 			"eyebrow": "專屬於你的工具",
 			"title": "從試用到上手，一條清楚的路。",
-			"description": "架設你的伺服器、連接你的工具，或將 Kaneo 與你目前的追蹤工具比較。",
+			"description": "架設你的伺服器、連接你的工具，或將 HypeHub 與你目前的追蹤工具比較。",
 			"docker": {
 				"title": "使用 Docker 自行架設",
 				"description": "在你掌控的環境中安裝、備份與更新。"
@@ -5911,32 +5958,32 @@
 				"description": "透過 AI 用戶端，使用 MCP 處理任務與專案。"
 			},
 			"linear": {
-				"title": "比較 Kaneo 與 Linear",
+				"title": "比較 HypeHub 與 Linear",
 				"description": "看看在託管、授權與工作流程上的差異。"
 			}
 		},
 		"product": {
 			"title": "開始之前",
 			"description": "關於託管、規劃與串連團隊的實用細節。",
-			"overview": "Kaneo 是採用 MIT 授權的開源專案管理平台，提供看板、待辦事項、甘特圖與行事曆檢視、自訂欄位、時間追蹤與 GitHub 整合。可自行架設在你的基礎設施上，也可使用 Kaneo Cloud。",
+			"overview": "HypeHub 是採用 MIT 授權的開源專案管理平台，提供看板、待辦事項、甘特圖與行事曆檢視、自訂欄位、時間追蹤與 GitHub 整合。可自行架設在你的基礎設施上，也可使用 Kaneo Cloud。",
 			"hosting": {
-				"question": "Kaneo 可以免費自行架設嗎？",
-				"answer": "可以。Kaneo 採用 MIT 授權，可免費自行架設，且內建單一登入。你可以用 Docker Compose 將應用程式與 PostgreSQL 一起執行，或使用官方 Helm chart 部署。基礎設施、更新與備份由你自行管理。",
+				"question": "HypeHub 可以免費自行架設嗎？",
+				"answer": "可以。HypeHub 採用 MIT 授權，可免費自行架設，且內建單一登入。你可以用 Docker Compose 將應用程式與 PostgreSQL 一起執行，或使用官方 Helm chart 部署。基礎設施、更新與備份由你自行管理。",
 				"link": "閱讀安裝指南"
 			},
 			"planning": {
-				"question": "Kaneo 有甘特圖嗎？",
-				"answer": "有。Kaneo 除了看板、清單與待辦事項規劃之外，也提供甘特圖與行事曆檢視。你可以運用任務的開始日期與截止日期，在時間軸上規劃工作。預算、基準線比較與衝刺燃盡報表目前不在支援範圍內。",
+				"question": "HypeHub 有甘特圖嗎？",
+				"answer": "有。HypeHub 除了看板、清單與待辦事項規劃之外，也提供甘特圖與行事曆檢視。你可以運用任務的開始日期與截止日期，在時間軸上規劃工作。預算、基準線比較與衝刺燃盡報表目前不在支援範圍內。",
 				"link": "比較規劃功能"
 			},
 			"sso": {
 				"question": "有內建單一登入嗎？",
-				"answer": "有。免費的自架版本支援 Google、GitHub、Discord，以及自訂的 OAuth/OIDC 提供者。在你的執行個體上設定提供者即可，不需要另外購買 Kaneo 版本。",
+				"answer": "有。免費的自架版本支援 Google、GitHub、Discord，以及自訂的 OAuth/OIDC 提供者。在你的執行個體上設定提供者即可，不需要另外購買 HypeHub 版本。",
 				"link": "設定 OIDC"
 			},
 			"agents": {
-				"question": "AI 用戶端可以搭配 Kaneo 使用嗎？",
-				"answer": "可以。Kaneo 透過 @kaneo/mcp 套件與 HTTP 端點提供 MCP 伺服器。相容的 AI 用戶端可以使用綁定使用者的 API 金鑰讀取與更新任務，並受工作區權限限制。",
+				"question": "AI 用戶端可以搭配 HypeHub 使用嗎？",
+				"answer": "可以。HypeHub 透過 @kaneo/mcp 套件與 HTTP 端點提供 MCP 伺服器。相容的 AI 用戶端可以使用綁定使用者的 API 金鑰讀取與更新任務，並受工作區權限限制。",
 				"link": "閱讀 MCP 指南"
 			}
 		},
@@ -5947,9 +5994,9 @@
 		},
 		"selfHostingGuide": {
 			"summary": "說明自行架設需要做什麼，並附上維護中的 Docker Compose 設定與安裝步驟連結。",
-			"answer": "要自行架設 Kaneo，請用 Docker Compose 執行應用程式與 PostgreSQL，設定公開網址與密鑰，並在前面放一層 TLS 反向代理。安裝指南指定至少需要 2 GB 記憶體與 10 GB 磁碟空間。請規劃後續的更新、資料庫備份，以及上傳檔案的儲存空間。",
+			"answer": "要自行架設 HypeHub，請用 Docker Compose 執行應用程式與 PostgreSQL，設定公開網址與密鑰，並在前面放一層 TLS 反向代理。安裝指南指定至少需要 2 GB 記憶體與 10 GB 磁碟空間。請規劃後續的更新、資料庫備份，以及上傳檔案的儲存空間。",
 			"requirements": "文件所列的最低需求為 2 GB 記憶體與 10 GB 磁碟空間，並需要 Docker 20.10 以上版本與 Docker Compose V2。請依你的工作負載、資料庫成長與上傳檔案預留更多容量。",
-			"compose": "請使用 Docker Compose 指南中維護的 compose.yml。其中定義了 PostgreSQL、持久化的資料庫磁碟區、Kaneo 應用程式與健康檢查。啟動服務前請先設定環境檔；正式環境建議固定映像檔版本，以便有計畫地更新。",
+			"compose": "請使用 Docker Compose 指南中維護的 compose.yml。其中定義了 PostgreSQL、持久化的資料庫磁碟區、HypeHub 應用程式與健康檢查。啟動服務前請先設定環境檔；正式環境建議固定映像檔版本，以便有計畫地更新。",
 			"backups": "請同時備份 PostgreSQL 與上傳所使用的任何物件儲存。依團隊能承受多少工作損失來決定備份頻率，把副本存放在應用程式伺服器之外，並在需要之前先測試還原。",
 			"worth": "當你需要掌控基礎設施與資料，且有人能負責維護時，自行架設就很合適。與託管服務比較成本時，請把伺服器容量、儲存空間、備份與維護時間一併計入。",
 			"minimum": "安裝指南指定需要 Docker 20.10 以上版本、Docker Compose V2、至少 2 GB 記憶體與 10 GB 磁碟空間。Compose 設定已包含 PostgreSQL。單一 API 執行個體時，Redis 為選用。",

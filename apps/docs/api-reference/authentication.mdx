@@ -29,7 +29,7 @@ const response = await fetch(
   { headers: { Authorization: `Bearer ${process.env.KANEO_API_KEY}` } }
 );
 if (!response.ok) {
-  throw new Error(`Kaneo request failed: ${response.status}`);
+  throw new Error(`HypeHub request failed: ${response.status}`);
 }
 const board = await response.json();
 ```
@@ -52,7 +52,7 @@ Successful requests made with an API key include these headers:
 | `X-RateLimit-Remaining` | Requests left in the current window. |
 | `X-RateLimit-Reset` | Unix time in seconds when the window resets if the key makes no further requests. |
 
-When a key goes over its limit, Kaneo answers `429 Too Many Requests` with the error code `RATE_LIMITED`, the same headers, `X-RateLimit-Remaining: 0`, and a `Retry-After` header with the number of seconds to wait. Wait at least that long before you retry, and pace bulk jobs rather than retrying in a loop. A `429` does not mean the key is invalid. An unknown, disabled, or expired key still gets `401` with `UNAUTHORIZED`.
+When a key goes over its limit, HypeHub answers `429 Too Many Requests` with the error code `RATE_LIMITED`, the same headers, `X-RateLimit-Remaining: 0`, and a `Retry-After` header with the number of seconds to wait. Wait at least that long before you retry, and pace bulk jobs rather than retrying in a loop. A `429` does not mean the key is invalid. An unknown, disabled, or expired key still gets `401` with `UNAUTHORIZED`.
 
 A key with a usage quota also gets `429` with `RATE_LIMITED` once the quota runs out, with the message `API key usage limit exceeded`. `Retry-After` is included when the quota refills at a known time.
 
@@ -60,14 +60,14 @@ Auth endpoints under `/api/auth` can also have their own per-IP limits, for exam
 
 ## Device authorization
 
-By default, self-hosted Kaneo allows the built-in device clients `kaneo-cli` and `kaneo-mcp`.
+By default, self-hosted HypeHub allows the built-in device clients `kaneo-cli` and `kaneo-mcp`.
 
 If you want to use a different device client ID, the instance operator must allow it through `DEVICE_AUTH_CLIENT_IDS`.
 
 ### Flow overview
 
 1. Your app requests a device code from `/api/auth/device/code`
-2. Kaneo returns a `device_code`, `user_code`, polling interval, and verification URL
+2. HypeHub returns a `device_code`, `user_code`, polling interval, and verification URL
 3. The user opens the verification URL in a browser and signs in
 4. The user approves the request
 5. Your app polls `/api/auth/device/token` until an access token is issued
@@ -106,14 +106,14 @@ curl -X POST https://kaneo.example.com/api/auth/device/token \
   }'
 ```
 
-While waiting for approval, Kaneo may return:
+While waiting for approval, HypeHub may return:
 
 - `authorization_pending`
 - `slow_down`
 - `invalid_client`
 - `expired_token`
 
-Once approved, Kaneo returns an access token:
+Once approved, HypeHub returns an access token:
 
 ```json
 {

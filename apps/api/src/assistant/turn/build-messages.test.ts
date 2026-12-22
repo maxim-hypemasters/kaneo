@@ -12,7 +12,7 @@ import {
 } from "./build-messages";
 
 const MODEL = "anthropic/claude-sonnet-5.5";
-const SYSTEM = "You are the Kaneo assistant.";
+const SYSTEM = "You are the HypeHub assistant.";
 
 let nextId = 0;
 const id = () => `row-${++nextId}`;

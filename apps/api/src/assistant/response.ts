@@ -1,3 +1,4 @@
+import { personalStatus } from "./personal/schema";
 import { z } from "../openapi";
 
 // Assistant responses carry ISO strings, so the exported types match what the
@@ -6,9 +7,13 @@ const isoTimestamp = z.string().openapi({ format: "date-time" });
 
 export const assistantStatusSchema = z
   .object({
+    personal: personalStatus.optional().openapi({
+      description:
+        "The caller’s personal provider and helper state, omitted when using workspace settings.",
+    }),
     enabled: z.boolean().openapi({
       description:
-        "Whether a saved OpenRouter key can be decrypted, so members can chat. A key OpenRouter rejected last time still counts; `reason` reports that.",
+        "Whether this member can chat using their selected provider. A key OpenRouter rejected last time still counts; `reason` reports that.",
     }),
     reason: z
       .enum([
@@ -20,10 +25,11 @@ export const assistantStatusSchema = z
       .nullable()
       .openapi({
         description:
-          "Why the assistant is unavailable or degraded. not_configured: no key saved. key_unreadable: the key can no longer be decrypted (AUTH_SECRET changed); an admin must enter it again. key_rejected and out_of_credits: OpenRouter's last answer for this key; they clear when an admin saves the settings again. Null when nothing is wrong.",
+          "Reports a missing, unreadable or rejected workspace key or exhausted OpenRouter credits. For personal providers this is null and personal.state reports the connection status.",
       }),
     model: z.string().nullable().openapi({
-      description: "The saved model id, or null when no key is saved.",
+      description:
+        "The active personal provider label or workspace model id, or null when unconfigured.",
     }),
     canManage: z.boolean().openapi({
       description:

@@ -34,7 +34,7 @@ export function Sponsors() {
         </FadeIn>
         <FadeIn delay={80}>
           <p className="mt-6 text-lg text-muted-foreground leading-relaxed">
-            Kaneo is{" "}
+            HypeHub is{" "}
             <strong className="font-medium text-foreground">
               free and open source
             </strong>

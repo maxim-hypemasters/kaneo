@@ -65,7 +65,7 @@ const dayTimeZoneSchema = z
   .max(100)
   .optional()
   .describe(
-    "IANA time zone whose calendar days the dates name, such as Europe/Berlin. Kaneo checks those days against the assignee's days away. Defaults to the project's planning time zone, then UTC.",
+    "IANA time zone whose calendar days the dates name, such as Europe/Berlin. HypeHub checks those days against the assignee's days away. Defaults to the project's planning time zone, then UTC.",
   );
 const estimateSecondsSchema = z
   .number()
@@ -147,7 +147,7 @@ export function registerTools(
     "whoami",
     {
       description:
-        "Return the current Kaneo user for the configured authentication method.",
+        "Return the current HypeHub user for the configured authentication method.",
       inputSchema: z.object({}),
       annotations: { readOnlyHint: true },
     },

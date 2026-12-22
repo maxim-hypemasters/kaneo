@@ -178,7 +178,7 @@ describe("writeCardLinks", () => {
     ]);
     expect(result.links).toBe(4);
     expect(result.warnings).toEqual([
-      "This Kaneo server has no features yet, so 2 linked card(s) were imported as related tasks. Update Kaneo to import them into features.",
+      "This HypeHub server has no features yet, so 2 linked card(s) were imported as related tasks. Update HypeHub to import them into features.",
     ]);
   });
 

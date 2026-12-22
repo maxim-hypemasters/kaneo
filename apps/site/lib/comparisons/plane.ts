@@ -6,17 +6,17 @@ export const plane: Comparison = {
   category: "open-source",
   title: "Plane alternative",
   description:
-    "Kaneo is an MIT-licensed Plane alternative: smaller to run, permissively licensed, and with no commercial edition holding features back.",
+    "HypeHub is an MIT-licensed Plane alternative: smaller to run, permissively licensed, and with no commercial edition holding features back.",
   summary: "Smaller to run, MIT rather than AGPL, with SSO in the free build.",
   heading: "The lighter, MIT-licensed Plane alternative",
   subheading:
-    "Plane is a capable open-source tracker with a Community edition and a Commercial edition above it. Kaneo has one edition, MIT licensed, and a much smaller install.",
+    "Plane is a capable open-source tracker with a Community edition and a Commercial edition above it. HypeHub has one edition, MIT licensed, and a much smaller install.",
   verdict:
-    "Kaneo and Plane are both open-source, self-hostable project trackers. Plane's Community edition is AGPL-3.0 and free, with a separate Commercial edition and paid cloud tiers where single sign-on and advanced controls live. Kaneo is MIT licensed with a single edition, includes SSO everywhere, and runs as one container plus PostgreSQL.",
+    "HypeHub and Plane are both open-source, self-hostable project trackers. Plane's Community edition is AGPL-3.0 and free, with a separate Commercial edition and paid cloud tiers where single sign-on and advanced controls live. HypeHub is MIT licensed with a single edition, includes SSO everywhere, and runs as one container plus PostgreSQL.",
   facts: {
     license: "MIT, versus AGPL-3.0 for the Plane Community edition",
-    hosting: "Both self-host. Kaneo is a single container plus PostgreSQL",
-    sso: "Free on every Kaneo build, Pro tier and above on Plane",
+    hosting: "Both self-host. HypeHub is a single container plus PostgreSQL",
+    sso: "Free on every HypeHub build, Pro tier and above on Plane",
     pricing: "$0 self-hosted, cloud from $4 / month",
   },
   rows: [
@@ -36,19 +36,19 @@ export const plane: Comparison = {
   reasons: [
     {
       title: "One edition, no upgrade path to buy",
-      body: "Plane splits into Community, Commercial, and Airgapped editions. Kaneo has one build, and everything in it is yours under MIT.",
+      body: "Plane splits into Community, Commercial, and Airgapped editions. HypeHub has one build, and everything in it is yours under MIT.",
     },
     {
       title: "Less to operate",
-      body: "Kaneo is a container and a database. Plane's self-hosted stack has more services to run, monitor, and upgrade.",
+      body: "HypeHub is a container and a database. Plane's self-hosted stack has more services to run, monitor, and upgrade.",
     },
     {
       title: "Permissive licensing",
-      body: "MIT rather than AGPL matters if you intend to modify Kaneo and offer it as part of a service. It removes the question entirely.",
+      body: "MIT rather than AGPL matters if you intend to modify HypeHub and offer it as part of a service. It removes the question entirely.",
     },
   ],
   migration: {
-    body: "Kaneo imports projects from Plane Cloud or a self-hosted Plane from the app: states, work items with their keys, priorities, dates, labels, comments, and sub-issues. Plane is only read, never changed.",
+    body: "HypeHub imports projects from Plane Cloud or a self-hosted Plane from the app: states, work items with their keys, priorities, dates, labels, comments, and sub-issues. Plane is only read, never changed.",
     href: "https://kaneo.app/docs/core/migrations/from-plane",
     linkText: "Read the import guide",
   },
@@ -61,9 +61,9 @@ export const plane: Comparison = {
         "The Community edition is open source under AGPL-3.0 and free to self-host with no user limits. Plane also sells Commercial and Airgapped editions, and its cloud plans put single sign-on and advanced controls on paid tiers.",
     },
     {
-      question: "Plane or Kaneo for a self-hosted team?",
+      question: "Plane or HypeHub for a self-hosted team?",
       answer:
-        "Plane if you want cycles, modules, and a broader feature set and can run a larger stack. Kaneo if you want MIT licensing, SSO in the free build, and the smallest install that still handles a team.",
+        "Plane if you want cycles, modules, and a broader feature set and can run a larger stack. HypeHub if you want MIT licensing, SSO in the free build, and the smallest install that still handles a team.",
     },
     {
       question: "Does AGPL matter for self-hosting?",
@@ -71,15 +71,15 @@ export const plane: Comparison = {
         "For internal use, generally not. It matters if you modify the code and offer it to others over a network, where AGPL requires you to publish your changes. MIT has no such requirement.",
     },
     {
-      question: "Can I migrate from Plane to Kaneo?",
+      question: "Can I migrate from Plane to HypeHub?",
       answer:
-        "Yes. Kaneo imports projects from Plane Cloud or a self-hosted Plane from the app with a Plane personal access token. States, work items with their keys, priorities, dates, labels, comments, and sub-issues carry over. Cycles, modules, and attachments do not.",
+        "Yes. HypeHub imports projects from Plane Cloud or a self-hosted Plane from the app with a Plane personal access token. States, work items with their keys, priorities, dates, labels, comments, and sub-issues carry over. Cycles, modules, and attachments do not.",
     },
   ],
   related: ["linear", "huly", "jira", "openproject"],
   verifiedOn: "2026-08-19",
   sources: [
     { label: "Plane pricing", href: "https://plane.so/pricing" },
-    { label: "Kaneo pricing", href: "/pricing" },
+    { label: "HypeHub pricing", href: "/pricing" },
   ],
 };

@@ -5,7 +5,7 @@ import removeAssistantSettings from "@/fetchers/assistant/remove-assistant-setti
 import { assistantKeys } from "@/hooks/queries/assistant/assistant-keys";
 import { toast } from "@/lib/toast";
 
-// Turns the assistant off for every member. Chats are kept.
+// Personal providers and existing chats are kept.
 export function useRemoveAssistantSettings() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();

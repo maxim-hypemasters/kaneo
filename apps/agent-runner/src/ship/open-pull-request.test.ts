@@ -28,7 +28,7 @@ async function open(
 
 describe("openPullRequest", () => {
   it("opens a draft when asked, and knows Start's from its marker", async () => {
-    const body = `Work started from Kaneo.\n\n${START_MARKER}`;
+    const body = `Work started from HypeHub.\n\n${START_MARKER}`;
     const { root, pullRequest, log } = await open({ draft: true, body });
     expect(pullRequest).toEqual({
       url: "https://github.com/acme/app/pull/12",

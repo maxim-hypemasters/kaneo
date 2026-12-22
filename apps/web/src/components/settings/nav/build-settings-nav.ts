@@ -111,6 +111,16 @@ export function buildSettingsNav({
           to: "/dashboard/settings/account/security",
           icon: KeyRound,
         },
+        ...(hasAssistant
+          ? [
+              {
+                id: "personal-assistant",
+                label: t("settings:personalAssistant.title"),
+                to: "/dashboard/settings/account/ai-providers",
+                icon: Sparkles,
+              },
+            ]
+          : []),
         {
           id: "developer",
           label: t("settings:apiKeys"),

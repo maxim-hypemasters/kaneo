@@ -14,7 +14,8 @@ import {
   clearProviderError,
   recordProviderError,
 } from "../settings/record-provider-error";
-import type { ReadyAssistantConfig } from "../settings/load-assistant-config";
+import type { TurnConfig } from "../personal/resolve";
+import { completePersonal, PersonalProviderError } from "../personal/complete";
 import type { AssistantTools } from "../tools/assistant-tools";
 import { buildMessages } from "./build-messages";
 import { completionOutcome, partialAnswer } from "./completion-outcome";
@@ -29,7 +30,7 @@ export type RunTurnInput = {
   chatId: string;
   workspace: { id: string; name: string; slug: string };
   user: { id: string; name: string };
-  config: ReadyAssistantConfig;
+  config: TurnConfig;
   tools: AssistantTools;
   emit: EmitEvent;
   /** Aborts on Stop, disconnect, a lost lease or the wall clock. */
@@ -66,6 +67,16 @@ async function callModel(
   const { config, emit, signal } = input;
   let streamed = "";
   try {
+    if (config.state === "personal") {
+      const result = await completePersonal(
+        config.connectionId,
+        messages,
+        tools,
+        signal,
+      );
+      if (result.content) await emit({ type: "delta", text: result.content });
+      return result;
+    }
     return await streamChatCompletion({
       apiKey: config.apiKey,
       model: config.model,
@@ -82,10 +93,18 @@ async function callModel(
   } catch (error) {
     await saveInterrupted(input, streamed);
     if (signal.aborted) return null;
+    if (error instanceof PersonalProviderError) {
+      await emit({
+        type: "error",
+        code: "ASSISTANT_PERSONAL_FAILED",
+        retryable: true,
+      });
+      return null;
+    }
     const failure = providerFailure(error);
     if (!failure) throw error;
     const recorded = providerErrorToRecord(failure.code);
-    if (recorded) {
+    if (recorded && config.state === "ready") {
       await recordProviderError(
         input.workspace.id,
         recorded,
@@ -118,7 +137,8 @@ export async function runTurn(input: RunTurnInput): Promise<void> {
     canWrite,
   });
   let toolCallsLeft = MAX_TOOL_CALLS_PER_TURN;
-  let providerErrorCleared = config.lastErrorCode === null;
+  let providerErrorCleared =
+    config.state === "personal" || config.lastErrorCode === null;
 
   for (let modelCalls = 0; !signal.aborted; modelCalls++) {
     if (modelCalls >= MAX_MODEL_CALLS_PER_TURN) {
@@ -159,7 +179,7 @@ export async function runTurn(input: RunTurnInput): Promise<void> {
       usage: result.usage,
     });
     if (result.usage) await recordUsage(workspace.id, user.id, result.usage);
-    if (!providerErrorCleared) {
+    if (!providerErrorCleared && config.state === "ready") {
       await clearProviderError(workspace.id, config.keyCiphertext);
       providerErrorCleared = true;
     }

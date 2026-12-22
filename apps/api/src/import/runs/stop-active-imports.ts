@@ -8,7 +8,7 @@ import {
 } from "../import-run-project";
 import { logImportError } from "../log-import-error";
 
-export const RESTART_ERROR = "Kaneo restarted during the import.";
+export const RESTART_ERROR = "HypeHub restarted during the import.";
 
 const SHUTDOWN_GRACE_MS = 5_000;
 

@@ -29,8 +29,8 @@ For Kubernetes, pass the same values through a Secret using your deployment's ex
 ## Connect the project
 
 1. Open **Settings → Projects**, select the project, then open **Integrations** and select **Connect** next to GitHub.
-2. Link your GitHub account if Kaneo asks for it. Kaneo uses it to confirm that you administer the repository.
-3. Type the repository as `owner/name`, or select **Browse** and search the repositories your installed app can reach. Kaneo checks the installation as soon as you pick one.
+2. Link your GitHub account if HypeHub asks for it. HypeHub uses it to confirm that you administer the repository.
+3. Type the repository as `owner/name`, or select **Browse** and search the repositories your installed app can reach. HypeHub checks the installation as soon as you pick one.
 4. Select **Connect repository**.
 5. Create a test task and check that its GitHub issue appears.
 
@@ -48,7 +48,7 @@ After connecting a repository, test the integration thoroughly:
 <Step>
 **Test Task to Issue Creation**
 
-Create a new task in your connected Kaneo project with:
+Create a new task in your connected HypeHub project with:
 - A clear title
 - A description
 - Set priority and status
@@ -56,7 +56,7 @@ Create a new task in your connected Kaneo project with:
 Navigate to your GitHub repository and verify:
 - A new issue was created
 - The issue has `priority:*` and `status:*` labels
-- A comment links back to the Kaneo task
+- A comment links back to the HypeHub task
 </Step>
 
 <Step>
@@ -83,7 +83,7 @@ In GitHub:
 1. Create a new issue
 2. Add labels like `priority:high` or `status:in-progress`
 
-In Kaneo:
+In HypeHub:
 - Verify a task was created from the issue
 - Check that priority and status match the labels
 - Confirm the task links to the GitHub issue
@@ -93,9 +93,9 @@ In Kaneo:
 **Test Label Synchronization**
 
 Test both directions:
-1. Change task priority in Kaneo → Check issue labels in GitHub
-2. Add/remove labels in GitHub → Check task in Kaneo
-3. Change task status in Kaneo → Check if issue is closed/reopened
+1. Change task priority in HypeHub → Check issue labels in GitHub
+2. Add/remove labels in GitHub → Check task in HypeHub
+3. Change task status in HypeHub → Check if issue is closed/reopened
 </Step>
 
 </Steps>
@@ -104,7 +104,7 @@ Test both directions:
 
 ### Branch Naming Patterns
 
-Configure how Kaneo matches branches to tasks in your project's GitHub integration settings:
+Configure how HypeHub matches branches to tasks in your project's GitHub integration settings:
 
 **Predefined Patterns:**
 - `{type}/{slug}-{number}/{title}` (default) - e.g., `feature/proj-123/add-dark-mode` for a task and `bugfix/proj-124/login-button-does-nothing` for a bug
@@ -126,15 +126,15 @@ The `{type}` variable is `bugfix` for a bug and `feature` for a task, `{slug}` i
 
 Under the default pattern, a branch matches with or without its title, so `feature/proj-123` and `feature/proj-123/fix-login` both link to `PROJ-123`, in any letter case. A pattern with `-{title}` needs the dash before the title: under `{slug}-{number}-{title}`, `proj-123-fix-bug` links and `proj-123` doesn't.
 
-Projects that still used the old default, `{slug}-{number}`, switch to the new default when Kaneo is upgraded; projects that chose another pattern keep it. Under the new default, branches named the old way, such as `proj-123`, no longer link by name. Their pull requests still link through a title such as `PROJ-123: Fix login`.
+Projects that still used the old default, `{slug}-{number}`, switch to the new default when HypeHub is upgraded; projects that chose another pattern keep it. Under the new default, branches named the old way, such as `proj-123`, no longer link by name. Their pull requests still link through a title such as `PROJ-123: Fix login`.
 
 ### Pull Request Task References
 
-Kaneo checks the configured branch pattern first, then explicit task references in the PR title and body. Use your project key, such as `PROJ-42` or `fix(PROJ-42): correct the link`, or an explicit `task: 42` marker. Task markers require a separator after `task`; words such as `task42` do not identify a task.
+HypeHub checks the configured branch pattern first, then explicit task references in the PR title and body. Use your project key, such as `PROJ-42` or `fix(PROJ-42): correct the link`, or an explicit `task: 42` marker. Task markers require a separator after `task`; words such as `task42` do not identify a task.
 
-Issue references use the remote repository's numbering. A title containing `#61` or a body containing `Closes #61` resolves through the issue link recorded by this integration. If GitHub issue 61 is linked to Kaneo task `PROJ-42`, the PR belongs to `PROJ-42`, even if `PROJ-61` also exists. Same-repository `owner/repo#61` references and issue URLs are also supported. References to another repository are ignored.
+Issue references use the remote repository's numbering. A title containing `#61` or a body containing `Closes #61` resolves through the issue link recorded by this integration. If GitHub issue 61 is linked to HypeHub task `PROJ-42`, the PR belongs to `PROJ-42`, even if `PROJ-61` also exists. Same-repository `owner/repo#61` references and issue URLs are also supported. References to another repository are ignored.
 
-Links from **Copy task link**, such as `https://kaneo.example.com/acme/task/PROJ-42/fix-login`, contain the project key, so pasting one in the PR title or body links the PR to that task. If none of those match, Kaneo also looks for a full task URL (`/dashboard/workspace/.../task/...`). A PR with full URLs to more than one task, or to a task in another project, is not linked.
+Links from **Copy task link**, such as `https://kaneo.example.com/acme/task/PROJ-42/fix-login`, contain the project key, so pasting one in the PR title or body links the PR to that task. If none of those match, HypeHub also looks for a full task URL (`/dashboard/workspace/.../task/...`). A PR with full URLs to more than one task, or to a task in another project, is not linked.
 
 Without an explicit task reference, unmapped issues do not create PR associations. References that map to multiple tasks within the integration are skipped. Repeated issue links to the same task are accepted. Bare numeric title shortcuts such as `[42]`, `(42)`, or `42: ...` are not task identifiers; use the project key instead.
 
@@ -154,7 +154,7 @@ Customize when tasks automatically change status:
 
 Configure these under **Workflow → Automations** to match your workflow.
 
-Draft pull requests no longer move the task when they open. Kaneo links a draft to its task and shows it as a draft. When you select **Ready for review** on GitHub, Kaneo applies the pull-request rule above. Converting a pull request back to a draft updates its badge and leaves the task where it is.
+Draft pull requests no longer move the task when they open. HypeHub links a draft to its task and shows it as a draft. When you select **Ready for review** on GitHub, HypeHub applies the pull-request rule above. Converting a pull request back to a draft updates its badge and leaves the task where it is.
 
 <Warning>
 A completed task moves again only when new work starts on it: the first push to a branch that is not yet linked to the task, or a pull request that is not yet linked to it and opens ready for review. More pushes to a linked branch, or reopening a pull request, leave a completed task where it is. Marking a linked draft ready for review never moves a task that is completed, archived, or in Triage.
@@ -162,22 +162,22 @@ A completed task moves again only when new work starts on it: the first push to 
 
 ### Label Synchronization
 
-Kaneo automatically creates and syncs these label types:
+HypeHub automatically creates and syncs these label types:
 
 **System Labels** (managed automatically):
 - `priority:low`, `priority:medium`, `priority:high`, `priority:urgent`
 - `status:to-do`, `status:in-progress`, `status:in-review`, `status:done`, `status:planned`, `status:archived`
 
 **Custom Labels:**
-- Any labels added to GitHub issues (not starting with `priority:` or `status:`) are synced to Kaneo
-- Labels added in Kaneo can be synced to GitHub (if configured)
+- Any labels added to GitHub issues (not starting with `priority:` or `status:`) are synced to HypeHub
+- Labels added in HypeHub can be synced to GitHub (if configured)
 
 ### Multiple Organizations
 If you need to connect repositories from multiple GitHub organizations:
 
 1. Install your GitHub App on each organization
 2. Grant appropriate permissions for each organization
-3. Each Kaneo project can connect to any repository where your app is installed
+3. Each HypeHub project can connect to any repository where your app is installed
 
 ---
 

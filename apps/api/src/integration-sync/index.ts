@@ -122,7 +122,7 @@ const resumeRoute = createRoute({
   tags: ["Integration sync"],
   summary: "Resume a reviewed issue link",
   description:
-    "Explicitly choose the current Kaneo or repository title, description and open/closed state. Existing links are reused; historical comments are not replayed. The task must still match its outgoing rule. A changed comparison requires another review.",
+    "Explicitly choose the current HypeHub or repository title, description and open/closed state. Existing links are reused; historical comments are not replayed. The task must still match its outgoing rule. A changed comparison requires another review.",
   middleware: [...manage, requireWorkspacePermission({ task: ["update"] })],
   request: { params: resumeParams, body: body(resumeBody) },
   responses: {

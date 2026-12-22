@@ -55,7 +55,7 @@ function workSteps(followUp: boolean, checkTestCases: boolean) {
       "Implement the change with the smallest diff that fully solves the task. Add or update tests for it.",
       "Run the relevant tests, linters and type checks the repository documents, and fix failures you caused.",
       checkTestCases
-        ? "Check the Kaneo test cases below as described there, fixing the work until they pass."
+        ? "Check the HypeHub test cases below as described there, fixing the work until they pass."
         : null,
       COMMIT,
       "Finish with a short pull request summary in Markdown, at most 20 lines: what changed, how you verified it, and anything a reviewer should check.",
@@ -65,7 +65,7 @@ function workSteps(followUp: boolean, checkTestCases: boolean) {
     "Do what the people's messages ask, with the smallest diff that fully does it, and add or update tests for what you change. When they only ask a question, or nothing needs to change, change nothing.",
     "If you changed the code, run the relevant tests, linters and type checks the repository documents, and fix failures you caused.",
     checkTestCases
-      ? "If you changed the code, check the Kaneo test cases below as described there, fixing the work until they pass."
+      ? "If you changed the code, check the HypeHub test cases below as described there, fixing the work until they pass."
       : null,
     COMMIT,
     "Finish with a short reply to the people in Markdown, at most 20 lines: what you changed and how you verified it, or your answer when nothing needed to change.",

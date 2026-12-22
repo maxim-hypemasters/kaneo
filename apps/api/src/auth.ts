@@ -189,40 +189,40 @@ function getAuthEmailCopy(locale?: string | null) {
 
   if (localeKey === "de") {
     return {
-      magicLinkSubject: "Anmeldelink für Kaneo",
-      otpSubject: (otp: string) => `${otp} ist dein Kaneo-Anmeldecode`,
-      passwordResetSubject: "Kaneo-Passwort zurücksetzen",
+      magicLinkSubject: "Anmeldelink für HypeHub",
+      otpSubject: (otp: string) => `${otp} ist dein HypeHub-Anmeldecode`,
+      passwordResetSubject: "HypeHub-Passwort zurücksetzen",
     };
   }
 
   if (localeKey === "vi") {
     return {
-      magicLinkSubject: "Liên kết đăng nhập Kaneo",
-      otpSubject: (otp: string) => `${otp} là mã đăng nhập Kaneo của bạn`,
-      passwordResetSubject: "Đặt lại mật khẩu Kaneo",
+      magicLinkSubject: "Liên kết đăng nhập HypeHub",
+      otpSubject: (otp: string) => `${otp} là mã đăng nhập HypeHub của bạn`,
+      passwordResetSubject: "Đặt lại mật khẩu HypeHub",
     };
   }
 
   if (localeKey === "ja") {
     return {
-      magicLinkSubject: "Kaneo ログインリンク",
-      otpSubject: (otp: string) => `Kaneo のサインインコード: ${otp}`,
-      passwordResetSubject: "Kaneo のパスワードをリセット",
+      magicLinkSubject: "HypeHub ログインリンク",
+      otpSubject: (otp: string) => `HypeHub のサインインコード: ${otp}`,
+      passwordResetSubject: "HypeHub のパスワードをリセット",
     };
   }
 
   if (localeKey === "zh-tw") {
     return {
-      magicLinkSubject: "Kaneo 登入連結",
-      otpSubject: (otp: string) => `你的 Kaneo 登入驗證碼：${otp}`,
-      passwordResetSubject: "重設 Kaneo 密碼",
+      magicLinkSubject: "HypeHub 登入連結",
+      otpSubject: (otp: string) => `你的 HypeHub 登入驗證碼：${otp}`,
+      passwordResetSubject: "重設 HypeHub 密碼",
     };
   }
 
   return {
-    magicLinkSubject: "Login for Kaneo",
-    otpSubject: (otp: string) => `${otp} is your Kaneo sign-in code`,
-    passwordResetSubject: "Reset your Kaneo password",
+    magicLinkSubject: "Login for HypeHub",
+    otpSubject: (otp: string) => `${otp} is your HypeHub sign-in code`,
+    passwordResetSubject: "Reset your HypeHub password",
   };
 }
 
@@ -247,6 +247,7 @@ function getDeviceAuthVerificationUri(): string {
 const deletedWorkspaceMembers = new WeakMap<object, string[]>();
 
 export const auth = betterAuth({
+  appName: "HypeHub",
   baseURL: baseURLWithoutPath,
   trustedOrigins,
   secret: authSecret,

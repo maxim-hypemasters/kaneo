@@ -27,7 +27,7 @@ export async function generateMetadata({
     alternates: { canonical: blogPath(post.slug) },
     openGraph: {
       type: "article",
-      title: `${post.title} | Kaneo`,
+      title: `${post.title} | HypeHub`,
       description: post.description,
       url,
       publishedTime: post.date,

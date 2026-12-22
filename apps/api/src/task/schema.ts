@@ -90,7 +90,7 @@ export const listTasksQuery = z.object({
 // The zone a date was picked in, so the server reads the same calendar day.
 const dayTimeZone = planningTimeZone.optional().openapi({
   description:
-    "IANA timezone whose calendar days these dates name, used to check them against the assignee's days away (approved time off and public holidays). Kaneo's web app sends the browser's. Defaults to the project's planning timezone, then UTC.",
+    "IANA timezone whose calendar days these dates name, used to check them against the assignee's days away (approved time off and public holidays). HypeHub's web app sends the browser's. Defaults to the project's planning timezone, then UTC.",
 });
 
 export const bulkUpdateBody = z.object({
@@ -111,7 +111,7 @@ export const bulkUpdateBody = z.object({
   }),
   timeZone: planningTimeZone.optional().openapi({
     description:
-      "Used by updateDueDate and updateAssignee: the IANA timezone whose calendar days the dates name, to check them against the assignee's days away (approved time off and public holidays). Kaneo's web app sends the browser's. Defaults to each project's planning timezone, then UTC.",
+      "Used by updateDueDate and updateAssignee: the IANA timezone whose calendar days the dates name, to check them against the assignee's days away (approved time off and public holidays). HypeHub's web app sends the browser's. Defaults to each project's planning timezone, then UTC.",
   }),
 });
 

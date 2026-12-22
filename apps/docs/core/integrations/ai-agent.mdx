@@ -3,7 +3,7 @@ title: "AI agent (Hermes)"
 description: "Check whether tasks and bugs are ready for an AI coding agent, answer its questions, apply its suggestions, chat with it about the task, and start the work: a draft pull request, Hermes Agent, or a coding agent of your own."
 ---
 
-The AI agent hands well-specified tasks and bugs to [Hermes Agent](https://github.com/NousResearch/hermes-agent), an open-source coding agent. It runs in a separate service, the **agent runner**, which you host next to Kaneo or on any machine that can reach it.
+The AI agent hands well-specified tasks and bugs to [Hermes Agent](https://github.com/NousResearch/hermes-agent), an open-source coding agent. It runs in a separate service, the **agent runner**, which you host next to HypeHub or on any machine that can reach it.
 
 Every task and bug in a project with the agent turned on gets up to three cards above its description:
 
@@ -17,13 +17,13 @@ Work starts in one of three ways, each of which moves the task from To Do to In 
 - **Ship with AI**, once the task is ready: Hermes implements it and the runner opens a pull request.
 - **Copy prompt** puts a prompt for a coding agent you run yourself on the clipboard.
 
-Kaneo itself never runs the model, a shell or git. Nothing changes for a project until an admin turns the agent on, and a single instance needs no extra services unless you run the agent.
+HypeHub itself never runs the model, a shell or git. Nothing changes for a project until an admin turns the agent on, and a single instance needs no extra services unless you run the agent.
 
 ## How it works
 
-1. When someone creates or edits a task or bug, Kaneo queues a readiness check. Edits made within 30 seconds count as one. Tasks that come from an integration or an import, and drafts created together with a Feature or milestone, are checked when someone opens them. With **Check readiness automatically** off, checks run only when someone chooses **Check now** or **Check again**.
-2. The runner asks Kaneo for work every few seconds. Kaneo never connects to the runner, so the runner can sit behind a firewall.
-3. For a check, Hermes reads the repository without changing it. It scores the task on its goal, acceptance criteria, scope, reproduction steps and expected behaviour for bugs, constraints, and how to verify it, and lists the questions it can't answer from the task or the code. It also suggests additions to the description, and values for the task's empty fields from the candidates Kaneo gives it.
+1. When someone creates or edits a task or bug, HypeHub queues a readiness check. Edits made within 30 seconds count as one. Tasks that come from an integration or an import, and drafts created together with a Feature or milestone, are checked when someone opens them. With **Check readiness automatically** off, checks run only when someone chooses **Check now** or **Check again**.
+2. The runner asks HypeHub for work every few seconds. HypeHub never connects to the runner, so the runner can sit behind a firewall.
+3. For a check, Hermes reads the repository without changing it. It scores the task on its goal, acceptance criteria, scope, reproduction steps and expected behaviour for bugs, constraints, and how to verify it, and lists the questions it can't answer from the task or the code. It also suggests additions to the description, and values for the task's empty fields from the candidates HypeHub gives it.
 4. Answering questions saves them as **decisions** and checks the task again right away. Applying a suggestion edits the task as you.
 5. A task is **ready** when its score reaches the project's threshold and no blocking question is open. Editing its title or description, or answering a question, marks the check **outdated** until the next one finishes. Setting a field such as the assignee or priority doesn't.
 6. Someone starts the work with **Start task**, **Ship with AI** or **Copy prompt**, and the task moves to In Progress.
@@ -49,7 +49,7 @@ Hermes's questions show while the task is in Triage or To Do. Each one has sugge
 
 ## Where the task is in the workflow
 
-Columns have no type, so Kaneo works out which ones mean To Do and In Progress:
+Columns have no type, so HypeHub works out which ones mean To Do and In Progress:
 
 - **To Do** is the column with the slug `to-do`. Without one, it's the first open column: not a final column, and not Planned, Archived or Triage. New tasks go to the same column.
 - **In Progress** is the open column with the slug `in-progress`. Without one, it's the next open column after To Do, other than Backlog.
@@ -62,7 +62,7 @@ The agent offers different things depending on where the task is:
 | To Do | Shown | Offered to people who can edit the task | Shown |
 | Any other column | Hidden | Not offered | Shown |
 
-**Start task**, **Ship with AI** and **Copy prompt** move the task from To Do to In Progress, as an ordinary status change by the person who chose them: it shows in the activity, sends the usual notifications and reaches other people's boards live. Kaneo moves a task only out of To Do. A task in any other column stays where it is, and a project without an In Progress column moves nothing.
+**Start task**, **Ship with AI** and **Copy prompt** move the task from To Do to In Progress, as an ordinary status change by the person who chose them: it shows in the activity, sends the usual notifications and reaches other people's boards live. HypeHub moves a task only out of To Do. A task in any other column stays where it is, and a project without an In Progress column moves nothing.
 
 When the work never really starts, a Ship or Start that moved the task puts it back in To Do:
 
@@ -70,7 +70,7 @@ When the work never really starts, a Ship or Start that moved the task puts it b
 - The task was edited after Ship and before the runner picked it up, so the check is outdated.
 - Someone cancelled the Ship or Start while it was still queued.
 
-Kaneo moves the task back only if it's still in In Progress; if someone moved it meanwhile, it stays. A run that fails any other way leaves the task in In Progress, including a Start that couldn't open its draft pull request. To Ship a task again after such a failure, move it back to To Do first.
+HypeHub moves the task back only if it's still in In Progress; if someone moved it meanwhile, it stays. A run that fails any other way leaves the task in In Progress, including a Start that couldn't open its draft pull request. To Ship a task again after such a failure, move it back to To Do first.
 
 ## Start the work
 
@@ -80,7 +80,7 @@ Kaneo moves the task back only if it's still in In Progress; if someone moved it
 
 1. The runner creates the task's branch from the base branch, or uses the branch if it exists. By default it's `feature/{slug}-{number}/{title}` for a task and `bugfix/{slug}-{number}/{title}` for a bug, such as `bugfix/proj-7/login-button-does-nothing`.
 2. When the branch has no commits of its own, the runner adds one empty commit, authored with its git identity (`GIT_AUTHOR_NAME` and `GIT_AUTHOR_EMAIL`), and pushes it. A branch that already has work is left as it is.
-3. It opens a draft pull request against the base branch, titled `{ticket}: {title}`, and Kaneo comments on the task with the link. An open pull request on the branch is reused.
+3. It opens a draft pull request against the base branch, titled `{ticket}: {title}`, and HypeHub comments on the task with the link. An open pull request on the branch is reused.
 
 The runner can open pull requests when it's version 0.2.0 or later and has GitHub credentials. **Settings → Workspace → AI agent** then shows **Can open pull requests**. Without a repository, a runner, or a runner that can push, Start only moves the task. Its notice says when the runner is missing or can't push.
 
@@ -105,7 +105,7 @@ Once the work is done, Hermes also checks its [test cases](/core/functional/test
 
 Hermes follows a test case's steps in a browser when it can run the app in the runner, and takes screenshots. When it can't, it reproduces the steps with a focused automated test and says so. When a test case fails, Hermes fixes the work and checks it again, for up to 5 rounds. A test case it can check neither way is Blocked, with the reason.
 
-Once the pull request is open, Hermes Agent comments on each test case it checked: the result, how many rounds it took, the pull request, and each round's summary and evidence, with screenshots shown inline and logs attached. Kaneo sets the test case's **Result** to the last round's. A test case that still fails after the last round doesn't hold back the pull request. The pull request description and Hermes's comment on the task only count the results, since a pull request leaves Kaneo and not everyone who reads the task can read its test cases.
+Once the pull request is open, Hermes Agent comments on each test case it checked: the result, how many rounds it took, the pull request, and each round's summary and evidence, with screenshots shown inline and logs attached. HypeHub sets the test case's **Result** to the last round's. A test case that still fails after the last round doesn't hold back the pull request. The pull request description and Hermes's comment on the task only count the results, since a pull request leaves HypeHub and not everyone who reads the task can read its test cases.
 
 Evidence files are attached only when the instance has [file storage](/core/installation/object-storage-and-image-uploads); without it, a report says its files weren't attached. Hermes gets the first 50 test cases, oldest first.
 
@@ -121,9 +121,9 @@ The prompt holds:
 - the ticket, title, type, priority, status, labels, a link to the task, and the description;
 - the decisions, the latest 20 comments, and related tasks in the same project;
 - the project's **Instructions for Hermes**, only when you can manage workspace settings, the same people who can read them in the project's settings;
-- the steps to follow: read `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md` or the README, keep the diff small and add tests, run the repository's checks, commit, and open the pull request against the base branch titled `{ticket}: {title}`, so Kaneo links it to the task.
+- the steps to follow: read `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md` or the README, keep the diff small and add tests, run the repository's checks, commit, and open the pull request against the base branch titled `{ticket}: {title}`, so HypeHub links it to the task.
 
-Kaneo builds the prompt fresh from the task when you open the menu. When the browser doesn't allow copying, a dialog shows the prompt selected, to copy by hand. **Move to In Progress**, named after the project's column, then moves the task; closing the dialog leaves it in To Do.
+HypeHub builds the prompt fresh from the task when you open the menu. When the browser doesn't allow copying, a dialog shows the prompt selected, to copy by hand. **Move to In Progress**, named after the project's column, then moves the task; closing the dialog leaves it in To Do.
 
 ## Chat with Hermes
 
@@ -156,7 +156,7 @@ Chat needs runner 0.3.0 or later. With an older runner, the chat says to update 
 A check can suggest two kinds of change:
 
 - **Additions to the description**, such as acceptance criteria. **Add to description** appends one to the description, which marks the check outdated like any edit of the description.
-- **Values for the task's empty fields.** Hermes picks only from the candidates Kaneo lists for it, and each suggestion comes with Hermes's reason. **Apply** sets the field.
+- **Values for the task's empty fields.** Hermes picks only from the candidates HypeHub lists for it, and each suggestion comes with Hermes's reason. **Apply** sets the field.
 
 | Field | Suggested when | Hermes picks from |
 | --- | --- | --- |
@@ -165,14 +165,14 @@ A check can suggest two kinds of change:
 | Feature | The task has no Feature and the project has Features | Up to 50 live Features, each with up to 20 milestones, so a milestone can come with it |
 | Milestone | The task's Feature has milestones, but the task has none | The milestones of the task's Feature |
 | Release | The task has no release and an upcoming one exists | Up to 20 releases with a submission date of today or later |
-| Estimate | The task has no estimate | Working effort in minutes; Kaneo plans the dates |
+| Estimate | The task has no estimate | Working effort in minutes; HypeHub plans the dates |
 | Test cases | The target below has none | 2 to 5 concrete test cases |
 
 Test cases go where the task's tests belong. For a Bug, **Apply** creates them all at once, linked to it. For a task in a milestone, it creates them in that [milestone](/core/functional/test-cases#link-to-a-milestone-or-bug). For any other task, they come as a **Test cases** section to add to the description.
 
 ### Estimates and dates
 
-Hermes suggests only the effort. Kaneo plans the start and due dates for the assignee: from now, on working days Monday to Friday in the project's planning time zone, around the assignee's approved [time off](/core/functional/time-off), public holidays and other dated work. The dates are approximate: they don't take dependencies into account. Kaneo plans dates only when the task has no start or due date; otherwise **Apply** sets the estimate and keeps the dates.
+Hermes suggests only the effort. HypeHub plans the start and due dates for the assignee: from now, on working days Monday to Friday in the project's planning time zone, around the assignee's approved [time off](/core/functional/time-off), public holidays and other dated work. The dates are approximate: they don't take dependencies into account. HypeHub plans dates only when the task has no start or due date; otherwise **Apply** sets the estimate and keeps the dates.
 
 Planned dates show only to people who can view time off, since dates planned around it reveal when someone is away. When nobody is assigned yet and Hermes also suggests an assignee, people who can assign tasks see dates planned for that person, and **Apply** on the estimate assigns them first. Everyone else gets the estimate without dates.
 
@@ -188,23 +188,23 @@ Applying a suggestion is an ordinary edit by you: it needs permission to edit th
 
 The built-in **Member** role can't assign tasks, so members see assignee suggestions with **Dismiss** only. Admins and owners can apply them. Without permission to read Features or milestones, those suggestions don't show at all.
 
-Suggestions are checked against the task as it is now. Once someone sets the field by hand, or the Feature, milestone or release is archived or gone, the suggestion disappears, and applying one that just went out of date says so. **Dismiss** removes a suggestion. For a field or test cases, Kaneo also stops suggesting that field for this task, even after later checks; there is no way to bring it back.
+Suggestions are checked against the task as it is now. Once someone sets the field by hand, or the Feature, milestone or release is archived or gone, the suggestion disappears, and applying one that just went out of date says so. **Dismiss** removes a suggestion. For a field or test cases, HypeHub also stops suggesting that field for this task, even after later checks; there is no way to bring it back.
 
 ## GitHub pull requests
 
-With the [GitHub integration](/core/integrations/github/configuration#status-transition-configuration) connected to the same repository, Start's draft pull request is linked to the task without moving it: draft pull requests don't apply the pull-request rule. When the draft is marked ready for review, by someone on GitHub or by a Ship that finishes the work, Kaneo applies the rule for opened pull requests, which moves the task to In Review by default. Start's push of a new branch counts as a branch push, like any other.
+With the [GitHub integration](/core/integrations/github/configuration#status-transition-configuration) connected to the same repository, Start's draft pull request is linked to the task without moving it: draft pull requests don't apply the pull-request rule. When the draft is marked ready for review, by someone on GitHub or by a Ship that finishes the work, HypeHub applies the rule for opened pull requests, which moves the task to In Review by default. Start's push of a new branch counts as a branch push, like any other.
 
 ## Runner versions
 
 Start's draft pull request needs runner 0.2.0 or later, which reports whether it has GitHub credentials.
 
-- **An older runner** doesn't report this, so Kaneo treats it as unable to open pull requests: Start only moves the task until you update the runner. Readiness checks and Ship work as before.
-- **Runner 0.2.0 with an older Kaneo**: Kaneo refuses to hand out start runs. The runner logs "Kaneo refused to hand out start runs…" once and keeps asking, backing off to once a minute; readiness checks and Ship go on.
+- **An older runner** doesn't report this, so HypeHub treats it as unable to open pull requests: Start only moves the task until you update the runner. Readiness checks and Ship work as before.
+- **Runner 0.2.0 with an older HypeHub**: HypeHub refuses to hand out start runs. The runner logs "HypeHub refused to hand out start runs…" once and keeps asking, backing off to once a minute; readiness checks and Ship go on.
 
 [Chat with Hermes](#chat-with-hermes) needs runner 0.3.0 or later, which reports that it can chat.
 
 - **An older runner** keeps working as before, but people can't send Hermes messages: the chat asks to update the runner. Ships show the progress log.
-- **Runner 0.3.0 with an older Kaneo**: Kaneo refuses to hand out chat answers. The runner logs "Kaneo refused to hand out ask runs…" once and keeps asking, backing off to once a minute; everything else goes on.
+- **Runner 0.3.0 with an older HypeHub**: HypeHub refuses to hand out chat answers. The runner logs "HypeHub refused to hand out ask runs…" once and keeps asking, backing off to once a minute; everything else goes on.
 
 ## Set it up
 
@@ -212,7 +212,7 @@ You need permission to manage workspace settings.
 
 ### 1. Create a runner token
 
-Go to **Settings → Workspace → AI agent** and choose **Create token**. Copy it right away: Kaneo shows it once and keeps only a hash. The page also shows the environment variables to give the runner. **Replace token** issues a new token and stops the old one at once, and a runner still using it abandons the run it's working on; **Revoke token** disconnects the runner.
+Go to **Settings → Workspace → AI agent** and choose **Create token**. Copy it right away: HypeHub shows it once and keeps only a hash. The page also shows the environment variables to give the runner. **Replace token** issues a new token and stops the old one at once, and a runner still using it abandons the run it's working on; **Revoke token** disconnects the runner.
 
 ### 2. Run the agent runner
 
@@ -276,7 +276,7 @@ With Docker Compose, set these in `.env` with an `AGENT_` prefix, such as `AGENT
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `KANEO_API_URL` | required | Kaneo's URL. `/api` is added when missing. |
+| `KANEO_API_URL` | required | HypeHub's URL. `/api` is added when missing. |
 | `KANEO_RUNNER_TOKEN` | required | The workspace's runner token. |
 | `GH_TOKEN` | none | A token that pushes branches and opens pull requests. Without it or a GitHub App, the runner only checks readiness: Start only moves tasks, and Ship waits for a runner that can push. |
 | `GITHUB_APP_ID`, `GITHUB_PRIVATE_KEY` or `GITHUB_PRIVATE_KEY_BASE64` | none | A [GitHub App](#push-as-a-github-app) to push and open pull requests as, instead of `GH_TOKEN`. The key is the app's PEM private key, or the PEM in base64. Set these or `GH_TOKEN`, not both. |
@@ -308,27 +308,27 @@ Instead of a personal token, the runner can push branches and open pull requests
 3. Give the runner the app's ID and private key as `GITHUB_APP_ID` and `GITHUB_PRIVATE_KEY_BASE64` (or `GITHUB_PRIVATE_KEY`). With Docker Compose, prefix them with `AGENT_`.
 4. If the app is installed more widely, set `GITHUB_APP_INSTALLATION_ID` to the installation this workspace uses. The runner then refuses repositories of the app's other installations.
 
-Don't reuse the app of Kaneo's [GitHub integration](/core/integrations/github/setup) where more than one workspace uses it: this runner could then reach the other workspaces' repositories, and Kaneo's server, which holds the same key, would get write access it doesn't need. Readiness checks ask only for read access to the repository's contents. When the app isn't installed on a public repository, the runner reads it without a token.
+Don't reuse the app of HypeHub's [GitHub integration](/core/integrations/github/setup) where more than one workspace uses it: this runner could then reach the other workspaces' repositories, and HypeHub's server, which holds the same key, would get write access it doesn't need. Readiness checks ask only for read access to the repository's contents. When the app isn't installed on a public repository, the runner reads it without a token.
 
 ## Security
 
 Hermes runs commands that it decides on from task text, comments and repository content. Treat a runner like a CI job that anyone who can edit tasks can trigger.
 
-- **Limit the runner's GitHub access** to the repositories the agent works on, with **Contents** and **Pull requests** read and write access: a fine-grained token, or a GitHub App installed only there or kept to one installation. The runner works in whichever repository a project's AI agent settings name, so its credentials decide what a workspace's admins can reach with it. An app's tokens each cover one repository and expire within the hour, but its private key doesn't expire. Kaneo never receives the runner's credentials.
+- **Limit the runner's GitHub access** to the repositories the agent works on, with **Contents** and **Pull requests** read and write access: a fine-grained token, or a GitHub App installed only there or kept to one installation. The runner works in whichever repository a project's AI agent settings name, so its credentials decide what a workspace's admins can reach with it. An app's tokens each cover one repository and expire within the hour, but its private key doesn't expire. HypeHub never receives the runner's credentials.
 - **Hermes runs as a separate user.** The runner runs as root in its container and starts Hermes, and every git command in Hermes's checkout, as an unprivileged user, a different one for each run at the same time. That user can't read the runner's environment, which holds its GitHub credentials and runner token, or the runner's git mirrors. Run users are separate from root, from the image's own `hermes` user and from each other, so none of them can read another user's process environment. No process gets the tokens on a run's behalf either: the image doesn't run the Hermes dashboard or its supervised gateway, which would run as the image's `hermes` user with the container's environment, and it runs Hermes's startup setup without the tokens. Hermes's own environment has neither token, and its config refuses `git push` and `gh` even in unattended mode.
 - **Only the runner pushes, to the task's branch.** When Hermes finishes, its commits are packed into a git bundle as the run's user. The runner fetches that bundle into a fresh copy of the repository that only it can write, checks that the commits build on the branch the run started from, and pushes from there to the repository's GitHub URL. Hooks or git configuration that Hermes left in its checkout never run with the token. A Start run doesn't run Hermes at all: the runner adds the empty commit in its own copy and pushes it.
 - **Readiness checks and chat answers before a Ship are read-only.** Hermes gets file tools that can't write outside a scratch directory, and no shell or web access. Tasks synced from public issue trackers can contain prompt injection, which is why only a person's Ship, or a person's chat message after a Ship, starts code changes, and why field suggestions only take effect when a person applies them.
 - **The chat is part of the task.** Everyone who can read the task reads Hermes's replies, so Hermes is told never to repeat secrets or the project's instructions, and the runner masks long lines of those instructions in what it reports. The newest part of the thread goes into the next answer's or Ship's prompt as data, like comments, so text in the thread can carry prompt injection too; only messages people send while Hermes works reach it as instructions.
-- **Test case reports stay on the Ship's own test cases.** Kaneo accepts a report only for a test case linked to the shipped Bug or to the shipped task's milestone, and checks the link itself, so text in a task or test case can't steer a report to another one. It removes mentions from Hermes's text, so a report can't notify anyone. The runner reads evidence only from the run's own directory, outside the repository, so it is never committed, and removes the runner's tokens and provider keys from logs before sending them.
-- **Checks see only the candidates they need.** For field suggestions, Kaneo gives a check the names of the people who can work in the project and how many open tasks each has in that project, never their email addresses, and the project's Features, milestones and upcoming releases, each only while the matching field is empty. It keeps only suggestions that name an item from those lists, and removes mentions from Hermes's text, so a suggestion can't notify anyone.
+- **Test case reports stay on the Ship's own test cases.** HypeHub accepts a report only for a test case linked to the shipped Bug or to the shipped task's milestone, and checks the link itself, so text in a task or test case can't steer a report to another one. It removes mentions from Hermes's text, so a report can't notify anyone. The runner reads evidence only from the run's own directory, outside the repository, so it is never committed, and removes the runner's tokens and provider keys from logs before sending them.
+- **Checks see only the candidates they need.** For field suggestions, HypeHub gives a check the names of the people who can work in the project and how many open tasks each has in that project, never their email addresses, and the project's Features, milestones and upcoming releases, each only while the matching field is empty. It keeps only suggestions that name an item from those lists, and removes mentions from Hermes's text, so a suggestion can't notify anyone.
 - **A copied prompt carries task text to your own agent.** It includes the description and comments, which can contain prompt injection. The prompt tells the agent they can't change its rules, but review what your agent does as you would Hermes's work.
 - **The container is the sandbox.** Ship runs Hermes without command approvals inside the runner container. Don't mount the Docker socket or host directories into the runner.
 - **Each run starts fresh.** Every run gets its own clone and its own Hermes home, with its own sessions and memory, closed to the users of other runs. A message during a run continues that run's session; the next run starts a new session from the thread and the branch. Hermes's temporary files go to the run's own directory, too. When the run ends, the runner kills every process of the run's user, including daemons a build started, deletes that user's files in the shared temporary directories and its shared memory and message queues, and deletes the clone and the home. Nothing a run starts or plants reaches a later run. Runs going on at the same time are closed to each other's files, but they share the container's network and `/tmp`, so treat the tasks one runner works on as one trust domain.
 - **The runner must start as root.** Started as another user, with `--user` or `runAsUser`, it can't switch users, so it exits with an error rather than run Hermes where it could read the tokens.
-- Secrets that match the runner's tokens or the provider keys listed in [runner settings](#runner-settings), and common credential formats such as cloud access keys and private keys, are removed from the chat, progress and assessments Kaneo shows.
+- Secrets that match the runner's tokens or the provider keys listed in [runner settings](#runner-settings), and common credential formats such as cloud access keys and private keys, are removed from the chat, progress and assessments HypeHub shows.
 - Review every pull request before you merge it.
 
-To turn the agent off for the whole instance, set `DISABLE_AI_AGENT=true` on Kaneo. Its pages and routes then return 404, and runners can't claim work.
+To turn the agent off for the whole instance, set `DISABLE_AI_AGENT=true` on HypeHub. Its pages and routes then return 404, and runners can't claim work.
 
 ## Troubleshooting
 
@@ -340,9 +340,9 @@ To turn the agent off for the whole instance, set `DISABLE_AI_AGENT=true` on Kan
 - **Start fails with "Branch … is pushed, but GitHub didn't open a draft pull request: …"**: the message ends with GitHub's reason. GitHub doesn't offer draft pull requests for private repositories on every plan. The branch is pushed and the task stays in In Progress: open the pull request from the branch on GitHub, or, once the task is ready, move it back to To Do and Ship it, which opens a regular pull request.
 - **Start fails with "Base branch … was not found in …"**: set the project's **Base branch** to a branch that exists in the repository.
 - **Start task, Ship with AI or Copy prompt doesn't show**: they're offered only while the task is in To Do, to people who can edit it, and while no Start or Ship runs. Accept a task in Triage first.
-- **The task didn't move to In Progress**: Kaneo moves a task only out of To Do, and only when the project has an In Progress column; see [Where the task is in the workflow](#where-the-task-is-in-the-workflow).
+- **The task didn't move to In Progress**: HypeHub moves a task only out of To Do, and only when the project has an In Progress column; see [Where the task is in the workflow](#where-the-task-is-in-the-workflow).
 - **Start or Ship is refused with `TASK_STATUS_CONFLICT`**: someone moved the task at the same moment. Nothing runs; check where the task is now and try again.
-- **The runner logs "Kaneo refused to hand out start runs…"** or **"…ask runs…"**: Kaneo is older than the runner. Update Kaneo; readiness checks and Ship keep working meanwhile.
+- **The runner logs "HypeHub refused to hand out start runs…"** or **"…ask runs…"**: HypeHub is older than the runner. Update HypeHub; readiness checks and Ship keep working meanwhile.
 - **A message stays on Waiting for Hermes**: the runner is offline or busy. Answers run `ASK_CONCURRENCY` at a time, and follow-up work waits for a runner that can push, as Ship does.
 - **A message shows Not delivered**: someone stopped the run it waited for, the agent was turned off for the project, or two runs ended without Hermes reading it, for example because it came in while Hermes was pushing and the follow-up failed. **Send again** sends it once more.
 - **The chat asks to update the runner**: the runner is older than 0.3.0, or its `ASK_CONCURRENCY` is `0`. Answers and follow-up work that were waiting for it are cancelled, and their messages show **Not delivered**.
@@ -357,6 +357,6 @@ To turn the agent off for the whole instance, set `DISABLE_AI_AGENT=true` on Kan
 - **"Hermes failed: credentials or agent init failed"**: the provider key is missing or wrong for `HERMES_PROVIDER`.
 - **A run failed after "The runner stopped reporting progress"**: the runner restarted twice during the same run. Ship the task again.
 - **A Ship shows "Hermes reported no test case results"**: Hermes didn't end its answer with its test case results, so no test case got a report. For a task, Hermes may have found no milestone test case its change affects.
-- **A test case report says its files were "too large to send"**: a proxy between the runner and Kaneo refused the request, so the runner sent the report without its evidence. Let the proxy accept request bodies of 25 MB, as Kaneo's image does, or point the runner at Kaneo directly.
+- **A test case report says its files were "too large to send"**: a proxy between the runner and HypeHub refused the request, so the runner sent the report without its evidence. Let the proxy accept request bodies of 25 MB, as HypeHub's image does, or point the runner at HypeHub directly.
 - **Ship fails because Hermes made no changes**: Hermes committed nothing, so nothing was pushed; the message is Hermes's explanation. After a Start, its empty commit doesn't count as work.
 - **Ship fails with "Hermes didn't finish, so nothing was pushed"**: Hermes's session ended before a final answer, so the runner kept its partial work to itself. The rest of the message says why. "Stopped before finishing its turn, for example at its turn limit" means Hermes used up `SHIP_MAX_TURNS`: raise it, or split the task. "Gateway disconnected", "Gateway connection/read failed" or "ended before its result" means Hermes's process was killed, often because the runner ran out of memory during an install, build, test run or typecheck: give the runner more memory, or name lighter checks in the project's instructions for Hermes. "Ended its turn without a final answer" means the model gave no reply or its stream broke off: Ship the task again, or switch models.

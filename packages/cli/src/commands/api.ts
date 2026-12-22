@@ -121,6 +121,6 @@ export const apiCommand = Command.make(
   },
   (options) => runApi(options),
 ).pipe(
-  Command.withDescription("Send an authenticated request to the Kaneo API"),
+  Command.withDescription("Send an authenticated request to the HypeHub API"),
   Command.provide(ApiLayer),
 );

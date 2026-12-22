@@ -171,7 +171,7 @@ async function sendTelegramMessage(
           `<b>Priority:</b> ${escapeHtml(toSentenceCase(data.priority))}`,
         ]
       : []),
-    `<b>Triggered by:</b> ${escapeHtml(data.actorName ?? "Kaneo")}`,
+    `<b>Triggered by:</b> ${escapeHtml(data.actorName ?? "HypeHub")}`,
   ];
 
   try {

@@ -50,7 +50,7 @@ const resolveName = Effect.fnUntraced(function* (name: Option.Option<string>) {
   if (output.interactive) return yield* promptName();
   return yield* new InvalidArgument({
     message: "A project name is required.",
-    hint: 'Pass it as the first argument, for example kaneo project create "Kaneo Web".',
+    hint: 'Pass it as the first argument, for example kaneo project create "HypeHub Web".',
   });
 });
 

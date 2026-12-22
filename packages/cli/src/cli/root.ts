@@ -29,7 +29,7 @@ import { doctorCommand } from "../commands/doctor.js";
 import { globalFlags } from "./global-flags.js";
 
 export const root = Command.make("kaneo", {}, () => runHome()).pipe(
-  Command.withDescription("Kaneo from your terminal"),
+  Command.withDescription("HypeHub from your terminal"),
   Command.provide(ApiLayer),
   Command.withSubcommands([
     login,

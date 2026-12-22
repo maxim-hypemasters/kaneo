@@ -70,7 +70,7 @@ describe("prompts", () => {
       );
   });
 
-  it("assess prompt hands over the planning candidates and their rules only when Kaneo sends them", () => {
+  it("assess prompt hands over the planning candidates and their rules only when HypeHub sends them", () => {
     expect(buildAssessPrompt(context, { hasCode: true })).not.toContain(
       "recommendations",
     );
@@ -126,7 +126,7 @@ describe("prompts", () => {
     expect(start("empty")).not.toContain("earlier work");
   });
 
-  it("ship prompt has Hermes check test cases only when Kaneo sends some", () => {
+  it("ship prompt has Hermes check test cases only when HypeHub sends some", () => {
     const options = {
       ...shipOptions,
       branch: "hub-7",
@@ -158,7 +158,7 @@ describe("prompts", () => {
       options,
     );
     expect(prompt).toContain(
-      "4. Check the Kaneo test cases below as described there, fixing the work until they pass.\n5. Commit your work",
+      "4. Check the HypeHub test cases below as described there, fixing the work until they pass.\n5. Commit your work",
     );
     expect(prompt.indexOf("Test case tc1: Sign in")).toBeGreaterThan(
       prompt.indexOf("6. Finish with"),

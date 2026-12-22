@@ -66,6 +66,14 @@ const timeZone = z
     example: "Europe/Berlin",
   });
 
+const provider = z
+  .enum(["openrouter", "chatgpt", "claude"])
+  .optional()
+  .openapi({
+    description:
+      "Guard against a provider change since the caller read status. A mismatch refuses the turn. Omit to use the current selection.",
+  });
+
 export const assistantMessageBody = z
   .object({
     content: z
@@ -83,10 +91,11 @@ export const assistantMessageBody = z
           "The message, up to 8,000 characters. NUL characters are refused.",
       }),
     timeZone,
+    provider,
   })
   .strict();
 
-export const assistantContinueBody = z.object({ timeZone }).strict();
+export const assistantContinueBody = z.object({ timeZone, provider }).strict();
 
 export type ListAssistantChatsQuery = z.infer<typeof listAssistantChatsQuery>;
 export type AssistantMessageInput = z.infer<typeof assistantMessageBody>;

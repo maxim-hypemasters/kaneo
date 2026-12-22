@@ -63,7 +63,7 @@ export async function sendMessageTurn(
     workspaceId: c.get("workspaceId"),
     userId: c.get("userId"),
   };
-  const setup = await prepareTurn(c);
+  const setup = await prepareTurn(c, body.provider);
   const { token } = await acquireChatLease(owner);
 
   let slot: TurnSlot | null = null;

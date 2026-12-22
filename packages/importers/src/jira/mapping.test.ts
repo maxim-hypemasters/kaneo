@@ -93,7 +93,7 @@ describe("mapIssue", () => {
     renderedFields: { description: "<p>Steps</p>" },
   };
 
-  it("maps the fields Kaneo keeps", () => {
+  it("maps the fields HypeHub keeps", () => {
     expect(
       mapIssue(issue, {
         columnKey: "column-2",

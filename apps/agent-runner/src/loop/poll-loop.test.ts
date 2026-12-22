@@ -35,16 +35,16 @@ function scriptedLoop(
 const refused = () => new KaneoError(400, '{"success":false}');
 
 describe("pollLoop", () => {
-  it("logs an older Kaneo's refusal once while it lasts, and again after a claim got through", async () => {
+  it("logs an older HypeHub's refusal once while it lasts, and again after a claim got through", async () => {
     const loop = scriptedLoop(
       [refused(), refused(), refused(), null, refused(), refused()],
-      "Kaneo doesn't hand out start runs",
+      "HypeHub doesn't hand out start runs",
     );
     await loop.done;
     expect(loop.asked).toHaveLength(6);
     expect(loop.logs).toEqual([
-      "Kaneo doesn't hand out start runs",
-      "Kaneo doesn't hand out start runs",
+      "HypeHub doesn't hand out start runs",
+      "HypeHub doesn't hand out start runs",
     ]);
   });
 
@@ -56,9 +56,9 @@ describe("pollLoop", () => {
     ]);
     await loop.done;
     expect(loop.logs).toEqual([
-      'Claim failed: Kaneo answered 400: {"success":false}',
-      "Claim failed: Kaneo answered 500: down",
-      'Claim failed: Kaneo answered 400: {"success":false}',
+      'Claim failed: HypeHub answered 400: {"success":false}',
+      "Claim failed: HypeHub answered 500: down",
+      'Claim failed: HypeHub answered 400: {"success":false}',
     ]);
   });
 

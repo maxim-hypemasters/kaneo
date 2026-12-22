@@ -8,6 +8,8 @@ import {
   useRef,
   useState,
 } from "react";
+import type { ReactNode } from "react";
+import type { AssistantStatus } from "@/fetchers/assistant/get-assistant-status";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import type { AssistantTurn } from "@/hooks/use-assistant-turn";
@@ -32,6 +34,8 @@ type AssistantChatWindowProps = {
   workspaceSlug: string | undefined;
   chatId: string | null;
   model: string | null;
+  personal?: AssistantStatus["personal"];
+  providerLink?: ReactNode;
   warning: "key_rejected" | "out_of_credits" | null;
   canManage: boolean;
   turn: AssistantTurn;
@@ -58,6 +62,8 @@ export function AssistantChatWindow({
   workspaceSlug,
   chatId,
   model,
+  personal,
+  providerLink,
   warning,
   canManage,
   turn,
@@ -143,6 +149,7 @@ export function AssistantChatWindow({
             >
               {t("workspace:assistant.title")}
             </h2>
+            {providerLink}
             <Button
               ref={chatsButtonRef}
               variant="ghost"
@@ -165,6 +172,11 @@ export function AssistantChatWindow({
               <Minimize2Icon aria-hidden="true" />
             </Button>
           </div>
+          {personal && personal.state !== "online" ? (
+            <p role="status" className="border-b bg-muted/50 px-4 py-2 text-xs">
+              {t("workspace:assistant.errors.offline")}
+            </p>
+          ) : null}
           {warning ? (
             <AssistantKeyWarning reason={warning} canManage={canManage} />
           ) : null}
@@ -173,6 +185,7 @@ export function AssistantChatWindow({
             workspaceSlug={workspaceSlug}
             chatId={chatId}
             model={model}
+            personal={personal}
             turn={turn}
             text={text}
             onTextChange={onTextChange}

@@ -3,6 +3,8 @@ import { ApiError } from "../errors/api-error";
 import { OpenRouterError } from "./openrouter/openrouter-error";
 
 const ASSISTANT_ERRORS = {
+  ASSISTANT_HELPER_OFFLINE: [409, "Reconnect your personal chat helper"],
+  ASSISTANT_PROVIDER_CHANGED: [409, "Your selected chat provider has changed"],
   ASSISTANT_DISABLED: [404, "The assistant is turned off on this instance"],
   ASSISTANT_CHAT_NOT_FOUND: [404, "Chat not found"],
   ASSISTANT_NOT_CONFIGURED: [

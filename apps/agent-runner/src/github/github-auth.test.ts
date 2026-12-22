@@ -18,7 +18,7 @@ describe("loadGitHubAuth", () => {
     });
   });
 
-  it("takes a GitHub App with its key in any form Kaneo reads", () => {
+  it("takes a GitHub App with its key in any form HypeHub reads", () => {
     const base64 = Buffer.from(pem).toString("base64");
     const oneLine = pem.trim().replace(/\n/g, "\\n");
     for (const env of [

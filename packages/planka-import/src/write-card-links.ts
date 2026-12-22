@@ -64,7 +64,7 @@ export async function writeCardLinks(input: {
 
   if (withoutFeatures && memberships.length > 0) {
     warnings.push(
-      `This Kaneo server has no features yet, so ${memberships.length} linked card(s) were imported as related tasks. Update Kaneo to import them into features.`,
+      `This HypeHub server has no features yet, so ${memberships.length} linked card(s) were imported as related tasks. Update HypeHub to import them into features.`,
     );
     const linked = new Set(
       related.map((link) => pairKey(link.sourceTaskId, link.targetTaskId)),

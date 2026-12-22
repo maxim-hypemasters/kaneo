@@ -132,7 +132,7 @@ async function main() {
     startLoop(
       { ...deps, config: { ...config, hermesUser: null } },
       "start",
-      `Kaneo refused to hand out start runs, as a Kaneo older than runner v${RUNNER_VERSION} does; readiness checks and Ship go on, and Start keeps asking`,
+      `HypeHub refused to hand out start runs, as a HypeHub older than runner v${RUNNER_VERSION} does; readiness checks and Ship go on, and Start keeps asking`,
     );
     log(
       config.github.kind === "app"
@@ -148,7 +148,7 @@ async function main() {
   startSlots(
     config.askConcurrency,
     "ask",
-    `Kaneo refused to hand out ask runs, as a Kaneo older than runner v${RUNNER_VERSION} does; chat stays off until Kaneo is updated, and the ask loop keeps asking`,
+    `HypeHub refused to hand out ask runs, as a HypeHub older than runner v${RUNNER_VERSION} does; chat stays off until HypeHub is updated, and the ask loop keeps asking`,
   );
 
   log(

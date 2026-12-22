@@ -39,7 +39,7 @@ const writeErrors = {
 const tags = ["Time off"];
 
 const SOURCE =
-  "Holiday data ships with Kaneo (date-holidays); only public holidays are used, not bank, school or optional days.";
+  "Holiday data ships with HypeHub (date-holidays); only public holidays are used, not bank, school or optional days.";
 const EFFECT =
   "An applied calendar's holidays count as approved time off without requests, leave the member's other requests' working days, and count as used public_holiday days on weekdays. Plans that include the member become outdated.";
 const RULES =

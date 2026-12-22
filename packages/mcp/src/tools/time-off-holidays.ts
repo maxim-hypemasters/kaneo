@@ -32,7 +32,7 @@ export function registerTimeOffHolidayTools(
 
   register(
     "list_holiday_countries",
-    "List the countries a member can pick as their public holiday calendar, with code and name. With country, list that country's regions (states or provinces with their own holidays) instead; an unknown country is not found. Holiday data ships with Kaneo. Needs any time_off permission (time_off:read, time_off:create or time_off:approve).",
+    "List the countries a member can pick as their public holiday calendar, with code and name. With country, list that country's regions (states or provinces with their own holidays) instead; an unknown country is not found. Holiday data ships with HypeHub. Needs any time_off permission (time_off:read, time_off:create or time_off:approve).",
     z.object({
       workspaceId,
       country: code

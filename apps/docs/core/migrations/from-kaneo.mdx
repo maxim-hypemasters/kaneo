@@ -1,15 +1,15 @@
 ---
-title: Import from another Kaneo instance
-description: Copy projects between Kaneo instances, for example from Kaneo Cloud to a self-hosted instance or back.
+title: Import from another HypeHub instance
+description: Copy projects between HypeHub instances, for example from Kaneo Cloud to a self-hosted instance or back.
 ---
 
-Use this to move projects between Kaneo instances, for example from Kaneo Cloud to your own server, or from your server to Kaneo Cloud. Each project you select becomes a new project in the workspace you import into. Read [Import from other tools](/core/migrations) first for the rules that apply to every import.
+Use this to move projects between HypeHub instances, for example from Kaneo Cloud to your own server, or from your server to Kaneo Cloud. Each project you select becomes a new project in the workspace you import into. Read [Import from other tools](/core/migrations) first for the rules that apply to every import.
 
 ## Before you start
 
 You need:
 
-- To be an admin of the Kaneo workspace you are importing into.
+- To be an admin of the HypeHub workspace you are importing into.
 - The URL of the other instance, for example `https://cloud.kaneo.app`.
 - An API key created on the other instance. Sign in there and open **Settings → Account → API keys**.
 
@@ -17,7 +17,7 @@ Invite your team to the workspace you are importing into first. Assignees are ma
 
 ## Connect
 
-1. On the instance you are importing into, open **Settings → Workspace → Import** and choose **Another Kaneo**.
+1. On the instance you are importing into, open **Settings → Workspace → Import** and choose **Another HypeHub**.
 2. Paste the other instance's URL and the API key you created there.
 3. Select the projects to import. The list includes projects from every workspace the key can see. Leave comments on, or turn them off.
 4. Start the import. You can leave the page while it runs and check **Recent imports** later.
@@ -27,7 +27,7 @@ Invite your team to the workspace you are importing into first. Assignees are ma
 | Other instance | This instance |
 | --- | --- |
 | Project | Project |
-| Project key, for example `WEB` | Project key. If another project in the workspace uses it, Kaneo adds a suffix, for example `WEB-2`. Characters other than letters and digits are dropped, so `MY-APP` becomes `MYAPP` |
+| Project key, for example `WEB` | Project key. If another project in the workspace uses it, HypeHub adds a suffix, for example `WEB-2`. Characters other than letters and digits are dropped, so `MY-APP` becomes `MYAPP` |
 | Columns | Columns |
 | Tasks and Bugs, including planned and archived ones | Their explicit type, still planned or archived. Older instances without a type field import as Tasks |
 | Task numbers | Task numbers, so `WEB-12` stays `WEB-12` |

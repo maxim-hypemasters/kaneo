@@ -1,7 +1,7 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
 	"$id": "https://kaneo.app/i18n/schema.json",
-	"title": "Kaneo locale schema",
+	"title": "HypeHub locale schema",
 	"type": "object",
 	"additionalProperties": false,
 	"properties": {
@@ -7700,6 +7700,174 @@
 						"entry"
 					]
 				},
+				"personalAssistant": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"subtitle": {
+							"type": "string"
+						},
+						"chat": {
+							"type": "string"
+						},
+						"description": {
+							"type": "string"
+						},
+						"chatgpt": {
+							"type": "string"
+						},
+						"claude": {
+							"type": "string"
+						},
+						"codex": {
+							"type": "string"
+						},
+						"claudeCode": {
+							"type": "string"
+						},
+						"claudeDesktop": {
+							"type": "string"
+						},
+						"signIn": {
+							"type": "string"
+						},
+						"signingIn": {
+							"type": "string"
+						},
+						"cancel": {
+							"type": "string"
+						},
+						"signOut": {
+							"type": "string"
+						},
+						"signInError": {
+							"type": "string"
+						},
+						"signOutError": {
+							"type": "string"
+						},
+						"desktopPrivacy": {
+							"type": "string"
+						},
+						"desktopHint": {
+							"type": "string"
+						},
+						"connect": {
+							"type": "string"
+						},
+						"online": {
+							"type": "string"
+						},
+						"offline": {
+							"type": "string"
+						},
+						"expired": {
+							"type": "string"
+						},
+						"waiting": {
+							"type": "string"
+						},
+						"open": {
+							"type": "string"
+						},
+						"newCode": {
+							"type": "string"
+						},
+						"workspace": {
+							"type": "string"
+						},
+						"workspaceOn": {
+							"type": "string"
+						},
+						"workspaceOff": {
+							"type": "string"
+						},
+						"return": {
+							"type": "string"
+						},
+						"disconnect": {
+							"type": "string"
+						},
+						"privacy": {
+							"type": "string"
+						},
+						"setup": {
+							"type": "string"
+						},
+						"download": {
+							"type": "string"
+						},
+						"install": {
+							"type": "string"
+						},
+						"run": {
+							"type": "string"
+						},
+						"paste": {
+							"type": "string"
+						},
+						"copyCommand": {
+							"type": "string"
+						},
+						"code": {
+							"type": "string"
+						},
+						"copyCode": {
+							"type": "string"
+						},
+						"expires": {
+							"type": "string"
+						},
+						"error": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"title",
+						"subtitle",
+						"chat",
+						"description",
+						"chatgpt",
+						"claude",
+						"codex",
+						"claudeCode",
+						"claudeDesktop",
+						"signIn",
+						"signingIn",
+						"cancel",
+						"signOut",
+						"signInError",
+						"signOutError",
+						"desktopPrivacy",
+						"desktopHint",
+						"connect",
+						"online",
+						"offline",
+						"expired",
+						"waiting",
+						"open",
+						"newCode",
+						"workspace",
+						"workspaceOn",
+						"workspaceOff",
+						"return",
+						"disconnect",
+						"privacy",
+						"setup",
+						"download",
+						"install",
+						"run",
+						"paste",
+						"copyCommand",
+						"code",
+						"copyCode",
+						"expires",
+						"error"
+					]
+				},
 				"assistantPage": {
 					"type": "object",
 					"additionalProperties": false,
@@ -11793,6 +11961,7 @@
 				"workspaceRoles",
 				"workspaceLabels",
 				"workspaceImport",
+				"personalAssistant",
 				"assistantPage",
 				"aiAgentPage",
 				"workspaceTimeOff",
@@ -21898,6 +22067,9 @@
 								"description": {
 									"type": "string"
 								},
+								"personal": {
+									"type": "string"
+								},
 								"unreadableTitle": {
 									"type": "string"
 								},
@@ -21917,6 +22089,7 @@
 							"required": [
 								"title",
 								"description",
+								"personal",
 								"unreadableTitle",
 								"unreadableDescription",
 								"action",
@@ -21969,6 +22142,9 @@
 									},
 									"required": ["dueThisWeek", "openBugs", "recentChanges"]
 								},
+								"personal": {
+									"type": "string"
+								},
 								"disclosure": {
 									"type": "string"
 								}
@@ -21978,6 +22154,7 @@
 								"description",
 								"suggestionsLabel",
 								"suggestions",
+								"personal",
 								"disclosure"
 							]
 						},
@@ -22993,6 +23170,15 @@
 							"type": "object",
 							"additionalProperties": false,
 							"properties": {
+								"offline": {
+									"type": "string"
+								},
+								"providerChanged": {
+									"type": "string"
+								},
+								"personal": {
+									"type": "string"
+								},
 								"keyInvalid": {
 									"type": "string"
 								},
@@ -23061,6 +23247,9 @@
 								}
 							},
 							"required": [
+								"offline",
+								"providerChanged",
+								"personal",
 								"keyInvalid",
 								"credits",
 								"rateLimited",

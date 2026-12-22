@@ -1,7 +1,8 @@
 <p align="center">
-  <a href="https://kaneo.app">
-    <img src="https://assets.kaneo.app/logo-text.png" alt="Kaneo's logo" width="450" />
-  </a>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/logo-light.svg" />
+    <img src="apps/web/public/logo-dark.svg" alt="HypeHub" height="64" />
+  </picture>
 </p>
 
 <div align="center">
@@ -26,11 +27,11 @@
 </div>
 
 <p align="center">
-  Fast, simple, open-source project management.
+  HypeHub is a self-hosted project manager based on <a href="https://github.com/usekaneo/kaneo">Kaneo</a>.
 </p>
 
 <p align="center">
-  <img src="screenshots/readme@1x.png" srcset="screenshots/readme@1x.png 1x, screenshots/readme.png 2x" alt="Kaneo project board with the Kaneo logo and tagline" />
+  <img src="apps/docs/images/product/board-light.png" alt="HypeHub project board" />
 </p>
 
 ## Built for your team's work
@@ -44,8 +45,9 @@
 
 ## Installation
 
-- **Cloud:** [Get started with Kaneo Cloud](https://cloud.kaneo.app).
+- **Upstream cloud service:** [Kaneo Cloud](https://cloud.kaneo.app).
 - **Self-hosted:** Follow the [installation guide](https://kaneo.app/docs/core/installation).
+- [HypeHub Desktop for macOS and Windows](apps/desktop/README.md) includes everything you need to use your own ChatGPT or Claude subscription for chat.
 
 ## Contributing
 
@@ -55,7 +57,7 @@ Join us on [Discord](https://discord.gg/rU4tSyhXXU), report bugs in [GitHub Issu
 
 ## Sponsors
 
-Kaneo is open source. If you find it useful, consider [sponsoring the project](https://github.com/sponsors/andrejsshell) to help support ongoing development.
+HypeHub builds on the open-source Kaneo project. Consider [sponsoring the project](https://github.com/sponsors/andrejsshell) to help support ongoing development.
 
 ### Partners
 
@@ -80,5 +82,5 @@ MIT License - see [LICENSE](LICENSE) for details.
 </div>
 
 <p align="center">
-  Built with ❤️ by the Kaneo team and <a href="https://github.com/usekaneo/kaneo/graphs/contributors">contributors</a>
+  Based on work by the Kaneo team and <a href="https://github.com/usekaneo/kaneo/graphs/contributors">contributors</a>
 </p>

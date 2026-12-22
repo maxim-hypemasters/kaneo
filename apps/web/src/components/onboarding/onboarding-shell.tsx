@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { BrandLogo } from "@/components/common/brand-logo";
 import { OnboardingProgress } from "./onboarding-progress";
 
 type OnboardingShellProps = {
@@ -40,11 +41,7 @@ export function OnboardingShell({
         className="flex h-full w-full shrink-0 flex-col overflow-y-auto px-6 py-8 sm:px-16 lg:w-[600px]"
       >
         <header className="flex items-center justify-between gap-4">
-          <img
-            src="/favicon.svg"
-            alt=""
-            className="size-8 rounded-lg border border-border"
-          />
+          <BrandLogo />
           {progress ? (
             <OnboardingProgress
               current={progress.current}

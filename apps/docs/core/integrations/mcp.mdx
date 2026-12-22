@@ -1,20 +1,20 @@
 ---
-title: Kaneo MCP Server
-description: Connect Kaneo to MCP clients like Cursor and Claude Desktop using the official Kaneo MCP server.
+title: HypeHub MCP Server
+description: Connect HypeHub to MCP clients like Cursor and Claude Desktop using the official HypeHub MCP server.
 ---
 
-Kaneo supports the Model Context Protocol (MCP) in two ways:
+HypeHub supports the Model Context Protocol (MCP) in two ways:
 
-1. **Built-in HTTP endpoint**: every Kaneo instance exposes `/api/mcp` out of the box. No extra setup, no extra process.
-2. **Stdio package** ([`@kaneo/mcp`](https://www.npmjs.com/package/@kaneo/mcp)): the official Kaneo MCP package on npm, a local stdio server for clients that prefer stdio transport.
+1. **Built-in HTTP endpoint**: every HypeHub instance exposes `/api/mcp` out of the box. No extra setup, no extra process.
+2. **Stdio package** ([`@kaneo/mcp`](https://www.npmjs.com/package/@kaneo/mcp)): the official HypeHub MCP package on npm, a local stdio server for clients that prefer stdio transport.
 
 Both offer the same tools for managing workspaces, projects, project pages, tasks, Features and their documents, milestones, releases, test cases, time off, comments, and labels.
 
-To work with Kaneo from a terminal or a shell script instead, use the [Kaneo CLI](/cli).
+To work with HypeHub from a terminal or a shell script instead, use the [HypeHub CLI](/cli).
 
 ## Built-in HTTP endpoint
 
-Every Kaneo API instance ships with a Streamable HTTP MCP endpoint. This is the recommended approach for self-hosted deployments.
+Every HypeHub API instance ships with a Streamable HTTP MCP endpoint. This is the recommended approach for self-hosted deployments.
 
 Point your MCP client at:
 
@@ -22,7 +22,7 @@ Point your MCP client at:
 https://your-kaneo-instance.com/api/mcp
 ```
 
-With an OAuth-capable client, you will be redirected to Kaneo to sign in and explicitly approve the MCP client. After approval, all MCP tools run as your authenticated user.
+With an OAuth-capable client, you will be redirected to HypeHub to sign in and explicitly approve the MCP client. After approval, all MCP tools run as your authenticated user.
 
 The endpoint implements OAuth 2.1 with PKCE for authentication. Discovery metadata is available at:
 
@@ -31,21 +31,21 @@ The endpoint implements OAuth 2.1 with PKCE for authentication. Discovery metada
 
 The endpoint serves both MCP protocol eras without server-side sessions. Modern
 `2026-07-28` requests are self-contained; 2025-era clients still send
-`initialize`, but Kaneo does not issue a session ID. See [MCP protocol
+`initialize`, but HypeHub does not issue a session ID. See [MCP protocol
 reference](/core/integrations/mcp-stateless) for transport behavior, proxy
 requirements, and request limits.
 
 ## Stdio package
 
-The `@kaneo/mcp` package runs a local stdio MCP server and authenticates with Kaneo using device authorization. Use this when your MCP client requires stdio transport.
+The `@kaneo/mcp` package runs a local stdio MCP server and authenticates with HypeHub using device authorization. Use this when your MCP client requires stdio transport.
 
 ### Prerequisites
 
 - Node.js 24 or newer
-- A running Kaneo API
-- Access to the Kaneo web app to approve device login
+- A running HypeHub API
+- Access to the HypeHub web app to approve device login
 
-By default, self-hosted Kaneo allows both `kaneo-cli` and `kaneo-mcp` as device auth client IDs.
+By default, self-hosted HypeHub allows both `kaneo-cli` and `kaneo-mcp` as device auth client IDs.
 
 ### Install and register
 
@@ -76,7 +76,7 @@ npx -y @kaneo/mcp install --help
 
 ### Point to a self-hosted instance
 
-When generating config, pass your Kaneo base URL:
+When generating config, pass your HypeHub base URL:
 
 ```bash
 npx -y @kaneo/mcp install --target cursor-user -y --api-url https://kaneo.example.com
@@ -86,16 +86,16 @@ Or set it via environment variable:
 
 | Variable | Description |
 | --- | --- |
-| `KANEO_API_URL` | Kaneo API base URL. Default: `http://localhost:1337`. A trailing `/api` is accepted and normalized. |
+| `KANEO_API_URL` | HypeHub API base URL. Default: `http://localhost:1337`. A trailing `/api` is accepted and normalized. |
 | `KANEO_MCP_CLIENT_ID` | Device auth client ID. Default: `kaneo-mcp`. |
 
 If you override `KANEO_MCP_CLIENT_ID`, make sure it is included in [`DEVICE_AUTH_CLIENT_IDS`](/core/installation/environment-variables).
 
 ### Authentication flow
 
-On the first tool call that needs Kaneo access, the MCP server:
+On the first tool call that needs HypeHub access, the MCP server:
 
-1. Requests a device code from Kaneo
+1. Requests a device code from HypeHub
 2. Prints a verification URL and user code
 3. Opens the browser when possible
 4. Polls until you approve sign-in

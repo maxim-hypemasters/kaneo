@@ -33,7 +33,7 @@ async function setup() {
 }
 
 describe("dispatchRun", () => {
-  it("runs each claim by the kind Kaneo gave it", async () => {
+  it("runs each claim by the kind HypeHub gave it", async () => {
     const { deps, kaneo, ran, handlers } = await setup();
     for (const kind of ["start", "assess", "ship"] as const)
       await dispatchRun(handlers, deps, claimFor(kind));

@@ -9,9 +9,9 @@ Start with the connection shown under **Settings → Projects → your project �
 
 Open [GitHub App installations](https://github.com/settings/installations) and check that the app is installed on the correct account or organization. Add the specific repository to its allowed repositories if needed.
 
-Confirm the owner and repository name in Kaneo. An organization owner may need to approve the installation or permission changes.
+Confirm the owner and repository name in HypeHub. An organization owner may need to approve the installation or permission changes.
 
-## Credentials changed, but Kaneo still fails
+## Credentials changed, but HypeHub still fails
 
 Update the instance's [GitHub environment variables](/core/installation/environment-variables#github-integration), then recreate the application container:
 
@@ -34,15 +34,15 @@ In the GitHub App settings, open **Advanced** and inspect recent deliveries. Che
 
 - A connection error points to DNS, TLS, firewall, or proxy configuration.
 - A `404` can mean the proxy dropped `/api` or the webhook path is wrong.
-- A signature error means the webhook secret may differ between GitHub and Kaneo.
+- A signature error means the webhook secret may differ between GitHub and HypeHub.
 
-After correcting the cause, redeliver the failed event in GitHub and check the result in Kaneo.
+After correcting the cause, redeliver the failed event in GitHub and check the result in HypeHub.
 
 ## Tasks or issues do not sync
 
 Check that the app has the permissions and event subscriptions in [GitHub App setup](/core/integrations/github/setup). After changing permissions, accept the installation update in GitHub.
 
-Create one test task, then one test issue in the connected repository. Check the API logs and webhook delivery for each direction separately. Creating a task exercises Kaneo's outgoing GitHub credentials; creating an issue exercises GitHub's incoming webhook path.
+Create one test task, then one test issue in the connected repository. Check the API logs and webhook delivery for each direction separately. Creating a task exercises HypeHub's outgoing GitHub credentials; creating an issue exercises GitHub's incoming webhook path.
 
 For existing issues, use **Import Issues**. If an import stops, return to the integration settings and choose **Resume import**. See [import behavior](/core/integrations/github/configuration#import-existing-issues) before starting another run.
 
@@ -62,8 +62,8 @@ Try one branch push and inspect its webhook delivery before testing another even
 
 ## Labels look different
 
-Kaneo uses reserved labels such as `priority:high` and `status:in-progress`. Check their spelling and the Issues write permission. Ordinary labels are separate from these reserved status and priority labels.
+HypeHub uses reserved labels such as `priority:high` and `status:in-progress`. Check their spelling and the Issues write permission. Ordinary labels are separate from these reserved status and priority labels.
 
 ## Ask for help
 
-Include the Kaneo version, the event that failed, its delivery status, and a redacted error from the API logs in a [GitHub issue](https://github.com/usekaneo/kaneo/issues). Do not include credentials or private issue content.
+Include the HypeHub version, the event that failed, its delivery status, and a redacted error from the API logs in a [GitHub issue](https://github.com/usekaneo/kaneo/issues). Do not include credentials or private issue content.

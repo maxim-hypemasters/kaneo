@@ -1,4 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
+import type { AssistantStatus } from "@/fetchers/assistant/get-assistant-status";
 import { useTranslation } from "react-i18next";
 import { useAssistantTurn } from "@/hooks/use-assistant-turn";
 import { useComposerDraft } from "../conversation/use-composer-draft";
@@ -24,6 +26,8 @@ type AssistantChatCardProps = {
   workspaceSlug: string | undefined;
   chatId: string | null;
   model: string | null;
+  personal?: AssistantStatus["personal"];
+  providerLink?: ReactNode;
   warning: "key_rejected" | "out_of_credits" | null;
   canManage: boolean;
   onSelectChat: (chatId: string | null, options?: SelectChatOptions) => void;
@@ -42,6 +46,8 @@ export function AssistantChatCard({
   workspaceSlug,
   chatId,
   model,
+  personal,
+  providerLink,
   warning,
   canManage,
   onSelectChat,
@@ -82,6 +88,7 @@ export function AssistantChatCard({
   }, [view]);
 
   const turn = useAssistantTurn({
+    provider: personal?.provider ?? "openrouter",
     workspaceId,
     // Follow the new chat only while it is still the one on screen.
     onChatCreated: (id) => {
@@ -147,6 +154,8 @@ export function AssistantChatCard({
         workspaceSlug={workspaceSlug}
         chatId={chatId}
         model={model}
+        personal={personal}
+        providerLink={providerLink}
         warning={warning}
         canManage={canManage}
         turn={turn}

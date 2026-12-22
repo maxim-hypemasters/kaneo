@@ -457,7 +457,7 @@ describe("readProject", () => {
 
     expect(project.warnings).toEqual([
       "2 attachments were not imported.",
-      "1 card had more than one member. Kaneo keeps one assignee per task, so only the first member was assigned.",
+      "1 card had more than one member. HypeHub keeps one assignee per task, so only the first member was assigned.",
       "PLANKA hid the assignee email on 1 card. Connect with a PLANKA admin account so assignees can be matched by email.",
       "1 checklist item linked to cards on other boards and was not imported.",
     ]);

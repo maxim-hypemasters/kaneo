@@ -5,17 +5,17 @@ export function Logo() {
     <span className="inline-flex items-center">
       <Image
         src="/logo-dark.svg"
-        alt="Kaneo"
-        className="h-6 w-auto dark:hidden"
-        width={24}
-        height={24}
+        alt="HypeHub"
+        className="h-8 w-auto dark:hidden"
+        width={356}
+        height={364}
       />
       <Image
         src="/logo-light.svg"
-        alt="Kaneo"
-        className="hidden h-6 w-auto dark:block"
-        width={24}
-        height={24}
+        alt="HypeHub"
+        className="hidden h-7 w-auto dark:block"
+        width={1790}
+        height={360}
       />
     </span>
   );

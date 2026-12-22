@@ -13,9 +13,9 @@ import { guideList, guidePath } from "@/lib/guides";
 import { withSocialMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = withSocialMetadata({
-  title: "Kaneo alternatives and comparisons",
+  title: "HypeHub alternatives and comparisons",
   description:
-    "How Kaneo compares to Jira, Trello, Linear, Asana, ClickUp, monday.com, PLANKA, Plane, OpenProject, Redmine, and other project management tools. Open source, self-hostable, MIT licensed.",
+    "How HypeHub compares to Jira, Trello, Linear, Asana, ClickUp, monday.com, PLANKA, Plane, OpenProject, Redmine, and other project management tools. Open source, self-hostable, MIT licensed.",
   alternates: { canonical: "/alternatives" },
 });
 
@@ -41,7 +41,7 @@ export default function Page() {
     <>
       <JsonLd
         data={breadcrumbJsonLd([
-          { name: "Kaneo", path: "/" },
+          { name: "HypeHub", path: "/" },
           { name: "Alternatives", path: "/alternatives" },
         ])}
       />
@@ -49,11 +49,11 @@ export default function Page() {
         data={{
           "@context": "https://schema.org",
           "@type": "ItemList",
-          name: "Kaneo comparisons",
+          name: "HypeHub comparisons",
           itemListElement: comparisonList.map((comparison, index) => ({
             "@type": "ListItem",
             position: index + 1,
-            name: `Kaneo vs ${comparison.competitor}`,
+            name: `HypeHub vs ${comparison.competitor}`,
             url: `https://kaneo.app${alternativePath(comparison.slug)}`,
           })),
         }}
@@ -64,7 +64,7 @@ export default function Page() {
           <div className="mx-auto w-full max-w-6xl">
             <PageIntro
               eyebrow="Comparisons"
-              title={<>How Kaneo compares</>}
+              title={<>How HypeHub compares</>}
               description="Kaneo Cloud is managed, EU-hosted project management from $4 a month, and it is open source if you would rather run it yourself. Here is how it sits next to the tools people usually weigh it against, and where each of them is the better answer."
             />
           </div>
@@ -96,7 +96,7 @@ export default function Page() {
                             Checked {formatBlogDateShort(comparison.verifiedOn)}
                           </time>,
                         ]}
-                        title={`Kaneo vs ${comparison.competitor}`}
+                        title={`HypeHub vs ${comparison.competitor}`}
                       />
                     ))}
                 </div>

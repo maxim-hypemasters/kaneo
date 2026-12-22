@@ -9,7 +9,7 @@ import { START_MARKER } from "./start-marker";
 
 const PR_URL = "https://github.com/acme/app/pull/5";
 const START_TEXT =
-  "Work on [HUB-7](http://kaneo/task/t1) started from Kaneo; no changes yet.";
+  "Work on [HUB-7](http://kaneo/task/t1) started from HypeHub; no changes yet.";
 const START_BODY = `${START_TEXT}\n\n${START_MARKER}`;
 
 async function mark(

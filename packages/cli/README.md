@@ -1,6 +1,6 @@
-# Kaneo CLI
+# HypeHub CLI
 
-The official command-line client for [Kaneo](https://kaneo.app), the open source project manager. It is maintained in the [usekaneo/kaneo](https://github.com/usekaneo/kaneo) monorepo and ships as a single `kaneo` binary for macOS, Linux and Windows.
+The official command-line client for [HypeHub](https://kaneo.app), the open source project manager. It is maintained in the [usekaneo/kaneo](https://github.com/usekaneo/kaneo) monorepo and ships as a single `kaneo` binary for macOS, Linux and Windows.
 
 ```bash
 curl -fsSL https://kaneo.app/cli/install.sh | sh
@@ -126,7 +126,7 @@ kaneo task edit KAN-14 --type bug                      # change classification w
 kaneo task list -p KAN --type bug                      # exact type filter; --type task excludes bugs
 ```
 
-`kaneo task view` and `kaneo task relation list` show a task's feature, or a feature's tasks. `--parent` on `task create` and the `subtask-of` and `parent-of` relation words still work but are deprecated: they put the task into a feature. In JSON, `parent` and `subtasks` repeat `feature` and `tasks` for one more Kaneo version.
+`kaneo task view` and `kaneo task relation list` show a task's feature, or a feature's tasks. `--parent` on `task create` and the `subtask-of` and `parent-of` relation words still work but are deprecated: they put the task into a feature. In JSON, `parent` and `subtasks` repeat `feature` and `tasks` for one more HypeHub version.
 
 `--type` accepts `task`, `bug`, or `feature` on creation. Editing converts only Task ↔ Bug; Features cannot be converted. Task listing accepts Task/Bug filters; use `feature list` for knowledge Features. Task list and detail JSON include the item type. Creating or converting Bugs requires a server that supports them.
 
@@ -188,7 +188,7 @@ kaneo task list -p KAN --jq '.[] | select(.priority == "urgent") | .ticketId'
 
 Use `--human` to force styled output. Styled output respects `NO_COLOR`, `FORCE_COLOR` and `TERM=dumb`, and falls back to ASCII when the terminal cannot show Unicode.
 
-Images in task descriptions (`kaneo task images`), uploads (`kaneo task attach`) and your avatar (`kaneo whoami`) are shown inline in Kitty, Ghostty, iTerm2 and WezTerm. Other terminals with 256 colors and Unicode get a preview drawn with colored blocks, and the rest get links. Set `KANEO_IMAGES=kitty|iterm|blocks|off` to override this. Your token is only sent with requests for files on your Kaneo server.
+Images in task descriptions (`kaneo task images`), uploads (`kaneo task attach`) and your avatar (`kaneo whoami`) are shown inline in Kitty, Ghostty, iTerm2 and WezTerm. Other terminals with 256 colors and Unicode get a preview drawn with colored blocks, and the rest get links. Set `KANEO_IMAGES=kitty|iterm|blocks|off` to override this. Your token is only sent with requests for files on your HypeHub server.
 
 ## Agent skill
 

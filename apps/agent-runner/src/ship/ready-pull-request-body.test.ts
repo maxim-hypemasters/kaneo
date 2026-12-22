@@ -3,7 +3,7 @@ import { readyPullRequestBody } from "./ready-pull-request-body";
 import { START_MARKER } from "./start-marker";
 
 const startText =
-  "Work on [HUB-7](http://kaneo/task/t1) started from Kaneo; no changes yet.";
+  "Work on [HUB-7](http://kaneo/task/t1) started from HypeHub; no changes yet.";
 
 describe("readyPullRequestBody", () => {
   it("replaces Start's untouched body with the Ship's", () => {

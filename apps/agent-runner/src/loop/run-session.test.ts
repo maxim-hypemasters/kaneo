@@ -36,7 +36,7 @@ describe("startRunSession", () => {
     await run.end();
   });
 
-  it("stops as lost when Kaneo refuses the token or the attempt", async () => {
+  it("stops as lost when HypeHub refuses the token or the attempt", async () => {
     vi.useFakeTimers();
     for (const status of [401, 404, 409]) {
       const { run } = session(async () => {
@@ -49,7 +49,7 @@ describe("startRunSession", () => {
     }
   });
 
-  it("stops as lost when no heartbeat reached Kaneo for 90 seconds", async () => {
+  it("stops as lost when no heartbeat reached HypeHub for 90 seconds", async () => {
     vi.useFakeTimers();
     const { run } = session(async () => {
       throw new Error("fetch failed");
@@ -61,7 +61,7 @@ describe("startRunSession", () => {
     await run.end();
   });
 
-  it("stops as cancelled when Kaneo asks", async () => {
+  it("stops as cancelled when HypeHub asks", async () => {
     vi.useFakeTimers();
     const { run } = session(async () => ({ cancelRequested: true }));
     await vi.advanceTimersByTimeAsync(2_000);
@@ -104,7 +104,7 @@ describe("startRunSession", () => {
     await run.end();
   });
 
-  it("reports a stop after 30 s though Kaneo never takes the thread", async () => {
+  it("reports a stop after 30 s though HypeHub never takes the thread", async () => {
     vi.useFakeTimers();
     const kaneo = fakeKaneo();
     kaneo.client.appendTranscript = async () => {

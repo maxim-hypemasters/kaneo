@@ -40,24 +40,24 @@ Name | Description |
 | `POSTGRES_PASSWORD` | The password for the PostgreSQL database. Use a strong value in production.
 | `POSTGRES_HOST` | Database hostname for derived configuration. Default: `postgres`; use `localhost` for a host-native API connected to local PostgreSQL. |
 | `POSTGRES_PORT` | Database port for derived configuration. Default: `5432`. |
-| `POSTGRES_PASSWORD_FILE` | Path to a UTF-8 file containing the database password. Used when `POSTGRES_PASSWORD` is unset and Kaneo derives `DATABASE_URL` from `POSTGRES_*`. Set the same file variable on the PostgreSQL container when using the bundled Compose setup; see [Keep secrets in files](/core/installation/docker-compose#keep-secrets-in-files). |
+| `POSTGRES_PASSWORD_FILE` | Path to a UTF-8 file containing the database password. Used when `POSTGRES_PASSWORD` is unset and HypeHub derives `DATABASE_URL` from `POSTGRES_*`. Set the same file variable on the PostgreSQL container when using the bundled Compose setup; see [Keep secrets in files](/core/installation/docker-compose#keep-secrets-in-files). |
 
 ### Authentication
 
-Keep `AUTH_SECRET` stable across restarts and include it in your protected configuration backup. The bundled image can generate a temporary secret if it is unset; a host-native API requires you to provide one. Kaneo also encrypts each workspace's [assistant](/core/functional/assistant) OpenRouter key with a key derived from `AUTH_SECRET`. After you rotate it, a workspace admin must enter that key again in **Workspace → Assistant**.
+Keep `AUTH_SECRET` stable across restarts and include it in your protected configuration backup. The bundled image can generate a temporary secret if it is unset; a host-native API requires you to provide one. HypeHub also encrypts each workspace's [assistant](/core/functional/assistant) OpenRouter key with a key derived from `AUTH_SECRET`. After you rotate it, a workspace admin must enter that key again in **Workspace → Assistant**.
 
 Name | Description |
 --- | --- |
 | `AUTH_SECRET` | The secret used by the authentication service. **Must be at least 32 characters long**, use a long, random value in production. Example: use `openssl rand -base64 32` to generate a secure key in Linux/macOS.
 | `COOKIE_DOMAIN` | Optional cookie domain override. Leave unset for host-only cookies. Set a parent domain only when your deployment needs cookies shared across its trusted subdomains. |
 | `AUTH_SECRET_FILE` | Path to a UTF-8 file containing the authentication secret. Used when `AUTH_SECRET` is unset; the same 32-character minimum applies. |
-| `DEVICE_AUTH_CLIENT_IDS` | **Optional.** Comma-separated list of allowed device authorization client IDs. When unset, Kaneo implicitly allows `kaneo-cli` and `kaneo-mcp` by default, so no extra configuration is required for the CLI or MCP. Override only when you need additional trusted clients, for example `kaneo-cli,kaneo-mcp,my-desktop-app`. |
+| `DEVICE_AUTH_CLIENT_IDS` | **Optional.** Comma-separated list of allowed device authorization client IDs. When unset, HypeHub implicitly allows `kaneo-cli` and `kaneo-mcp` by default, so no extra configuration is required for the CLI or MCP. Override only when you need additional trusted clients, for example `kaneo-cli,kaneo-mcp,my-desktop-app`. |
 
 The Docker Compose quick-start pins image `2.28.3`, which predates `_FILE`
 support. Raise `KANEO_IMAGE_TAG` to a release containing this feature before
 following [Keep secrets in files](/core/installation/docker-compose#keep-secrets-in-files).
 
-For the supported `_FILE` variables, a non-empty direct value takes precedence. Kaneo removes trailing line endings from secret files but keeps other whitespace. Missing, unreadable, or empty files fail startup instead of silently using a fallback. Secrets are read at startup; restart Kaneo after rotating a file. `DATABASE_URL` takes precedence over both PostgreSQL password variables.
+For the supported `_FILE` variables, a non-empty direct value takes precedence. HypeHub removes trailing line endings from secret files but keeps other whitespace. Missing, unreadable, or empty files fail startup instead of silently using a fallback. Secrets are read at startup; restart HypeHub after rotating a file. `DATABASE_URL` takes precedence over both PostgreSQL password variables.
 
 ## Optional variables
 
@@ -69,7 +69,7 @@ Name | Description | Default |
 
 ### Assistant
 
-The [workspace assistant](/core/functional/assistant) is off until a workspace admin saves an OpenRouter key. It needs no other service, but the API must reach `openrouter.ai` over HTTPS.
+Members can [connect a personal ChatGPT or Claude subscription](/core/functional/assistant#connect-your-subscription) using a helper on their computer. No provider credentials are needed on the server for personal chat. For shared workspace chat, an admin can save an OpenRouter key and the API must reach `openrouter.ai` over HTTPS.
 
 Name | Description | Default |
 --- | --- | --- |
@@ -77,7 +77,7 @@ Name | Description | Default |
 
 ### AI agent
 
-The [AI agent](/core/integrations/ai-agent) is off until a project admin turns it on and a workspace connects an agent runner. The runner is a separate service with its own settings; Kaneo needs no extra configuration.
+The [AI agent](/core/integrations/ai-agent) is off until a project admin turns it on and a workspace connects an agent runner. The runner is a separate service with its own settings; HypeHub needs no extra configuration.
 
 Name | Description | Default |
 --- | --- | --- |
@@ -85,18 +85,18 @@ Name | Description | Default |
 
 ### Object Storage
 
-Kaneo uses S3-compatible object storage for private uploads in task descriptions and task comments.
+HypeHub uses S3-compatible object storage for private uploads in task descriptions and task comments.
 
 For self-hosted storage, follow the [Silo setup](/core/installation/silo). For managed storage, see [AWS S3 and other providers](/core/installation/storage-backends). The endpoint must be reachable by both the API and the browser.
 
 Name | Description | Default |
 --- | --- | --- |
-| `S3_ENDPOINT` | The S3-compatible API endpoint used by the Kaneo API for presigned uploads. Example: `https://files.example.com`. |  |
-| `S3_BUCKET` | The bucket Kaneo will use for uploaded files. |  |
-| `S3_ACCESS_KEY_ID` | Access key used by the Kaneo API to create presigned upload URLs. Optional: leave unset (together with `S3_SECRET_ACCESS_KEY`) to use the default AWS credential provider chain (IAM role / IRSA / instance profile). |  |
-| `S3_SECRET_ACCESS_KEY` | Secret key used by the Kaneo API to create presigned upload URLs. Must be set together with `S3_ACCESS_KEY_ID`, or left unset for IAM-role-based access. |  |
+| `S3_ENDPOINT` | The S3-compatible API endpoint used by the HypeHub API for presigned uploads. Example: `https://files.example.com`. |  |
+| `S3_BUCKET` | The bucket HypeHub will use for uploaded files. |  |
+| `S3_ACCESS_KEY_ID` | Access key used by the HypeHub API to create presigned upload URLs. Optional: leave unset (together with `S3_SECRET_ACCESS_KEY`) to use the default AWS credential provider chain (IAM role / IRSA / instance profile). |  |
+| `S3_SECRET_ACCESS_KEY` | Secret key used by the HypeHub API to create presigned upload URLs. Must be set together with `S3_ACCESS_KEY_ID`, or left unset for IAM-role-based access. |  |
 | `S3_REGION` | The storage region used for request signing. | `us-east-1` |
-| `S3_PUBLIC_BASE_URL` | Optional public base URL for uploaded assets. Kaneo does not require this for the current private asset flow. |  |
+| `S3_PUBLIC_BASE_URL` | Optional public base URL for uploaded assets. HypeHub does not require this for the current private asset flow. |  |
 | `S3_FORCE_PATH_STYLE` | Use path-style S3 URLs. Set to `true` for Silo. Check other providers' endpoint requirements. | `true` |
 | `S3_MAX_IMAGE_UPLOAD_BYTES` | Maximum allowed upload size in bytes for images and other uploaded files. | `10485760` |
 | `S3_KEY_PREFIX` | Optional prefix prepended to all S3 object keys. Useful for sharing a single bucket across multiple environments (e.g. `staging/`, `prod/kaneo/`). Trailing slashes are trimmed automatically. |  |
@@ -122,17 +122,17 @@ Name | Description | Default |
 | `CUSTOM_OAUTH_AUTO_LOGIN` | Automatically redirect to the custom OAuth/OIDC provider instead of showing the sign-in page. When set to `true`, users are immediately redirected to your identity provider without seeing the login page. Requires a custom OAuth provider to be configured. | `false` |
 
 <Warning>
-  Before enabling SSO-only access with `DISABLE_LOGIN_FORM=true` or `CUSTOM_OAUTH_AUTO_LOGIN=true` on an existing installation, make sure existing local accounts have verified email addresses. OAuth/OIDC identities cannot be linked to an unverified local account, and affected users will receive `error=account_not_linked`. Keep the login form available until those users have signed in with an email OTP or magic link. If SSO-only access is already enabled, temporarily set both options to `false`, recreate the Kaneo container, and let affected users complete an email sign-in before restoring the SSO-only settings.
+  Before enabling SSO-only access with `DISABLE_LOGIN_FORM=true` or `CUSTOM_OAUTH_AUTO_LOGIN=true` on an existing installation, make sure existing local accounts have verified email addresses. OAuth/OIDC identities cannot be linked to an unverified local account, and affected users will receive `error=account_not_linked`. Keep the login form available until those users have signed in with an email OTP or magic link. If SSO-only access is already enabled, temporarily set both options to `false`, recreate the HypeHub container, and let affected users complete an email sign-in before restoring the SSO-only settings.
 </Warning>
 
 ### Proxies
 
 Name | Description | Default |
 --- | --- | --- |
-| `TRUSTED_PROXIES` | Comma-separated IPs or CIDR ranges of trusted reverse proxies. Kaneo first checks the actual TCP peer, then walks `X-Forwarded-For` right to left only through trusted hops. Defaults trust the bundled loopback nginx only. For a separate Docker/ingress proxy, explicitly add its IP or dedicated proxy subnet; avoid shared private-network ranges. Use `none` for direct API access without trusted proxies. Invalid entries prevent startup. `CF-Connecting-IP` and client-supplied `X-Kaneo-Client-IP` are never used. | `127.0.0.0/8, ::1/128` |
+| `TRUSTED_PROXIES` | Comma-separated IPs or CIDR ranges of trusted reverse proxies. HypeHub first checks the actual TCP peer, then walks `X-Forwarded-For` right to left only through trusted hops. Defaults trust the bundled loopback nginx only. For a separate Docker/ingress proxy, explicitly add its IP or dedicated proxy subnet; avoid shared private-network ranges. Use `none` for direct API access without trusted proxies. Invalid entries prevent startup. `CF-Connecting-IP` and client-supplied `X-Kaneo-Client-IP` are never used. | `127.0.0.0/8, ::1/128` |
 
 <Warning>
-  Only list addresses you control. Any host in this range can set `X-Forwarded-For` and have it believed, so do not include a range that clients can reach Kaneo from directly. The client IP is used for rate limiting and session records.
+  Only list addresses you control. Any host in this range can set `X-Forwarded-For` and have it believed, so do not include a range that clients can reach HypeHub from directly. The client IP is used for rate limiting and session records.
 </Warning>
 
 ### Notifications
@@ -148,7 +148,7 @@ The [in-app importer](/core/migrations) reads from the source on the API server.
 
 Name | Description | Default |
 --- | --- | --- |
-| `TRELLO_API_KEY` | API key of a Trello Power-Up you create at [trello.com/power-ups/admin](https://trello.com/power-ups/admin). Enables the one-click **Authorize on Trello** button when importing from Trello. Kaneo only hands it to workspace admins, inside the authorize link, when they start a Trello import. The key identifies the app and grants no access by itself. Without it, users paste their own Trello API key in the import form. See [Import from Trello](/core/migrations/from-trello#set-up-trello-on-a-self-hosted-instance). | Unset |
+| `TRELLO_API_KEY` | API key of a Trello Power-Up you create at [trello.com/power-ups/admin](https://trello.com/power-ups/admin). Enables the one-click **Authorize on Trello** button when importing from Trello. HypeHub only hands it to workspace admins, inside the authorize link, when they start a Trello import. The key identifies the app and grants no access by itself. Without it, users paste their own Trello API key in the import form. See [Import from Trello](/core/migrations/from-trello#set-up-trello-on-a-self-hosted-instance). | Unset |
 
 ### GitHub SSO
 
@@ -206,7 +206,7 @@ Name | Description |
 
 ### Redis
 
-Kaneo supports Redis for horizontal scaling of WebSocket broadcasts. When any Redis mode is configured, multiple API instances can relay real-time updates via Redis Pub/Sub. When none are set, an in-memory adapter is used (single-instance only).
+HypeHub supports Redis for horizontal scaling of WebSocket broadcasts. When any Redis mode is configured, multiple API instances can relay real-time updates via Redis Pub/Sub. When none are set, an in-memory adapter is used (single-instance only).
 
 Three deployment modes are supported: **Standalone**, **Sentinel**, and **Cluster**. Only one mode should be configured at a time. If multiple are set, the priority is: Cluster > Sentinel > Standalone.
 

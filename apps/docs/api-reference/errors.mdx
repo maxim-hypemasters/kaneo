@@ -55,13 +55,13 @@ An unknown path under `/api` returns `404` with `{"message": "Not found", "code"
 | `API_KEY_SCOPE` | 403 | The API key was created with permissions that do not cover the action. `missingPermissions` lists what is missing. |
 | `SESSION_REQUIRED` | 403 | The endpoint needs a signed-in user session and does not accept API keys. This covers account-level actions such as billing, instance administration, and some GitHub setup routes. |
 | `TASK_ASSIGNEE_AWAY` | 409 | A start or due date the request sets falls on a day the task's assignee is away: approved time off or a public holiday. `issues` has one entry per task, with the path `tasks.<id>`. The messages name dates only. See [Task dates](/core/functional/time-off#task-dates). |
-| `INTEGRATION_AUTH_FAILED` | 401 | A connected service such as GitLab rejected the token in the request, or could not be reached to check it. Your Kaneo session or API key is still valid. |
+| `INTEGRATION_AUTH_FAILED` | 401 | A connected service such as GitLab rejected the token in the request, or could not be reached to check it. Your HypeHub session or API key is still valid. |
 
 `missingPermissions` only names permissions for the route you called in the workspace it targets.
 
 Routes for one record return `404` with `NOT_FOUND` when it doesn't exist, and the message names the record, such as `Holiday calendar request not found` for a holiday calendar request that is unknown or belongs to someone who left the workspace. [Time off](/core/functional/time-off#use-time-off-from-other-tools) lists its own `TIME_OFF_*` codes.
 
-A `401` with `UNAUTHORIZED` means Kaneo did not accept your session or API key. Sign in again or replace the key only for that code, not for every `401`.
+A `401` with `UNAUTHORIZED` means HypeHub did not accept your session or API key. Sign in again or replace the key only for that code, not for every `401`.
 
 Sign-in, sign-up, and workspace membership endpoints under `/api/auth/*` return the same `message` and `code` fields. Their codes describe the specific failure, for example `INVALID_EMAIL_OR_PASSWORD`, `PASSWORD_REGISTRATION_DISABLED`, or `CAPTCHA_FAILED`.
 
@@ -102,4 +102,4 @@ These endpoints follow external standards and keep their own error bodies:
 
 ## Older instances
 
-Kaneo versions before this format returned many errors as plain text. If your client talks to instances you do not control, read the body as text and parse it as JSON only when it is valid, falling back to the text as the message.
+HypeHub versions before this format returned many errors as plain text. If your client talks to instances you do not control, read the body as text and parse it as JSON only when it is valid, falling back to the text as the message.

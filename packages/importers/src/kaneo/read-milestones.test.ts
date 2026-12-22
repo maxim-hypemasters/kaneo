@@ -24,7 +24,7 @@ const milestone = {
   endDate: "2026-11-01",
   position: 1,
 };
-describe("Kaneo milestone transfers", () => {
+describe("HypeHub milestone transfers", () => {
   it("reads Feature-owned milestone definitions including empty milestones", async () => {
     const listMilestones = vi.fn(async () => [milestone]);
     const result = await readMilestones(

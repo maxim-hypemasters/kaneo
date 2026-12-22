@@ -1,9 +1,9 @@
 ---
-title: "Upgrade Kaneo"
+title: "Upgrade HypeHub"
 description: "Choose a release, protect your data, and check the result."
 ---
 
-Kaneo runs database migrations when the API starts. An upgrade can change your database as well as the application, so prepare a recovery point before changing the image.
+HypeHub runs database migrations when the API starts. An upgrade can change your database as well as the application, so prepare a recovery point before changing the image.
 
 ## Before you upgrade
 
@@ -12,7 +12,7 @@ Kaneo runs database migrations when the API starts. An upgrade can change your d
 3. Create a [database and file backup](/core/operations/backups), and check that you can restore it.
 4. Choose a short maintenance window. Try the new release against a restored copy first when the change is substantial.
 
-Do not change the PostgreSQL major version as part of an ordinary Kaneo image update. A database major upgrade needs its own migration procedure.
+Do not change the PostgreSQL major version as part of an ordinary HypeHub image update. A database major upgrade needs its own migration procedure.
 
 ## Docker Compose
 
@@ -53,7 +53,7 @@ Never use `docker compose down -v` as an upgrade or troubleshooting step. It rem
 
 ### Test cases
 
-Kaneo added [test cases](/core/functional/test-cases). Migration `0082_test_cases` only adds things: the `test_case` table, the `test_case_comment` table for their comments, and a nullable `test_case_id` column on `asset` for the files attached to those comments. No existing data changes.
+HypeHub added [test cases](/core/functional/test-cases). Migration `0082_test_cases` only adds things: the `test_case` table, the `test_case_comment` table for their comments, and a nullable `test_case_id` column on `asset` for the files attached to those comments. No existing data changes.
 
 Stored workspace roles replace the built-in defaults, so the first start after the upgrade grants the test case permissions once: each role gets the same **Create**, **Read**, **Update** and **Delete** actions on test cases that it has on milestones. A role that already has a test case entry is left as it is, and later role edits are kept.
 
@@ -63,7 +63,7 @@ Update the API and the web app together. When they are hosted separately, an old
 
 ### Time off
 
-Kaneo added [time off](/core/functional/time-off). Migration `0078_time_off` only adds things: the `time_off`, `time_off_policy`, `time_off_allowance`, `time_off_holiday_calendar`, `time_off_holiday_calendar_request` and `time_off_setting` tables, and a `team_time_off_enabled` column on `user_notification_preference` that defaults to on. No existing data changes.
+HypeHub added [time off](/core/functional/time-off). Migration `0078_time_off` only adds things: the `time_off`, `time_off_policy`, `time_off_allowance`, `time_off_holiday_calendar`, `time_off_holiday_calendar_request` and `time_off_setting` tables, and a `team_time_off_enabled` column on `user_notification_preference` that defaults to on. No existing data changes.
 
 Stored workspace roles replace the built-in defaults, so the first start after the upgrade grants the time-off permissions once, from what each role already allows:
 
@@ -79,7 +79,7 @@ API keys created with an explicit permission list are not changed. They can't us
 
 Existing plans and task dates stay as they are after the upgrade. A plan becomes outdated only once approved time off or a holiday calendar affects its assignees.
 
-Public holiday data ships with the API, from one pinned version of the `date-holidays` package; nothing is downloaded at runtime. A later Kaneo version that updates it can change members' holidays, past years included, and marks the plans that include members with a holiday calendar outdated.
+Public holiday data ships with the API, from one pinned version of the `date-holidays` package; nothing is downloaded at runtime. A later HypeHub version that updates it can change members' holidays, past years included, and marks the plans that include members with a holiday calendar outdated.
 
 Update the API and the web app together. When they are hosted separately, an older web app doesn't show **Time off**, and a newer one can't reach the time-off routes on an older API. When running several API instances, update all of them before people use time off: older instances don't serve the time-off routes, don't skip approved time off or public holidays when planning, don't check task dates against days away, and don't cancel a removed member's pending requests.
 
@@ -95,17 +95,17 @@ When updating multiple instances, update all API instances before using mileston
 
 ### Bug task type
 
-Kaneo adds **Bug** alongside Task and Feature in the existing task model. Apply the database migration before allowing Bug writes. The API runs it before serving requests at startup; when updating several API instances, update all of them before creating or converting Bugs because older servers do not understand the new type.
+HypeHub adds **Bug** alongside Task and Feature in the existing task model. Apply the database migration before allowing Bug writes. The API runs it before serving requests at startup; when updating several API instances, update all of them before creating or converting Bugs because older servers do not understand the new type.
 
 The migration expands the task hierarchy constraint and updates release progress tracking to include Tasks and Bugs. It does not change any existing item's type, rewrite recorded progress, seed another baseline, or backfill history. Task-to-Bug conversions keep feature and release membership and leave progress totals unchanged. Other import providers continue creating Tasks; a label named “bug” does not change an item's type.
 
-After upgrading, create a Bug, filter a project by **Type**, and convert the Bug to a Task and back. Check that its feature and release stay selected and that the release totals remain the same. Native task exports and connected Kaneo imports preserve explicit Task, Bug, and Feature types; files without a type field default to Task.
+After upgrading, create a Bug, filter a project by **Type**, and convert the Bug to a Task and back. Check that its feature and release stay selected and that the release totals remain the same. Native task exports and connected HypeHub imports preserve explicit Task, Bug, and Feature types; files without a type field default to Task.
 
 To roll back to a version without Bug support, restore the matching application image and database backup. An older API can reject responses containing Bugs and cannot safely operate on them. Keep the backup until the new creation, filtering, and conversion flows have been checked.
 
 ### Project releases
 
-Kaneo added [releases](/core/functional/releases) to projects. The database migration only adds things: a `release` table and an empty `release_id` column on tasks. Existing tasks start with no release, and no other data changes.
+HypeHub added [releases](/core/functional/releases) to projects. The database migration only adds things: a `release` table and an empty `release_id` column on tasks. Existing tasks start with no release, and no other data changes.
 
 During a rolling update, older API servers keep running next to newer ones for a while, for example with several Helm replicas. An older server doesn't know about releases:
 
@@ -118,7 +118,7 @@ After the update, check the release of any task that joined a feature while the 
 
 To go back to a version without releases, take every task out of its release first, and remove the release names from task activity. Otherwise the older version can't move those tasks to another project, and it shows those names to members who can't see the release's project.
 
-1. Stop every Kaneo API instance that uses the database, for example with `docker compose stop kaneo`. With the Helm chart, scale the Kaneo deployment to zero replicas.
+1. Stop every HypeHub API instance that uses the database, for example with `docker compose stop kaneo`. With the Helm chart, scale the HypeHub deployment to zero replicas.
 2. Make a [database backup](/core/operations/backups).
 3. Take every task out of its release:
 
@@ -148,7 +148,7 @@ The releases themselves stay in the database, and the older version ignores them
 
 ### Subtasks become features
 
-Kaneo uses [features](/core/functional/plan-and-execute-tasks#group-work-into-features) instead of subtasks: a feature groups tasks, one level deep. This version no longer converts subtasks when it starts, and you can't go back to a version with subtasks. To upgrade an installation that still has subtasks, first upgrade to a release from before [features became knowledge records](#features-become-knowledge-records) and start it once to convert them, then upgrade to this version.
+HypeHub uses [features](/core/functional/plan-and-execute-tasks#group-work-into-features) instead of subtasks: a feature groups tasks, one level deep. This version no longer converts subtasks when it starts, and you can't go back to a version with subtasks. To upgrade an installation that still has subtasks, first upgrade to a release from before [features became knowledge records](#features-become-knowledge-records) and start it once to convert them, then upgrade to this version.
 
 Older versions of the CLI, the MCP package, and `@kaneo/planka-import` still send subtask links. They keep working: each one becomes a feature link. A link that features can't hold, such as one to a task in another project, or one that would put a feature into a feature, is refused with an error.
 

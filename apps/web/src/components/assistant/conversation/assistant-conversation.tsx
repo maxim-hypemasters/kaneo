@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { useAssistantChat } from "@/hooks/queries/assistant/use-assistant-chat";
 import type { AssistantTurn } from "@/hooks/use-assistant-turn";
+import type { AssistantStatus } from "@/fetchers/assistant/get-assistant-status";
 import { HttpError } from "@/lib/http-error";
 import { ApprovalBatchBar } from "../proposals/approval-batch-bar";
 import { useFocusAfterDecision } from "../proposals/use-focus-after-decision";
@@ -31,6 +32,7 @@ type AssistantConversationProps = {
   /** The open chat, or null for a new one. */
   chatId: string | null;
   model: string | null;
+  personal?: AssistantStatus["personal"];
   turn: AssistantTurn;
   /** The composer's unsent text (see useComposerDraft). */
   text: string;
@@ -47,6 +49,7 @@ export function AssistantConversation({
   workspaceSlug,
   chatId,
   model,
+  personal,
   turn,
   text,
   onTextChange: setText,
@@ -180,7 +183,13 @@ export function AssistantConversation({
       </p>
     );
   } else if (!chatId && !streamingHere) {
-    body = <EmptyChat model={model} onSuggestion={insertSuggestion} />;
+    body = (
+      <EmptyChat
+        model={model}
+        personal={!!personal}
+        onSuggestion={insertSuggestion}
+      />
+    );
   } else {
     body = (
       <ConversationScroller key={chatId ?? "new"} pinKey={pinKey}>
@@ -250,6 +259,7 @@ export function AssistantConversation({
         // to a transcript the browser already has. A chat answering
         // elsewhere refuses new messages until it ends.
         canSend={
+          (!personal || personal.state === "online") &&
           !turn.isActive &&
           (chatId === null || detail !== undefined) &&
           !busyElsewhere &&

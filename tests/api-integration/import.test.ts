@@ -769,7 +769,7 @@ describe("API integration: import from other tools", () => {
         expect.objectContaining({
           status: "failed",
           projectId: null,
-          error: "Kaneo could not save this project.",
+          error: "HypeHub could not save this project.",
         }),
       ]);
       expect(writeImportRelations).toHaveBeenCalled();

@@ -85,7 +85,7 @@ describe("reportTestCases", () => {
     ]);
   });
 
-  it("skips a test case Kaneo refuses and goes on", async () => {
+  it("skips a test case HypeHub refuses and goes on", async () => {
     const { kaneo, logs, deps, evidenceDir } = await setup({
       tc1: new KaneoError(404, "AI_AGENT_TEST_CASE_NOT_FOUND"),
       tc2: new Error("socket hang up kar_secretsecret"),
@@ -107,7 +107,7 @@ describe("reportTestCases", () => {
       ["testCaseReport", "tc3"],
     ]);
     expect(logs).toEqual([
-      "Ship run-ship couldn't report test case tc1: Kaneo answered 404: AI_AGENT_TEST_CASE_NOT_FOUND",
+      "Ship run-ship couldn't report test case tc1: HypeHub answered 404: AI_AGENT_TEST_CASE_NOT_FOUND",
       "Ship run-ship couldn't report test case tc2: socket hang up [redacted]",
     ]);
   });

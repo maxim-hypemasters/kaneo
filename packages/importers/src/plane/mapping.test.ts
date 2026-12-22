@@ -225,7 +225,7 @@ describe("mapPlaneProject", () => {
       { name: "bob", email: "bob@example.com" },
     ]);
     expect(result.warnings).toContain(
-      "2 work items have more than one assignee. Kaneo keeps one assignee per task, so only the first was assigned.",
+      "2 work items have more than one assignee. HypeHub keeps one assignee per task, so only the first was assigned.",
     );
   });
 

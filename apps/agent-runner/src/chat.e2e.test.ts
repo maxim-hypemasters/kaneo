@@ -279,7 +279,7 @@ describe("a chat Ship", () => {
         called(ctx, "testCaseReport").map(([, , testCaseId]) => testCaseId),
       ).toEqual(["tc1"]);
       const resultsLine =
-        "Test cases: 1 passed. Each one's report is on the test case in Kaneo.";
+        "Test cases: 1 passed. Each one's report is on the test case in HypeHub.";
       expect(called(ctx, "shipResult")[0]?.[2]).toMatchObject({
         summary: `Yes, sign-out works too.\n\n${resultsLine}`,
       });
@@ -294,7 +294,7 @@ describe("a chat Ship", () => {
   );
 
   it(
-    "takes the run's messages though Kaneo fails a take for a moment",
+    "takes the run's messages though HypeHub fails a take for a moment",
     async () => {
       const ctx = await setup({
         1: [
@@ -503,7 +503,7 @@ describe("a chat Ship", () => {
         [
           "fail",
           "run-ship",
-          { code: "cancelled", message: "Cancelled from Kaneo" },
+          { code: "cancelled", message: "Cancelled from HypeHub" },
         ],
       ]);
       expect(await ctx.hermes.calls()).toHaveLength(1);
@@ -707,7 +707,7 @@ describe("a chat Ship", () => {
   );
 
   it(
-    "stops Hermes when Kaneo asks to cancel through the inbox",
+    "stops Hermes when HypeHub asks to cancel through the inbox",
     async () => {
       const ctx = await setup({
         1: [
@@ -732,7 +732,7 @@ describe("a chat Ship", () => {
         [
           "fail",
           "run-ship",
-          { code: "cancelled", message: "Cancelled from Kaneo" },
+          { code: "cancelled", message: "Cancelled from HypeHub" },
         ],
       ]);
       expect(lines(ctx)).toContain("hermes: Looking at the login form.");
@@ -771,7 +771,7 @@ describe("a chat Ship", () => {
   );
 
   it(
-    "keeps to the event log for an older Kaneo, which sends no chat",
+    "keeps to the event log for an older HypeHub, which sends no chat",
     async () => {
       const ctx = await setup({
         1: [

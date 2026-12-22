@@ -39,7 +39,7 @@ function ids(...statuses: JiraStatus[]) {
 }
 
 describe("planBoardColumns", () => {
-  it("keeps board columns in order, sends Backlog to the Kaneo backlog and marks final columns", () => {
+  it("keeps board columns in order, sends Backlog to the HypeHub backlog and marks final columns", () => {
     const plan = planBoardColumns(
       [
         { name: "Backlog", statuses: ids(BACKLOG) },

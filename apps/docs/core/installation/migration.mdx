@@ -5,7 +5,7 @@ description: Replace separate API and web containers while keeping your existing
 
 Use this guide only if your deployment still has separate `ghcr.io/usekaneo/api` and `ghcr.io/usekaneo/web` services. The bundled `ghcr.io/usekaneo/kaneo` image serves both on port 5173. Separate images remain available for deployments that need them.
 
-If you already use the bundled image, follow [Upgrade Kaneo](/core/operations/upgrades). For drim-managed deployments, see [Migrate to drim](/core/installation/drim-migration).
+If you already use the bundled image, follow [Upgrade HypeHub](/core/operations/upgrades). For drim-managed deployments, see [Migrate to drim](/core/installation/drim-migration).
 
 ## Before changing the layout
 
@@ -14,7 +14,7 @@ If you already use the bundled image, follow [Upgrade Kaneo](/core/operations/up
 3. Keep the same Compose project name, database volume, PostgreSQL major version, database credentials, and `AUTH_SECRET`.
 4. Save copies of your Compose file, `.env`, and reverse-proxy configuration.
 
-Changing the application layout does not require replacing PostgreSQL or moving its data. A newer Kaneo image can run database migrations, so an older image alone is not a complete rollback.
+Changing the application layout does not require replacing PostgreSQL or moving its data. A newer HypeHub image can run database migrations, so an older image alone is not a complete rollback.
 
 ## Replace the application services
 
@@ -29,7 +29,7 @@ In your existing Compose file, replace `api` and `web` with this service. Set `K
     restart: unless-stopped
 ```
 
-This port binding assumes your reverse proxy runs on the host. If the proxy is another container, attach Kaneo to its network and point it at `http://kaneo:5173` instead. Preserve any existing networks needed to reach the database or storage.
+This port binding assumes your reverse proxy runs on the host. If the proxy is another container, attach HypeHub to its network and point it at `http://kaneo:5173` instead. Preserve any existing networks needed to reach the database or storage.
 
 Set `KANEO_CLIENT_URL` to your public web origin. In a same-origin deployment, remove an old `KANEO_API_URL` override that points to the separate API service: the bundled entrypoint derives `KANEO_CLIENT_URL` plus `/api`.
 
@@ -68,7 +68,7 @@ The bundled chart uses `kaneo.*` values. Old split-container charts used `api.*`
 | `api.env.*` | Corresponding settings under `kaneo.env` |
 | `api.livenessProbe` / `api.readinessProbe` | `kaneo.livenessProbe` / `kaneo.readinessProbe` |
 | Separate API and web services | One `kaneo.service`, port 5173 |
-| Ingress targets for API and web | Bundled Kaneo service on port 5173 |
+| Ingress targets for API and web | Bundled HypeHub service on port 5173 |
 
 Check the probes as well as their key names: current probes use `/api/health` and the named port `kaneo`. Keep your PostgreSQL PVC and existing credential secrets. The application image defaults to the chart’s `appVersion` when `kaneo.image.tag` is empty.
 

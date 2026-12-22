@@ -1,6 +1,7 @@
 packages:
   - packages/**
   - apps/**
+  - "!apps/desktop/dist/**"
 overrides:
   "@isaacs/brace-expansion": 5.0.1
   "@hono/node-server": ">=1.19.13"

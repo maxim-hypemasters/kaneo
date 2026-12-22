@@ -95,7 +95,7 @@ export default function CommentCard({
             : externalSource === "linear"
               ? "Linear"
               : externalSource === "kaneo"
-                ? "Kaneo"
+                ? t("common:appName")
                 : externalSource === "hermes"
                   ? "Hermes Agent"
                   : externalSource;

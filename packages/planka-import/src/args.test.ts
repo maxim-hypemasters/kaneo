@@ -64,7 +64,7 @@ describe("parseArgs", () => {
 });
 
 describe("DEFAULT_KANEO_URL", () => {
-  it("points at Kaneo Cloud and is echoed in the help text", async () => {
+  it("points at HypeHub Cloud and is echoed in the help text", async () => {
     const { HELP_TEXT } = await import("./args.js");
 
     expect(DEFAULT_KANEO_URL).toBe("https://cloud.kaneo.app");

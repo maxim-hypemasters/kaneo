@@ -1,20 +1,20 @@
 ---
 title: Import from other tools
-description: Bring projects from Linear, Jira, Trello, Plane, PLANKA, or another Kaneo instance into a Kaneo workspace.
+description: Bring projects from Linear, Jira, Trello, Plane, PLANKA, or another HypeHub instance into a HypeHub workspace.
 ---
 
-Kaneo can copy projects from another tool into your workspace. You connect a source with a key, choose the projects you want, and Kaneo recreates them as new Kaneo projects. Kaneo only reads from the source; nothing there is changed. Imports work on [Kaneo Cloud](https://cloud.kaneo.app) and on self-hosted instances.
+HypeHub can copy projects from another tool into your workspace. You connect a source with a key, choose the projects you want, and HypeHub recreates them as new HypeHub projects. HypeHub only reads from the source; nothing there is changed. Imports work on [Kaneo Cloud](https://cloud.kaneo.app) and on self-hosted instances.
 
 ## Sources
 
-| Source | Each of these becomes a Kaneo project | Guide |
+| Source | Each of these becomes a HypeHub project | Guide |
 | --- | --- | --- |
 | Linear | Team | [Import from Linear](/core/migrations/from-linear) |
 | Jira (Cloud or Data Center) | Project | [Import from Jira](/core/migrations/from-jira) |
 | Trello | Board | [Import from Trello](/core/migrations/from-trello) |
 | Plane (cloud or self-hosted) | Project | [Import from Plane](/core/migrations/from-plane) |
 | PLANKA | Board | [Import from PLANKA](/core/migrations/from-planka) |
-| Another Kaneo instance | Project | [Import from another Kaneo instance](/core/migrations/from-kaneo) |
+| Another HypeHub instance | Project | [Import from another HypeHub instance](/core/migrations/from-kaneo) |
 
 ## Start an import
 
@@ -41,21 +41,21 @@ These rules apply to every source.
 
 ### Each import creates new projects
 
-Every selected source project becomes a new Kaneo project. Kaneo never updates or merges into an existing project, so running the same import twice gives you two copies.
+Every selected source project becomes a new HypeHub project. HypeHub never updates or merges into an existing project, so running the same import twice gives you two copies.
 
 If a project fails to import, nothing of it is left behind. If an import finishes but the result is not what you want, delete the project and import it again.
 
 ### Project keys and task numbers
 
-The new project keeps the source's project key, for example `WEB` from Plane or `ENG` from Linear, when no other project in the workspace uses it. If the key is taken, Kaneo adds a suffix, for example `WEB-2`.
+The new project keeps the source's project key, for example `WEB` from Plane or `ENG` from Linear, when no other project in the workspace uses it. If the key is taken, HypeHub adds a suffix, for example `WEB-2`.
 
 Tasks keep their numbers from the source, so `WEB-12` stays `WEB-12`. A task without a number in the source, or with a number another task in the same import already has, gets the next number after the highest one. Tasks you create later continue from there.
 
-Trello boards have no key, so Kaneo makes one from the board name. PLANKA boards have no key or task numbers either, so Kaneo makes a key from the new project's name and numbers the tasks from 1 in board order.
+Trello boards have no key, so HypeHub makes one from the board name. PLANKA boards have no key or task numbers either, so HypeHub makes a key from the new project's name and numbers the tasks from 1 in board order.
 
 ### Parent items become features
 
-Kaneo groups work one level deep: a [feature](/core/functional/plan-and-execute-tasks#group-work-into-features) and its tasks. Sources that nest items, such as Jira epics with stories and sub-tasks, or Linear and Plane sub-issues, are converted like this:
+HypeHub groups work one level deep: a [feature](/core/functional/plan-and-execute-tasks#group-work-into-features) and its tasks. Sources that nest items, such as Jira epics with stories and sub-tasks, or Linear and Plane sub-issues, are converted like this:
 
 - The top item of each tree becomes a feature. Every item below it, at any depth, becomes one of its tasks.
 - The link between two items below the feature, such as a story and its sub-task, is kept as a related relation.
@@ -63,15 +63,15 @@ Kaneo groups work one level deep: a [feature](/core/functional/plan-and-execute-
 - Features don't have relations, so a link with a feature on either end, such as a second parent that became a feature or an epic that blocks an item, isn't copied. The project's report says how many links were left out.
 - An item without children in the import, even an epic, becomes a plain task.
 
-This is the same conversion an upgrade applies to the subtasks of earlier Kaneo versions.
+This is the same conversion an upgrade applies to the subtasks of earlier HypeHub versions.
 
 ### Invite your team first
 
 Assignees are matched to workspace members by email. Anyone who isn't a member when you import gets their tasks imported unassigned. [Invite your team](/core/functional/collaborate-with-team) before you start.
 
-Some sources hide email addresses. Trello never shares other people's emails, Jira often hides them depending on each person's profile settings, and PLANKA hides them from accounts that are not admins. In those cases Kaneo matches by full name, ignoring case, and only when exactly one workspace member has that name.
+Some sources hide email addresses. Trello never shares other people's emails, Jira often hides them depending on each person's profile settings, and PLANKA hides them from accounts that are not admins. In those cases HypeHub matches by full name, ignoring case, and only when exactly one workspace member has that name.
 
-Kaneo has one assignee per task. When an item has several assignees, only the first is kept, and the report says how many items had more than one.
+HypeHub has one assignee per task. When an item has several assignees, only the first is kept, and the report says how many items had more than one.
 
 ### Comments and notifications
 
@@ -81,14 +81,14 @@ Imported tasks do not send notifications.
 
 ### Your key is not stored
 
-The key or token you paste is used for that one import and is not stored. Kaneo only reads from the source. To import again later, paste the key again. You can revoke it in the source once the import is done.
+The key or token you paste is used for that one import and is not stored. HypeHub only reads from the source. To import again later, paste the key again. You can revoke it in the source once the import is done.
 
 ## Self-hosted instances
 
-The import runs on the Kaneo API server, not in your browser. The server must be able to reach the source.
+The import runs on the HypeHub API server, not in your browser. The server must be able to reach the source.
 
-By default, Kaneo blocks imports from addresses on a private network, for example a PLANKA container in the same Docker network or a Plane server on your LAN. To allow them, set `KANEO_ALLOW_PRIVATE_WEBHOOK_DESTINATIONS=true` on the API. This is the same switch that notification destinations (such as ntfy, Gotify, and webhooks) and the Gitea and GitLab integrations use, so only enable it on a trusted deployment. See [environment variables](/core/installation/environment-variables#imports).
+By default, HypeHub blocks imports from addresses on a private network, for example a PLANKA container in the same Docker network or a Plane server on your LAN. To allow them, set `KANEO_ALLOW_PRIVATE_WEBHOOK_DESTINATIONS=true` on the API. This is the same switch that notification destinations (such as ntfy, Gotify, and webhooks) and the Gitea and GitLab integrations use, so only enable it on a trusted deployment. See [environment variables](/core/installation/environment-variables#imports).
 
 The one-click **Authorize on Trello** button needs `TRELLO_API_KEY` on the API. See [Set up Trello on a self-hosted instance](/core/migrations/from-trello#set-up-trello-on-a-self-hosted-instance).
 
-If your source is on a private network and your Kaneo instance can't reach it (for example, you use Kaneo Cloud), the in-app importer can't connect. For PLANKA, use the [command line importer](/core/migrations/from-planka#import-with-the-cli), which runs on your own machine.
+If your source is on a private network and your HypeHub instance can't reach it (for example, you use Kaneo Cloud), the in-app importer can't connect. For PLANKA, use the [command line importer](/core/migrations/from-planka#import-with-the-cli), which runs on your own machine.

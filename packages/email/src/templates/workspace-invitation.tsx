@@ -46,15 +46,15 @@ export type WorkspaceInvitationEmailCopy = {
 };
 
 const DEFAULT_COPY: WorkspaceInvitationEmailCopy = {
-  subject: "{{inviterName}} invited you to join {{workspaceName}} on Kaneo",
-  preview: "You're invited to {{workspaceName}} on Kaneo",
+  subject: "{{inviterName}} invited you to join {{workspaceName}} on HypeHub",
+  preview: "You're invited to {{workspaceName}} on HypeHub",
   title: "Join {{workspaceName}}",
   subtitle:
-    "{{inviterName}} ({{inviterEmail}}) invited you to collaborate in Kaneo.",
+    "{{inviterName}} ({{inviterEmail}}) invited you to collaborate in HypeHub.",
   cta: "Accept invitation",
   sameEmail: "You can accept with the same email that received this message.",
   ignore: "If this wasn't expected, you can safely ignore this email.",
-  footer: "Kaneo workspace invitation",
+  footer: "HypeHub workspace invitation",
   details: {
     title: "Invitation details",
     sentTo: "Sent to",

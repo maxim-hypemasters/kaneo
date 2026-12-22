@@ -7,7 +7,7 @@ description: Connect the CLI to Kaneo Cloud or a self-hosted instance, use API k
 kaneo login
 ```
 
-The CLI shows a one-time code, copies it to your clipboard, and opens the approval page of your Kaneo web app. Approve the request there and the CLI saves the login. After signing in you can choose a default workspace. Pass `--no-browser` to print the link instead of opening a browser.
+The CLI shows a one-time code, copies it to your clipboard, and opens the approval page of your HypeHub web app. Approve the request there and the CLI saves the login. After signing in you can choose a default workspace. Pass `--no-browser` to print the link instead of opening a browser.
 
 For a self-hosted instance, pass its address once. Later commands reuse it:
 
@@ -15,7 +15,7 @@ For a self-hosted instance, pass its address once. Later commands reuse it:
 kaneo login --api-url https://kaneo.example.com
 ```
 
-`kaneo login` uses [device authorization](/api-reference/authentication) with the `kaneo-cli` client ID, which self-hosted Kaneo allows by default. If you set `DEVICE_AUTH_CLIENT_IDS`, keep `kaneo-cli` in the list.
+`kaneo login` uses [device authorization](/api-reference/authentication) with the `kaneo-cli` client ID, which self-hosted HypeHub allows by default. If you set `DEVICE_AUTH_CLIENT_IDS`, keep `kaneo-cli` in the list.
 
 Check or end the session with:
 

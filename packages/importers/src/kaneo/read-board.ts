@@ -31,6 +31,6 @@ export async function readBoard(
   }
 
   const [project] = pages;
-  if (!project) throw new Error("Kaneo returned no board for this project.");
+  if (!project) throw new Error("HypeHub returned no board for this project.");
   return { project, ...mergeBoardPages(pages) };
 }

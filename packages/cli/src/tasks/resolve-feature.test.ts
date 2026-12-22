@@ -87,7 +87,7 @@ describe("resolveFeature", () => {
   it("explains a server without features", async () => {
     expect(failureOf(await resolve({ type: undefined }))).toMatchObject({
       message: "KAN-1 is not a feature.",
-      hint: "This Kaneo server has no features yet. Update it, then try again.",
+      hint: "This HypeHub server has no features yet. Update it, then try again.",
     });
   });
 
