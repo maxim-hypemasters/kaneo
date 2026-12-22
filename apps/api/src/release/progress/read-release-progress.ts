@@ -7,7 +7,6 @@ import {
   isNotNull,
   isNull,
   lt,
-  lte,
   sql,
 } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
@@ -29,6 +28,9 @@ export function readReleaseProgress(id: string, timeZone: string) {
   }).resolvedOptions().timeZone;
   return boundedTaskRead(async (tx) => {
     const now = new Date();
+    // PostgreSQL records microseconds. A write committed in this millisecond
+    // can have a timestamp just past the time reported by Date.
+    const nextMillisecond = new Date(now.getTime() + 1);
     const [release] = await tx
       .select()
       .from(releaseTable)
@@ -88,7 +90,7 @@ export function readReleaseProgress(id: string, timeZone: string) {
         and(
           eq(releaseProgressEventTable.releaseId, id),
           isNotNull(releaseProgressEventTable.status),
-          lte(releaseProgressEventTable.recordedAt, now),
+          lt(releaseProgressEventTable.recordedAt, nextMillisecond),
         ),
       )
       // A repeated parameterized timezone expression gets a different bind
@@ -106,7 +108,7 @@ export function readReleaseProgress(id: string, timeZone: string) {
       .where(
         and(
           eq(projectWorkflowHistoryTable.projectId, release.projectId),
-          lte(projectWorkflowHistoryTable.recordedAt, now),
+          lt(projectWorkflowHistoryTable.recordedAt, nextMillisecond),
         ),
       )
       .as("workflow_versions");

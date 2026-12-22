@@ -18,7 +18,6 @@ test("server addresses are HTTPS origins or local development instances", () => 
   for (const bad of [
     "http://hub.example",
     "http://localhost.example",
-    "https://user:pwd@hub.example",
     "file:///tmp",
     "javascript:alert(1)",
     origin + "/dashboard",
@@ -38,6 +37,19 @@ test("server addresses are HTTPS origins or local development instances", () => 
     assert.throws(() => chatEndpoint(bad, origin));
   assert.throws(() => identifier("../../other"));
   assert.notEqual(profileKey(origin, "a", "bc"), profileKey(origin, "ab", "c"));
+});
+
+test("server addresses reject a username, a password, or both", () => {
+  for (const [username, password] of [
+    ["user", ""],
+    ["", "example"],
+    ["user", "example"],
+  ]) {
+    const url = new URL(origin);
+    url.username = username;
+    url.password = password;
+    assert.throws(() => serverOrigin(url.href), /Unsafe URL/);
+  }
 });
 
 test("only the settings page of the selected main window can connect accounts", () => {

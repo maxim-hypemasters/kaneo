@@ -1,4 +1,4 @@
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, sql } from "drizzle-orm";
 import {
   afterEach,
   beforeEach,
@@ -54,7 +54,7 @@ async function setRecordedDates(releaseId: string, dates: string[]) {
   for (const [index, event] of events.entries()) {
     await db
       .update(releaseProgressEventTable)
-      .set({ recordedAt: new Date(dates[index]!) })
+      .set({ recordedAt: sql`${dates[index]!}::timestamptz` })
       .where(eq(releaseProgressEventTable.id, event.id));
   }
 }
@@ -69,7 +69,7 @@ async function setWorkflowDates(projectId: string, dates: string[]) {
   for (const [index, entry] of history.entries()) {
     await db
       .update(projectWorkflowHistoryTable)
-      .set({ recordedAt: new Date(dates[index]!) })
+      .set({ recordedAt: sql`${dates[index]!}::timestamptz` })
       .where(eq(projectWorkflowHistoryTable.id, entry.id));
   }
 }
@@ -202,6 +202,29 @@ describe("release progress API", () => {
     const response = await app.request(progressPath(release.id));
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual(result);
+  });
+
+  it("counts changes through the last microsecond of the current millisecond", async () => {
+    const { project, release } = await setup();
+    const task = await insertTask(project.id, { releaseId: release.id });
+    await db
+      .update(taskTable)
+      .set({ status: "done" })
+      .where(eq(taskTable.id, task.id));
+    await insertTask(project.id, { releaseId: release.id });
+    const lastMicrosecond = "2026-10-05T12:00:00.123999Z";
+    await setRecordedDates(release.id, [
+      "2026-10-01T00:00:00Z",
+      "2026-10-01T09:00:00Z",
+      lastMicrosecond,
+      lastMicrosecond,
+      "2026-10-05T12:00:00.124Z",
+    ]);
+    await setWorkflowDates(project.id, Array<string>(4).fill(lastMicrosecond));
+
+    nowAt("2026-10-05T12:00:00.123Z");
+    const result = await readReleaseProgress(release.id, "UTC");
+    expect(result.current).toEqual({ scope: 1, started: 1, completed: 1 });
   });
 
   it("buckets near-midnight events by the requested timezone", async () => {
