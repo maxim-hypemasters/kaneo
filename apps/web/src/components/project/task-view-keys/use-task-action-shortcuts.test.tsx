@@ -163,6 +163,7 @@ describe("useTaskActionShortcuts", () => {
     act(() => selection().setFocusedTask("a"));
 
     press({ key: "s", code: "KeyS" });
+    press({ key: "l", code: "KeyL" });
     press({ key: "i", code: "KeyI" });
 
     expect(useBulkRequestStore.getState().request).toBeNull();

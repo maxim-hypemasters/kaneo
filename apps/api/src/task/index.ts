@@ -1,3 +1,4 @@
+import { WORK_ITEM_TYPES } from "@kaneo/permissions";
 import { taskResource } from "./task-resource";
 import {
   featureLinkCandidatesQuery,
@@ -37,7 +38,9 @@ import {
   validateTaskAssetUploadInput,
   verifyTaskAssetUpload,
 } from "../storage/s3";
+import { boundedRequestBody } from "../utils/bounded-request-body";
 import { normalizeApiServerUrl } from "../utils/openapi-spec";
+import { requireReadableWorkItems } from "../utils/require-readable-work-items";
 import { requireWorkItemPermission } from "../utils/require-work-item-permission";
 import { requireWorkspacePermission } from "../utils/require-workspace-permission";
 import { validateAndParseDate } from "../utils/validate-dates";
@@ -149,13 +152,15 @@ const listAssignedTasksRoute = createRoute({
     "Get the open tasks assigned to the caller across a workspace's active projects. Completed and archived tasks are excluded. Ordered by due date (undated last), then priority. At most 100 tasks are returned; total counts all of them. Set countOnly=true to return just that total without loading task rows or labels.",
   middleware: [
     workspaceAccess.fromQuery(),
-    requireWorkspacePermission({ project: ["read"], task: ["read"] }),
+    requireReadableWorkItems(["task", "bug"], { project: ["read"] }),
   ] as const,
   request: { query: assignedTasksQuery },
   responses: {
     200: jsonResponse("Open tasks assigned to the caller", assignedTasksSchema),
     400: errorResponse("Invalid workspace ID or query parameters"),
-    403: errorResponse("Missing project:read or task:read permission"),
+    403: errorResponse(
+      "Missing project:read, or both task:read and bug:read permission",
+    ),
     404: errorResponse("Workspace not found"),
   },
 });
@@ -207,16 +212,18 @@ const featureLinkCandidatesRoute = createRoute({
   tags: ["Features"],
   summary: "Find existing work for a new Feature",
   description:
-    "Search nonarchived Tasks and Bugs without a Feature in this project, including Done work. Eligibility and title/identifier search are applied before pagination. Returns compact identity and current release metadata.",
+    "Search nonarchived Tasks and Bugs without a Feature in this project, including Done work. Tasks need task:read and Bugs bug:read; the kind the caller may not read is left out. Eligibility and title/identifier search are applied before pagination. Returns compact identity and current release metadata.",
   middleware: [
     workspaceAccess.fromProject("projectId"),
-    requireWorkspacePermission({ feature: ["read"] }),
+    requireReadableWorkItems(["task", "bug"], { feature: ["read"] }),
   ] as const,
   request: { params: projectIdParam, query: featureLinkCandidatesQuery },
   responses: {
     200: jsonResponse("Eligible Tasks and Bugs", featureLinkCandidatesSchema),
     400: errorResponse("Invalid search or pagination"),
-    403: errorResponse("Missing feature:read permission"),
+    403: errorResponse(
+      "Missing feature:read, or both task:read and bug:read permission",
+    ),
     404: errorResponse("Project not found"),
     409: errorResponse("Project changed workspaces; retry"),
     503: errorResponse("Candidate read timed out"),
@@ -258,13 +265,16 @@ const listTasksRoute = createRoute({
   tags: ["Tasks"],
   summary: "List tasks",
   description:
-    "Get a project's board: its columns, each with the tasks in it, plus the archived and planned buckets. Set releaseId to a release's id, or to none, to keep only the Tasks and Bugs in that release, or in none. Responses always contain at most 100 tasks (50 by default). Continue through pagination.totalPages for the whole board, and for each task page follow relatedPage through pagination.relatedTotalPages for all labels, links and column metadata. Filters and sorting apply before pagination. Descriptions larger than 64 KiB are omitted with descriptionDeferred=true; read the task detail or description pages for full text.",
-  middleware: [workspaceAccess.fromProject("projectId")] as const,
+    "Get a project's board: its columns, each with the tasks in it, plus the archived and planned buckets. Set releaseId to a release's id, or to none, to keep only the Tasks and Bugs in that release, or in none. Tasks need task:read and Bugs bug:read; the kind the caller may not read is left out. Responses always contain at most 100 tasks (50 by default). Continue through pagination.totalPages for the whole board, and for each task page follow relatedPage through pagination.relatedTotalPages for all labels, links and column metadata. Filters and sorting apply before pagination. Descriptions larger than 64 KiB are omitted with descriptionDeferred=true; read the task detail or description pages for full text.",
+  middleware: [
+    workspaceAccess.fromProject("projectId"),
+    requireReadableWorkItems(["task", "bug"], { project: ["read"] }),
+  ] as const,
   request: { params: projectIdParam, query: listTasksQuery },
   responses: {
     200: jsonResponse("The project board", boardSchema),
     503: errorResponse("Task list request timed out"),
-    403: errorResponse("No access to the project"),
+    403: errorResponse("No access to the project, or missing read permission"),
     404: errorResponse("Project not found"),
   },
 });
@@ -435,8 +445,9 @@ const reorderTasksRoute = createRoute({
   tags: ["Tasks"],
   summary: "Reorder or move cards",
   description:
-    "Atomically update positions and optional column status for cards in one project. Other task fields are preserved.",
+    "Atomically update positions and optional column status for cards in one project. Other task fields are preserved. Each array is limited to 10,000 entries.",
   middleware: [
+    boundedRequestBody(2 * 1024 * 1024),
     workspaceAccess.fromProject("projectId"),
     requireReorderTaskPermission,
     requireEntitlement,
@@ -461,6 +472,7 @@ const reorderTasksRoute = createRoute({
     404: errorResponse(
       "Project not found, or tasks do not belong to the project",
     ),
+    413: errorResponse("Request body exceeds 2 MiB"),
     409: errorResponse(
       "Board changed or task moved; refresh before reordering",
     ),
@@ -542,14 +554,17 @@ const getTaskRoute = createRoute({
   summary: "Get task",
   description:
     "Get a single task by ID, with its assignee name. The board view omits descriptions above 64 KiB and includes the task's own feature progress and its feature's.",
-  middleware: [workspaceAccess.fromTask()] as const,
+  middleware: [
+    workspaceAccess.fromTask(),
+    requireWorkItemPermission("read"),
+  ] as const,
   request: {
     params: taskParam,
     query: z.object({ view: z.enum(["detail", "board"]).optional() }),
   },
   responses: {
     200: jsonResponse("Task details", taskWithAssigneeSchema),
-    403: errorResponse("No access to the project"),
+    403: errorResponse("No access to the project, or missing read permission"),
     404: errorResponse("Task not found"),
   },
 });
@@ -561,7 +576,7 @@ const getTaskByTicketIdRoute = createRoute({
   tags: ["Tasks"],
   summary: "Get task by ticket ID",
   description:
-    "Get a single task by its project key and number, such as KAN-12. A match in an active project takes precedence, then the most recently archived project. If the ticket ID still matches multiple accessible tasks, narrow the lookup to a workspace with workspaceId or workspaceSlug, or to a single project with projectId.",
+    "Get a single task by its project key and number, such as KAN-12. Only tasks with current task:read permission and API key scope are considered. A match in an active project takes precedence, then the most recently archived project. If the ticket ID still matches multiple accessible tasks, narrow the lookup to a workspace with workspaceId or workspaceSlug, or to a single project with projectId.",
   request: { params: ticketIdParam, query: ticketIdQuery },
   responses: {
     200: jsonResponse("Task details", taskByTicketIdSchema),
@@ -654,7 +669,7 @@ const exportTasksRoute = createRoute({
   request: { params: projectIdParam },
   responses: {
     200: jsonResponse("The exported project and tasks", taskExportSchema),
-    403: errorResponse("No access to the project"),
+    403: errorResponse("No access to the project, or missing read permission"),
     404: errorResponse("Project not found"),
   },
 });
@@ -1138,12 +1153,15 @@ const descriptionPageRoute = createRoute({
   path: "/{id}/description",
   tags: ["Tasks"],
   summary: "Read a description page",
-  middleware: [workspaceAccess.fromTaskId("id")] as const,
+  middleware: [
+    workspaceAccess.fromTaskId("id"),
+    requireWorkItemPermission("read"),
+  ] as const,
   request: { params: taskParam, query: descriptionPageQuery },
   responses: {
     200: jsonResponse("Description page", descriptionPageSchema),
     400: errorResponse("Invalid offset or version"),
-    403: errorResponse("No access to the project"),
+    403: errorResponse("No access to the project, or missing read permission"),
     404: errorResponse("Task not found"),
     409: errorResponse("Description changed; reload from offset zero"),
     503: errorResponse("Description request timed out"),
@@ -1155,12 +1173,15 @@ const descriptionMatchesRoute = createRoute({
   path: "/description-matches/{projectId}",
   tags: ["Tasks"],
   summary: "Search descriptions omitted from task lists",
-  middleware: [workspaceAccess.fromProject("projectId")] as const,
+  middleware: [
+    workspaceAccess.fromProject("projectId"),
+    requireReadableWorkItems(WORK_ITEM_TYPES),
+  ] as const,
   request: { params: projectIdParam, query: descriptionMatchesQuery },
   responses: {
     200: jsonResponse("Matching task IDs", descriptionMatchesSchema),
     400: errorResponse("Invalid search query or cursor"),
-    403: errorResponse("No access to the project"),
+    403: errorResponse("No access to the project, or missing read permission"),
     503: errorResponse("Description search timed out"),
     404: errorResponse("Project not found"),
   },
@@ -1172,6 +1193,7 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
       await readFeatureLinkCandidates(
         c.req.valid("param").projectId,
         c.get("workspaceId"),
+        c.get("readableTypes") ?? [],
         c.req.valid("query"),
       ),
       200,
@@ -1188,6 +1210,7 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
     return c.json(
       await getDeferredDescriptionMatches(
         c.req.valid("param").projectId,
+        c.get("readableTypes") ?? [],
         query,
         after,
       ),
@@ -1215,6 +1238,7 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
       await getAssignedTasks(
         workspaceId,
         c.get("userId"),
+        c.get("readableTypes") ?? [],
         countOnly === "true",
       ),
       200,
@@ -1252,7 +1276,11 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
     const { projectId } = c.req.valid("param");
     const filters = c.req.valid("query") || {};
 
-    const tasks = await getTasks(projectId, filters, c.get("userId"));
+    const tasks = await getTasks(
+      projectId,
+      { ...filters, types: c.get("readableTypes") ?? [] },
+      c.get("userId"),
+    );
 
     return c.json(tasks, 200);
   })
@@ -1404,6 +1432,7 @@ const task = apiRouter<BaseVariables & { workspaceId: string }>()
           ticketId,
           c.get("userId"),
           c.req.valid("query"),
+          c.get("apiKey")?.permissions,
         ),
       ),
       200,

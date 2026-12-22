@@ -551,7 +551,7 @@ describe("Feature workspace", () => {
       body: {
         userId: ctx.user.id,
         name: "Read only",
-        permissions: { feature: ["read"] },
+        permissions: { feature: ["read"], task: ["read"] },
       },
     });
     const headers = { "x-api-key": key };

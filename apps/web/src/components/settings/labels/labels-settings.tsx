@@ -1,3 +1,4 @@
+import { WORK_ITEM_TYPES } from "@kaneo/permissions";
 import { PlusIcon, TagIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -12,16 +13,27 @@ import { SettingsRowsSkeleton } from "@/components/settings/settings-rows-skelet
 import { SettingsSection } from "@/components/settings/settings-section";
 import { Button } from "@/components/ui/button";
 import useGetLabelsByWorkspace from "@/hooks/queries/label/use-get-labels-by-workspace";
+import useGetMyProjectAccess from "@/hooks/queries/workspace-users/use-get-my-project-access";
 import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
 
 export function LabelsSettings() {
   const { t } = useTranslation();
-  const { workspace, canCreateLabels, canUpdateLabels, canDeleteLabels } =
-    useWorkspacePermission();
+  const {
+    workspace,
+    canCreateLabels,
+    canUpdateLabels,
+    canDeleteLabels,
+    canWorkItem,
+  } = useWorkspacePermission();
   const canCreate = canCreateLabels();
-  const canUpdate = canUpdateLabels();
-  const canDelete = canDeleteLabels();
   const workspaceId = workspace?.id ?? "";
+  const { data: projectAccess } = useGetMyProjectAccess(workspaceId);
+  // A workspace label's copies are on every kind of item, in every project.
+  const canChangeCopies =
+    projectAccess?.projectAccess === "all" &&
+    WORK_ITEM_TYPES.every((type) => canWorkItem(type, "update"));
+  const canUpdate = canChangeCopies && canUpdateLabels();
+  const canDelete = canChangeCopies && canDeleteLabels();
   const labelsQuery = useGetLabelsByWorkspace(workspaceId);
   const workspaceLabels = (labelsQuery.data ?? []).filter(
     (label) => !label.taskId,

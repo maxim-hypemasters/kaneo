@@ -40,8 +40,18 @@ function setup() {
   let left = 1000;
   let top = 200;
   Object.defineProperties(scroller, {
-    scrollLeft: { get: () => left, set: (value) => (left = value) },
-    scrollTop: { get: () => top, set: (value) => (top = value) },
+    scrollLeft: {
+      get: () => left,
+      set: (value) => {
+        left = value;
+      },
+    },
+    scrollTop: {
+      get: () => top,
+      set: (value) => {
+        top = value;
+      },
+    },
     clientWidth: { value: 800 },
     clientHeight: { value: 600 },
   });

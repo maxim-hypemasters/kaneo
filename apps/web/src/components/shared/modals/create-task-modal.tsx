@@ -290,6 +290,9 @@ function CreateTaskModalContent({
   );
   const canCreateTaskCapability = canWorkItem(taskType, "create");
   const canCreateLabelCapability = canCreateLabels();
+  // A label is part of the item it is on, so adding one also updates it.
+  const canAddLabels =
+    canCreateLabelCapability && canWorkItem(taskType, "update");
   // Composing a feature creates milestones and links existing tasks or bugs.
   const canManageComposition =
     canCreateMilestones() && (canUpdateTasks() || canUpdateBugs());
@@ -777,7 +780,8 @@ function CreateTaskModalContent({
         }),
       );
 
-      for (const label of labels) {
+      let labelFailed = !canAddLabels && labels.length > 0;
+      for (const label of canAddLabels ? labels : []) {
         try {
           await createLabel({
             name: label.name,
@@ -785,8 +789,8 @@ function CreateTaskModalContent({
             taskId: savedTask.id,
             workspaceId: workspace.id,
           });
-        } catch (error) {
-          console.error("Failed to create label:", error);
+        } catch {
+          labelFailed = true;
         }
       }
 
@@ -800,6 +804,8 @@ function CreateTaskModalContent({
           icon: sentToTriage ? Inbox : SquarePlusIcon,
         },
       );
+      if (labelFailed)
+        toast.error(t("common:modals.createTask.labelCreateError"));
 
       if (createMore) {
         setCompositionSession(null);
@@ -1328,11 +1334,14 @@ function CreateTaskModalContent({
                     </Popover>
                   </>
                 )}
-                <Popover open={labelsOpen} onOpenChange={setLabelsOpen}>
+                <Popover
+                  open={canAddLabels && labelsOpen}
+                  onOpenChange={setLabelsOpen}
+                >
                   <PopoverTrigger asChild>
                     <button
                       type="button"
-                      disabled={isSubmitting}
+                      disabled={isSubmitting || !canAddLabels}
                       className={cn(
                         "flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors border border-border hover:bg-accent/50",
                         labels.length > 0

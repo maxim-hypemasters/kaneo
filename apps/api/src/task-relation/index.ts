@@ -1,3 +1,4 @@
+import { WORK_ITEM_TYPES } from "@kaneo/permissions";
 import { eq } from "drizzle-orm";
 import type { Context, Next } from "hono";
 import { HTTPException } from "hono/http-exception";
@@ -11,8 +12,8 @@ import {
   jsonResponse,
 } from "../openapi";
 import { assertProjectAccess } from "../project-access/assert-project-access";
+import { requireReadableWorkItems } from "../utils/require-readable-work-items";
 import { requireWorkItemPermission } from "../utils/require-work-item-permission";
-import { requireWorkspacePermission } from "../utils/require-workspace-permission";
 import { validateWorkspaceAccess } from "../utils/validate-workspace-access";
 import { workspaceAccess } from "../utils/workspace-access-middleware";
 import createTaskRelation from "./controllers/create-task-relation";
@@ -124,7 +125,7 @@ const getProjectTaskRelationsRoute = createRoute({
     "Get every relation whose source and target tasks both belong to the project, oldest first. Relations reaching into another project are omitted. Filter by relationType, for example `blocks` to draw dependencies.",
   middleware: [
     workspaceAccess.fromProject("projectId"),
-    requireWorkspacePermission({ task: ["read"] }),
+    requireReadableWorkItems(WORK_ITEM_TYPES),
   ] as const,
   request: { params: projectIdParam, query: projectTaskRelationsQuery },
   responses: {
@@ -134,7 +135,7 @@ const getProjectTaskRelationsRoute = createRoute({
     ),
     400: errorResponse("Invalid relationType"),
     403: errorResponse(
-      "No access to the project, or missing task:read permission",
+      "No access to the project, or missing every one of task:read, bug:read and feature:read",
     ),
     404: errorResponse("Project not found"),
   },
@@ -147,15 +148,19 @@ const getTaskRelationsRoute = createRoute({
   tags: ["Task Relations"],
   summary: "Get task relations",
   description:
-    "Get every relation where the task is the source or the target, each with a summary of both linked tasks. Relations pointing outside the caller's workspace are omitted.",
-  middleware: [workspaceAccess.fromTaskId("taskId")] as const,
+    "Get every relation where the task is the source or the target, each with a summary of both linked tasks. Relations pointing outside the caller's workspace, or at a type of work the caller may not read (task, bug or feature), are omitted.",
+  middleware: [
+    workspaceAccess.fromTaskId("taskId"),
+    requireWorkItemPermission("read"),
+    requireReadableWorkItems(WORK_ITEM_TYPES),
+  ] as const,
   request: { params: taskIdParam },
   responses: {
     200: jsonResponse(
       "Task relations with the linked task summaries",
       taskRelationWithTasksListSchema,
     ),
-    403: errorResponse("No access to the project"),
+    403: errorResponse("No access to the project, or missing read permission"),
     404: errorResponse("Task not found"),
   },
 });
@@ -211,6 +216,7 @@ const taskRelation = apiRouter<BaseVariables & { workspaceId: string }>()
     c.json(
       await getProjectTaskRelations(
         c.req.valid("param").projectId,
+        c.get("readableTypes") ?? [],
         c.req.valid("query").relationType,
       ),
       200,
@@ -222,6 +228,7 @@ const taskRelation = apiRouter<BaseVariables & { workspaceId: string }>()
         c.req.valid("param").taskId,
         c.get("workspaceId"),
         c.get("userId"),
+        c.get("readableTypes") ?? [],
       ),
       200,
     ),

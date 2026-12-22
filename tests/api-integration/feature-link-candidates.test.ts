@@ -172,7 +172,7 @@ describe("new Feature link candidates", () => {
     expect((await ctx.read()).status).toBe(404);
   });
 
-  it("requires feature:read for sessions and API keys", async () => {
+  it("requires feature:read and a readable kind of work for sessions and API keys", async () => {
     const ctx = await setup("creator");
     await db.insert(schema.workspaceRoleTable).values({
       workspaceId: ctx.workspace.id,
@@ -196,6 +196,13 @@ describe("new Feature link candidates", () => {
       body: {
         userId: ctx.user.id,
         name: "Read",
+        permissions: { feature: ["read"], task: ["read"] },
+      },
+    });
+    const featuresOnly = await auth.api.createApiKey({
+      body: {
+        userId: ctx.user.id,
+        name: "Features only",
         permissions: { feature: ["read"] },
       },
     });
@@ -204,6 +211,7 @@ describe("new Feature link candidates", () => {
         headers: { "x-api-key": key },
       });
     expect((await request(create.key)).status).toBe(403);
+    expect((await request(featuresOnly.key)).status).toBe(403);
     expect((await request(read.key)).status).toBe(200);
     mockAnonymousSession();
     expect((await ctx.read()).status).toBe(401);
@@ -230,15 +238,21 @@ describe("new Feature link candidates", () => {
     const body = await readFeatureLinkCandidates(
       ctx.project.id,
       ctx.workspace.id,
+      ["task", "bug"],
       { page: 1, limit: 50 },
     );
     expect(body.data).toHaveLength(1);
     expect(transaction).toHaveBeenCalledTimes(1);
     await expect(
-      readFeatureLinkCandidates(ctx.project.id, "wrong-workspace", {
-        page: 1,
-        limit: 50,
-      }),
+      readFeatureLinkCandidates(
+        ctx.project.id,
+        "wrong-workspace",
+        ["task", "bug"],
+        {
+          page: 1,
+          limit: 50,
+        },
+      ),
     ).rejects.toMatchObject({ status: 409 });
   });
 });

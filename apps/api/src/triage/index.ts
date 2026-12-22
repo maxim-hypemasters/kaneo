@@ -30,11 +30,16 @@ const getMembersRoute = createRoute({
   summary: "Get triage members",
   description:
     "List the people who accept or decline new work in a project. While the list is not empty, Tasks and Bugs created by anyone else start in the Triage status.",
-  middleware: [workspaceAccess.fromProject("projectId")] as const,
+  middleware: [
+    workspaceAccess.fromProject("projectId"),
+    requireWorkspacePermission({ project: ["read"] }),
+  ] as const,
   request: { params: triageProjectParam },
   responses: {
     200: jsonResponse("The project's triage members", triageMembersSchema),
-    403: errorResponse("No access to the project"),
+    403: errorResponse(
+      "No access to the project, or missing project:read permission",
+    ),
     404: errorResponse("Project not found"),
   },
 });

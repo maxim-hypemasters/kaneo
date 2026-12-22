@@ -69,7 +69,7 @@ If you want to use a different device client ID, the instance operator must allo
 1. Your app requests a device code from `/api/auth/device/code`
 2. Kaneo returns a `device_code`, `user_code`, polling interval, and verification URL
 3. The user opens the verification URL in a browser and signs in
-4. The user approves the request
+4. The user sees which app is asking, checks the code, and approves the request
 5. Your app polls `/api/auth/device/token` until an access token is issued
 6. Your app sends API requests with `Authorization: Bearer <token>`
 

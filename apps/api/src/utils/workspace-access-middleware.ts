@@ -3,6 +3,7 @@ import type { Context, Next } from "hono";
 import { HTTPException } from "hono/http-exception";
 import db, { schema } from "../database";
 import { assertProjectAccess } from "../project-access/assert-project-access";
+import { isProjectAccessRestricted } from "../project-access/is-project-access-restricted";
 import { TIME_OFF_NOT_FOUND } from "../time-off/time-off-errors";
 import { readJsonObjectBody } from "./read-json-object-body";
 import { validateWorkspaceAccess } from "./validate-workspace-access";
@@ -62,6 +63,7 @@ const RESOURCE_NOT_FOUND: Record<LookupResource, string> = {
 
 type WorkspaceAccessMiddlewareConfig = {
   sources: WorkspaceIdSource[];
+  requireFullProjectAccessForWorkspaceLabel?: boolean;
 };
 
 // `taskType` is set when the resource is, or belongs to, a task row, so work
@@ -172,6 +174,15 @@ export function workspaceAccessMiddleware(
       notFoundMessage,
     });
     await assertProjectAccess(userId, projectIds);
+    if (
+      config.requireFullProjectAccessForWorkspaceLabel &&
+      projectIds.length === 0 &&
+      (await isProjectAccessRestricted(workspaceId, userId))
+    ) {
+      throw new HTTPException(403, {
+        message: "Full project access is required to change a workspace label",
+      });
+    }
 
     c.set("workspaceId", workspaceId);
     if (projectIds.length === 1) c.set("authorizedProjectId", projectIds[0]);
@@ -272,6 +283,7 @@ async function lookupScope(
         .select({
           workspaceId: schema.labelTable.workspaceId,
           taskId: schema.labelTable.taskId,
+          taskType: schema.taskTable.type,
           taskWorkspaceId: schema.projectTable.workspaceId,
           taskProjectId: schema.projectTable.id,
         })
@@ -292,6 +304,7 @@ async function lookupScope(
       return {
         workspaceId: label.workspaceId,
         projectId: label.taskProjectId ?? null,
+        taskType: label.taskType ?? undefined,
       };
     }
 
@@ -497,6 +510,15 @@ export const workspaceAccess = {
         { type: "lookup", resource: "label", idKey },
         { type: "query", key: "workspaceId" },
       ],
+    }),
+
+  fromLabelForUpdate: (idKey = "id") =>
+    workspaceAccessMiddleware({
+      sources: [
+        { type: "lookup", resource: "label", idKey },
+        { type: "query", key: "workspaceId" },
+      ],
+      requireFullProjectAccessForWorkspaceLabel: true,
     }),
 
   fromTimeEntry: (idKey = "id") =>

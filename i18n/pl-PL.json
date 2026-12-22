@@ -665,11 +665,12 @@
 			"approve": {
 				"pageTitle": "Zatwierdź urządzenie",
 				"title": "Połączyć to urządzenie?",
-				"description": "Urządzenie chce zalogować się jako {{email}}. Zatwierdź tylko wtedy, gdy ta prośba pochodzi od Ciebie.",
+				"description": "{{app}} chce zalogować się jako {{email}} z pełnym dostępem do Twojego konta. Zatwierdź tylko wtedy, gdy ta prośba pochodzi od Ciebie.",
 				"matchCode": "Sprawdź, czy kod zgadza się z tym na urządzeniu",
 				"deny": "Odrzuć",
 				"approve": "Zatwierdź",
-				"failed": "Nie udało się zaktualizować prośby. Spróbuj ponownie."
+				"failed": "Nie udało się zaktualizować prośby. Spróbuj ponownie.",
+				"loadFailed": "Nie udało się wczytać tej prośby."
 			},
 			"approved": {
 				"title": "Urządzenie połączone",
@@ -678,6 +679,14 @@
 			"denied": {
 				"title": "Prośba odrzucona",
 				"description": "Nic nie zostało połączone. Możesz zamknąć tę kartę."
+			},
+			"unavailable": {
+				"title": "Nie można użyć tego kodu",
+				"description": "Jest nieprawidłowy, wygasł lub został otwarty z innego konta. Zacznij ponownie na swoim urządzeniu."
+			},
+			"apps": {
+				"cli": "Kaneo CLI",
+				"mcp": "Kaneo MCP"
 			},
 			"missing": {
 				"title": "Brak kodu urządzenia",

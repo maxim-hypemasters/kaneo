@@ -1,4 +1,5 @@
 import { taskScheduleSource } from "../schedule-source";
+import type { WorkItemType } from "@kaneo/permissions";
 import {
   and,
   asc,
@@ -15,6 +16,7 @@ import {
   sql,
 } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
+import { publicExternalLink } from "../../project/controllers/public-external-link";
 import {
   columnTable,
   externalLinkTable,
@@ -36,6 +38,8 @@ import { TRIAGE_STATUS } from "../../triage/triage-status";
 
 export type GetTasksOptions = {
   type?: typeof taskTable.$inferSelect.type;
+  // The kinds of board work the caller may read; every kind when omitted.
+  types?: WorkItemType[];
   publicOnly?: boolean;
   assigneeId?: string;
   dueAfter?: string;
@@ -126,7 +130,7 @@ async function getTasksPage(
 
   const conditions = [
     eq(taskTable.projectId, projectId),
-    inArray(taskTable.type, ["task", "bug"]),
+    inArray(taskTable.type, options.types ?? ["task", "bug"]),
   ];
 
   if (options.type) conditions.push(eq(taskTable.type, options.type));
@@ -321,10 +325,13 @@ async function getTasksPage(
     if (!taskExternalLinksMap.has(externalLink.taskId)) {
       taskExternalLinksMap.set(externalLink.taskId, []);
     }
-    taskExternalLinksMap.get(externalLink.taskId)?.push({
+    const link = {
       ...externalLink,
       metadata: parseMetadata(externalLink.metadata),
-    });
+    };
+    taskExternalLinksMap
+      .get(externalLink.taskId)
+      ?.push(options.publicOnly ? publicExternalLink(link) : link);
   }
 
   const projectColumns = await db

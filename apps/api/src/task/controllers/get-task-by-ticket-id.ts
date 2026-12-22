@@ -1,21 +1,17 @@
+import { WORK_ITEM_TYPES, type WorkItemType } from "@kaneo/permissions";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
 import db from "../../database";
-import {
-  projectTable,
-  taskTable,
-  userTable,
-  workspaceTable,
-  workspaceUserTable,
-} from "../../database/schema";
+import { projectTable, taskTable, workspaceTable } from "../../database/schema";
 import {
   isSameProjectKey,
   mayMatchProjectKey,
 } from "../../project/project-key";
 import { projectAccessCondition } from "../../project-access/project-access-condition";
-import { TICKET_ID_PATTERN } from "../ticket-id";
 import { getPinnedWorkspaceId } from "../../utils/assistant-workspace-pin";
-import { hasInstanceAdminRole } from "../../utils/instance-admin-role";
+import type { PermissionMap } from "../../utils/role-permissions";
+import { workspacePermissionGrants } from "../../utils/workspace-permission-grants";
+import { TICKET_ID_PATTERN } from "../ticket-id";
 import getTask from "./get-task";
 
 export default async function getTaskByTicketId(
@@ -26,6 +22,7 @@ export default async function getTaskByTicketId(
     workspaceSlug,
     projectId,
   }: { workspaceId?: string; workspaceSlug?: string; projectId?: string } = {},
+  apiKeyPermissions?: PermissionMap | null,
 ) {
   const match = ticketId.normalize("NFKC").match(TICKET_ID_PATTERN);
   const projectKey = match?.[1];
@@ -39,17 +36,17 @@ export default async function getTaskByTicketId(
     throw new HTTPException(400, { message: "Invalid task ticket ID" });
   }
 
-  const [user] = await db
-    .select({ role: userTable.role })
-    .from(userTable)
-    .where(eq(userTable.id, userId))
-    .limit(1);
-
+  const grants = await workspacePermissionGrants(userId, {
+    apiKeyPermissions,
+    workspaceIds: workspaceId ? [workspaceId] : undefined,
+  });
+  // Tasks, Bugs and Features each have their own read permission.
+  const canRead = (id: string, types: readonly WorkItemType[]) =>
+    types.some((type) => grants.allows(id, { [type]: ["read"] }));
+  const readableWorkspaceIds = grants.workspaceIds.filter((id) =>
+    canRead(id, WORK_ITEM_TYPES),
+  );
   const pinnedWorkspaceId = getPinnedWorkspaceId();
-  const memberWorkspaces = db
-    .select({ workspaceId: workspaceUserTable.workspaceId })
-    .from(workspaceUserTable)
-    .where(eq(workspaceUserTable.userId, userId));
 
   let slugWorkspaceIds: string[] | undefined;
   if (workspaceSlug) {
@@ -57,12 +54,15 @@ export default async function getTaskByTicketId(
       .select({ id: workspaceTable.id, slug: workspaceTable.slug })
       .from(workspaceTable)
       .where(sql`lower(${workspaceTable.slug}) = lower(${workspaceSlug})`);
-    const exactMatch = slugMatches.find(
+    const readableMatches = slugMatches.filter((workspace) =>
+      canRead(workspace.id, WORK_ITEM_TYPES),
+    );
+    const exactMatch = readableMatches.find(
       (workspace) => workspace.slug === workspaceSlug,
     );
     slugWorkspaceIds = exactMatch
       ? [exactMatch.id]
-      : slugMatches.map((workspace) => workspace.id);
+      : readableMatches.map((workspace) => workspace.id);
     if (slugWorkspaceIds.length === 0) {
       throw new HTTPException(404, { message: "Task not found" });
     }
@@ -71,6 +71,7 @@ export default async function getTaskByTicketId(
   const candidates = await db
     .select({
       id: taskTable.id,
+      type: taskTable.type,
       workspaceId: projectTable.workspaceId,
       slug: projectTable.slug,
       archivedAt: projectTable.archivedAt,
@@ -89,9 +90,9 @@ export default async function getTaskByTicketId(
           ? inArray(projectTable.workspaceId, slugWorkspaceIds)
           : undefined,
         projectId ? eq(projectTable.id, projectId) : undefined,
-        hasInstanceAdminRole(user?.role)
+        grants.isInstanceAdmin
           ? undefined
-          : inArray(projectTable.workspaceId, memberWorkspaces),
+          : inArray(projectTable.workspaceId, readableWorkspaceIds),
         projectAccessCondition(userId, projectTable.id),
       ),
     );
@@ -99,6 +100,7 @@ export default async function getTaskByTicketId(
   const rank = (candidate: { archivedAt: Date | null }) =>
     candidate.archivedAt?.getTime() ?? Number.POSITIVE_INFINITY;
   const [matchedTask, nextMatch] = candidates
+    .filter((candidate) => canRead(candidate.workspaceId, [candidate.type]))
     .filter((candidate) => isSameProjectKey(candidate.slug, projectKey))
     .sort((a, b) => (rank(a) === rank(b) ? 0 : rank(a) > rank(b) ? -1 : 1));
   if (!matchedTask) {

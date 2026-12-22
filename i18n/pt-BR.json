@@ -659,11 +659,12 @@
 			"approve": {
 				"pageTitle": "Aprovar dispositivo",
 				"title": "Conectar este dispositivo?",
-				"description": "Um dispositivo quer entrar como {{email}}. Aprove apenas se foi você quem iniciou isso.",
+				"description": "{{app}} quer entrar como {{email}}, com acesso total à sua conta. Aprove apenas se foi você quem iniciou isso.",
 				"matchCode": "Confira se este código é igual ao do seu dispositivo",
 				"deny": "Negar",
 				"approve": "Aprovar",
-				"failed": "Não foi possível atualizar a solicitação. Tente novamente."
+				"failed": "Não foi possível atualizar a solicitação. Tente novamente.",
+				"loadFailed": "Não foi possível carregar esta solicitação."
 			},
 			"approved": {
 				"title": "Dispositivo conectado",
@@ -672,6 +673,14 @@
 			"denied": {
 				"title": "Solicitação negada",
 				"description": "Nada foi conectado. Você já pode fechar esta aba."
+			},
+			"unavailable": {
+				"title": "Este código não pode ser usado",
+				"description": "Ele é inválido, expirou ou foi aberto em outra conta. Comece de novo no seu dispositivo."
+			},
+			"apps": {
+				"cli": "Kaneo CLI",
+				"mcp": "Kaneo MCP"
 			},
 			"missing": {
 				"title": "Nenhum código de dispositivo",

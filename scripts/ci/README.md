@@ -40,6 +40,17 @@ branch-rule setup are covered in
 [the contribution guide](../../CONTRIBUTING.md#contribution-eligibility). Run
 its tests with `node --test scripts/contribution-eligibility/*.test.mjs`.
 
+## Dependency security fixes
+
+Commit a dependency fix together with its lockfile. The application and the
+BrowserStack runner have separate pnpm workspaces, so validate frozen installs
+in both. Keep Vite+ and the aliased Vite core on the same release.
+
+Run `pnpm test:security:dependencies` against the installed application, and
+`pnpm --dir tests/e2e test:security` for the BrowserStack runner. Its
+cache-policy patch, and when to remove it, are documented in
+[the test workspace](../../tests/e2e/patches/README.md).
+
 ## Local runtime checks
 
 Use disposable services only. The HTTP helpers refuse non-loopback origins.

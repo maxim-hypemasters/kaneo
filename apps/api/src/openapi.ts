@@ -1,4 +1,5 @@
 import { OpenAPIHono, z } from "@hono/zod-openapi";
+import type { WorkItemType } from "@kaneo/permissions";
 import type { Session, User } from "better-auth/types";
 import { apiErrorSchema } from "./errors/api-error-schema";
 import { validationHook } from "./errors/validation-error";
@@ -22,6 +23,8 @@ export type BaseVariables = {
   authorizedProjectId?: string;
   // Types of the task rows the workspace access middleware resolved.
   taskTypes?: string[];
+  // Types a mixed list may include, set by requireReadableWorkItems.
+  readableTypes?: WorkItemType[];
 };
 
 // createRoute({ middleware }) registers middleware BEFORE the request

@@ -647,11 +647,12 @@
 			"approve": {
 				"pageTitle": "Phê duyệt thiết bị",
 				"title": "Kết nối thiết bị này?",
-				"description": "Một thiết bị muốn đăng nhập với tư cách {{email}}. Chỉ phê duyệt nếu chính bạn đã bắt đầu việc này.",
+				"description": "{{app}} muốn đăng nhập với tư cách {{email}}, với toàn quyền truy cập tài khoản của bạn. Chỉ phê duyệt nếu chính bạn đã bắt đầu việc này.",
 				"matchCode": "Kiểm tra xem mã này có khớp với mã trên thiết bị của bạn không",
 				"deny": "Từ chối",
 				"approve": "Phê duyệt",
-				"failed": "Không thể cập nhật yêu cầu. Hãy thử lại."
+				"failed": "Không thể cập nhật yêu cầu. Hãy thử lại.",
+				"loadFailed": "Không thể tải yêu cầu này."
 			},
 			"approved": {
 				"title": "Đã kết nối thiết bị",
@@ -660,6 +661,14 @@
 			"denied": {
 				"title": "Đã từ chối yêu cầu",
 				"description": "Không có gì được kết nối. Bạn có thể đóng tab này."
+			},
+			"unavailable": {
+				"title": "Không thể dùng mã này",
+				"description": "Mã không hợp lệ, đã hết hạn hoặc đã được mở từ tài khoản khác. Hãy bắt đầu lại trên thiết bị của bạn."
+			},
+			"apps": {
+				"cli": "Kaneo CLI",
+				"mcp": "Kaneo MCP"
 			},
 			"missing": {
 				"title": "Không có mã thiết bị",

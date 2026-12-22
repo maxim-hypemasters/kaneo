@@ -34,6 +34,7 @@ export async function persistNotification(
       resourceId,
       resourceType,
       database,
+      type,
     ))
   ) {
     return null;

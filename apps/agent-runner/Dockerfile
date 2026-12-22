@@ -5,7 +5,7 @@
 
 # The bundle needs only hono/client at build time; types come from the
 # workspace and are checked in CI, not here.
-FROM --platform=$BUILDPLATFORM node:24.19.0-alpine AS builder
+FROM --platform=$BUILDPLATFORM node:24.22.2-alpine AS builder
 WORKDIR /build
 RUN npm install --no-save --no-audit --no-fund esbuild@0.28.1 hono@4.13.12
 COPY apps/agent-runner/src ./src

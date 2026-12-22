@@ -53,7 +53,7 @@ for (const config of ["nginx.conf", "nginx.kaneo.conf"]) {
           `type=bind,source=${fixture},target=/usr/share/nginx/html`,
           "--entrypoint",
           "sh",
-          "nginx:1.29.5-alpine",
+          "nginx:1.30.6-alpine",
           "-eu",
           "-c",
           `

@@ -50,6 +50,7 @@ export function useBulkActions(
     );
     return [...new Set([...selectedTaskIds].map((id) => types.get(id)))];
   }, [project, selectedTaskIds]);
+  const canEdit = selectedTypes.every((type) => canWorkItem(type, "update"));
   const [deleteCount, setDeleteCount] = useState<number | null>(null);
   const [lastDeleteCount, setLastDeleteCount] = useState(0);
 
@@ -90,10 +91,10 @@ export function useBulkActions(
     members,
     labels,
     permissions: {
-      edit: selectedTypes.every((type) => canWorkItem(type, "update")),
+      edit: canEdit,
       delete: selectedTypes.every((type) => canWorkItem(type, "delete")),
       assign: canAssignTasks(),
-      labels: canUpdateLabels(),
+      labels: canEdit && canUpdateLabels(),
     },
     changeStatus: (status: string) =>
       run(

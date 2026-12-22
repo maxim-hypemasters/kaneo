@@ -1,3 +1,4 @@
+import type { WorkItemType } from "@kaneo/permissions";
 import {
   and,
   asc,
@@ -25,6 +26,7 @@ import type { FeatureScope, issuesQuery } from "./schema";
 
 export async function readFeatureIssues(
   scope: FeatureScope,
+  types: WorkItemType[],
   options: z.infer<typeof issuesQuery>,
 ) {
   return boundedTaskRead(async (tx) => {
@@ -39,7 +41,7 @@ export async function readFeatureIssues(
     const where = and(
       eq(taskTable.projectId, scope.projectId),
       eq(taskTable.featureId, scope.featureId),
-      inArray(taskTable.type, ["task", "bug"]),
+      inArray(taskTable.type, types),
       options.archived === "exclude"
         ? ne(taskTable.status, "archived")
         : options.archived === "only"

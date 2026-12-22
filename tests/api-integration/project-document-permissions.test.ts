@@ -138,7 +138,7 @@ describe("project page permissions", () => {
     ).toBe(403);
   });
 
-  it("finds project pages in search only with document:read", async () => {
+  it("finds each kind of document in search only with its read permission", async () => {
     const reader = await setup("member");
     const found = await (
       await reader.request(
@@ -158,9 +158,9 @@ describe("project page permissions", () => {
     );
 
     await resetTestDatabase();
-    const blind = await setup("taskonly", {
+    const blind = await setup("featuresonly", {
       project: ["read"],
-      task: ["read"],
+      feature: ["read"],
     });
     const hidden = await (
       await blind.request(
@@ -170,6 +170,19 @@ describe("project page permissions", () => {
     expect(
       hidden.results.map((result: { title: string }) => result.title),
     ).toEqual(["Spec"]);
+
+    await resetTestDatabase();
+    const neither = await setup("taskonly", {
+      project: ["read"],
+      task: ["read"],
+    });
+    expect(
+      (
+        await neither.request(
+          `/search?q=zebra&type=documents&workspaceId=${neither.workspace.id}`,
+        )
+      ).status,
+    ).toBe(403);
   });
 });
 

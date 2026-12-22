@@ -1,3 +1,4 @@
+import type { WorkItemType } from "@kaneo/permissions";
 import { and, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import db from "../../database";
 import {
@@ -13,6 +14,7 @@ import { redactInaccessibleActivity } from "../../activity/redaction/redact-inac
 import { canAccessProject } from "../../project-access/can-access-project";
 import { getPinnedWorkspaceId } from "../../utils/assistant-workspace-pin";
 import { projectAccessCondition } from "../../project-access/project-access-condition";
+import { workspacePermissionGrants } from "../../utils/workspace-permission-grants";
 import {
   activityResultTitle,
   activitySearchContent,
@@ -42,7 +44,9 @@ type SearchParams = {
   workspaceId?: string;
   projectId?: string;
   limit?: number;
-  // Whether the caller holds document:read in the searched workspace.
+  // What the caller may read in the searched workspace: kinds of work item,
+  // and project pages.
+  readableTypes: readonly WorkItemType[];
   includeProjectPages?: boolean;
 };
 
@@ -59,6 +63,7 @@ async function globalSearch(params: SearchParams): Promise<{
     workspaceId,
     projectId,
     limit = 20,
+    readableTypes,
     includeProjectPages = false,
   } = params;
 
@@ -114,12 +119,13 @@ async function globalSearch(params: SearchParams): Promise<{
 
   if (type === "all" || type === "tasks" || type === "features") {
     const seenTaskIds = new Set<string>();
-    const workTypeFilter =
-      type === "tasks"
-        ? inArray(taskTable.type, ["task", "bug"])
-        : type === "features"
-          ? eq(taskTable.type, "feature")
-          : undefined;
+    const workTypeFilter = inArray(
+      taskTable.type,
+      readableTypes.filter(
+        (itemType) =>
+          type === "all" || (itemType === "feature") === (type === "features"),
+      ),
+    );
 
     // If query matches short-id pattern, look up by project slug + task number first
     if (
@@ -234,7 +240,10 @@ async function globalSearch(params: SearchParams): Promise<{
     }
   }
 
-  if (type === "all" || type === "documents") {
+  if (
+    (type === "all" || type === "documents") &&
+    readableTypes.includes("feature")
+  ) {
     const documentRelevanceScore = sql<number>`
       CASE
         WHEN LOWER(${featureDocumentTable.title}) LIKE ${searchPattern} THEN 3
@@ -366,7 +375,16 @@ async function globalSearch(params: SearchParams): Promise<{
   }
 
   if (type === "all" || type === "workspaces") {
+    // Cmd+K offers every workspace the user can switch to, while the route
+    // checked only the searched one, so each needs its own workspace:read. The
+    // assistant searches only its pinned workspace.
     const pinnedWorkspaceId = getPinnedWorkspaceId();
+    const grants = await workspacePermissionGrants(resolvedUserId, {
+      workspaceIds: pinnedWorkspaceId ? [pinnedWorkspaceId] : undefined,
+    });
+    const readableWorkspaceIds = grants.workspaceIds.filter((id) =>
+      grants.allows(id, { workspace: ["read"] }),
+    );
     const workspaceRelevanceScore = sql<number>`
       CASE
         WHEN LOWER(${workspaceTable.name}) LIKE ${searchPattern} THEN 3
@@ -386,14 +404,7 @@ async function globalSearch(params: SearchParams): Promise<{
       .from(workspaceTable)
       .where(
         and(
-          // The assistant searches only its pinned workspace; Cmd+K still
-          // offers every workspace the user can switch to.
-          inArray(
-            workspaceTable.id,
-            pinnedWorkspaceId
-              ? accessibleWorkspaceIds.filter((id) => id === pinnedWorkspaceId)
-              : accessibleWorkspaceIds,
-          ),
+          inArray(workspaceTable.id, readableWorkspaceIds),
           or(
             ilike(workspaceTable.name, searchPattern),
             ilike(workspaceTable.description, searchPattern),
@@ -458,6 +469,7 @@ async function globalSearch(params: SearchParams): Promise<{
         and(
           workspaceFilter,
           projectId ? eq(taskTable.projectId, projectId) : undefined,
+          inArray(taskTable.type, [...readableTypes]),
           or(
             ilike(searchableActivityText, searchPattern),
             ilike(taskTable.title, searchPattern),

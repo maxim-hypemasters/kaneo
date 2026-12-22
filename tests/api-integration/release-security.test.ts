@@ -127,26 +127,27 @@ describe("release permissions", () => {
 
   for (const authentication of ["api-key", "custom-role"] as const) {
     it.each([
-      [{}, [200, 200, 403, 403, 403, 403, 403]],
+      // Reading releases needs project:read, whatever else is allowed.
+      [{}, [403, 403, 403, 403, 403, 403, 403]],
       [
         { project: ["read"], task: ["read"] },
         [200, 200, 403, 403, 403, 403, 403],
       ],
       // Moving unfinished work and deleting a release touch tasks, bugs and
       // milestones, so task permissions alone no longer cover them.
-      [{ task: ["create", "update"] }, [200, 200, 403, 403, 200, 403, 403]],
+      [{ task: ["create", "update"] }, [403, 403, 403, 403, 200, 403, 403]],
       [
         { task: ["update"], bug: ["update"], milestone: ["update"] },
-        [200, 200, 403, 403, 200, 200, 403],
+        [403, 403, 403, 403, 200, 200, 403],
       ],
-      [{ project: ["update"] }, [200, 200, 200, 200, 403, 403, 403]],
+      [{ project: ["update"] }, [403, 403, 200, 200, 403, 403, 403]],
       [
         { project: ["update"], task: ["update"] },
-        [200, 200, 200, 200, 200, 403, 403],
+        [403, 403, 200, 200, 200, 403, 403],
       ],
       [
         {
-          project: ["update"],
+          project: ["read", "update"],
           task: ["update"],
           bug: ["update"],
           milestone: ["update"],

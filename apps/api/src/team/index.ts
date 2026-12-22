@@ -28,11 +28,15 @@ const listTeamsRoute = createRoute({
   tags: ["Teams"],
   summary: "List teams",
   description:
-    "List the workspace's teams with their members and linked projects. Any workspace member can read them; linked projects the viewer can't access are left out.",
-  middleware: [workspaceAccess.fromParam()] as const,
+    "List the workspace's teams with their members and linked projects. Needs workspace:read; linked projects the viewer can't access are left out.",
+  middleware: [
+    workspaceAccess.fromParam(),
+    requireWorkspacePermission({ workspace: ["read"] }),
+  ] as const,
   request: { params: workspaceIdParam },
   responses: {
     200: jsonResponse("Teams in the workspace", teamListSchema),
+    403: errorResponse("Missing workspace:read permission"),
     404: errorResponse("Workspace not found"),
   },
 });

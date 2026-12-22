@@ -659,11 +659,12 @@
 			"approve": {
 				"pageTitle": "Approuver l'appareil",
 				"title": "Connecter cet appareil?",
-				"description": "Un appareil souhaite se connecter en tant que {{email}}. Approuvez-le uniquement si vous êtes à l'origine de cette demande.",
+				"description": "{{app}} souhaite se connecter en tant que {{email}}, avec un accès complet à votre compte. Approuvez uniquement si vous êtes à l'origine de cette demande.",
 				"matchCode": "Vérifiez que ce code correspond à celui de votre appareil",
 				"deny": "Refuser",
 				"approve": "Approuver",
-				"failed": "Impossible de mettre à jour la demande. Réessayez."
+				"failed": "Impossible de mettre à jour la demande. Réessayez.",
+				"loadFailed": "Impossible de charger cette demande."
 			},
 			"approved": {
 				"title": "Appareil connecté",
@@ -672,6 +673,14 @@
 			"denied": {
 				"title": "Demande refusée",
 				"description": "Rien n'a été connecté. Vous pouvez fermer cet onglet."
+			},
+			"unavailable": {
+				"title": "Ce code ne peut pas être utilisé",
+				"description": "Il est invalide, a expiré ou a été ouvert depuis un autre compte. Recommencez depuis votre appareil."
+			},
+			"apps": {
+				"cli": "Kaneo CLI",
+				"mcp": "Kaneo MCP"
 			},
 			"missing": {
 				"title": "Aucun code d'appareil",

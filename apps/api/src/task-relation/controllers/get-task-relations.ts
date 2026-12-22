@@ -1,4 +1,5 @@
 import { taskScheduleSource } from "../../task/schedule-source";
+import type { WorkItemType } from "@kaneo/permissions";
 import { and, eq, inArray, or } from "drizzle-orm";
 import db from "../../database";
 import {
@@ -16,6 +17,7 @@ async function getTaskRelations(
   taskId: string,
   workspaceId: string,
   userId: string,
+  types: WorkItemType[],
 ) {
   const relations = [
     ...(await db
@@ -88,6 +90,7 @@ async function getTaskRelations(
       .where(
         and(
           inArray(taskTable.id, [...taskIds]),
+          inArray(taskTable.type, types),
           eq(projectTable.workspaceId, workspaceId),
           projectAccessCondition(userId, projectTable.id),
         ),

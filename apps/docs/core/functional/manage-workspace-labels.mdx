@@ -46,7 +46,12 @@ If the connection fails or you close the page, return to **Workspace → Labels*
 
 ## Permissions
 
-Creating, editing, and deleting labels require the corresponding **Label** permissions. If you don't see the controls, ask a workspace admin to update your role.
+Creating, editing, and deleting labels require the corresponding **Label** permissions. Some changes need more, because a label is part of the work it is on:
+
+- Adding or removing a label on a task, bug, or feature also needs **Update** for that kind of work.
+- Editing or deleting a workspace label changes every item that uses it, so it also needs **Update** for tasks, bugs, and features, and access to **All projects**.
+
+If you don't see the controls, ask a workspace admin to update your role.
 
 ## Best practices
 

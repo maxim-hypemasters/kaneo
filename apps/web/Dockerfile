@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # Build stage
-FROM --platform=$BUILDPLATFORM node:24.19.0-alpine AS builder
+FROM --platform=$BUILDPLATFORM node:24.22.2-alpine AS builder
 
 # Sentry org/project are public identifiers (not secrets). The auth token
 # is the only real secret; it is mounted via `--mount=type=secret` during
@@ -48,7 +48,7 @@ RUN --mount=type=secret,id=SENTRY_AUTH_TOKEN,required=false \
     pnpm run build && find dist -type f -name '*.map' -delete
 
 # Production stage with specific version
-FROM nginx:1.29.5-alpine AS runtime
+FROM nginx:1.30.6-alpine AS runtime
 
 # Create non-root user and configure nginx in a single layer
 RUN addgroup -g 1001 appuser && \

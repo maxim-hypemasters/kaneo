@@ -52,7 +52,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
         with:
-          node-version: 24.19.0
+          node-version: 24.22.2
           # Publish workflows must not read cache content that a pull
           # request could have poisoned (zizmor cache-poisoning).
           package-manager-cache: false
