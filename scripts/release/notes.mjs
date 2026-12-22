@@ -185,7 +185,7 @@ export async function generateNotes(_pluginConfig, context) {
   return build({
     from: lastRelease?.gitTag || lastRelease?.gitHead,
     to: nextRelease.gitHead || "HEAD",
-    repo: env.GITHUB_REPOSITORY || "usekaneo/kaneo",
+    repo: env.GITHUB_REPOSITORY || "maxim-hypemasters/kaneo",
     token: env.GITHUB_TOKEN || env.GH_TOKEN,
     logger,
   });
@@ -211,7 +211,7 @@ if (invokedDirectly) {
     await build({
       from,
       to,
-      repo: "usekaneo/kaneo",
+      repo: "maxim-hypemasters/kaneo",
       token,
       logger: { log: () => {} },
     }),

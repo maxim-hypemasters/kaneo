@@ -153,17 +153,17 @@ test("planned release refuses an existing version tag", () =>
     git("tag", "v1.2.4");
     assert.notEqual(verify("planned", "1.2.4").status, 0);
   }));
-test("a new planned release and unversioned nightly retain the workflow SHA", () =>
+test("a new planned release and an unversioned build of main retain the workflow SHA", () =>
   fixture(({ first, verify }) => {
     for (const [mode, version] of [
       ["planned", "1.2.4"],
-      ["nightly", ""],
+      ["main", ""],
     ]) {
       const result = verify(mode, version);
       assert.equal(result.status, 0, result.stderr);
       assert.equal(result.output, `source_sha=${first}\n`);
     }
-    assert.notEqual(verify("nightly", "1.2.3").status, 0);
+    assert.notEqual(verify("main", "1.2.3").status, 0);
     assert.notEqual(verify("unknown", "1.2.3").status, 0);
   }));
 test("malformed release inputs cannot execute code or produce workflow outputs", () =>
@@ -180,9 +180,9 @@ test("malformed release inputs cannot execute code or produce workflow outputs",
       assert.equal(existsSync(resolve(dir, "injected")), false);
     }
   }));
-test("semantic-release rejects version drift at verifyRelease before emitting output", () =>
+test("semantic-release rejects version drift and upstream's version numbers before emitting output", () =>
   fixture(({ dir }) => {
-    for (const version of ["1.2.4", "1.2.5"]) {
+    for (const version of ["3.2.4", "3.2.5", "2.47.0", "1.0.0"]) {
       const output = resolve(dir, `verify-${version}`);
       const result = spawnSync(
         process.execPath,
@@ -192,14 +192,14 @@ test("semantic-release rejects version drift at verifyRelease before emitting ou
           encoding: "utf8",
           env: {
             PATH: process.env.PATH,
-            PLANNED_VERSION: "1.2.4",
+            PLANNED_VERSION: version === "3.2.5" ? "3.2.4" : version,
             GITHUB_OUTPUT: output,
           },
         },
       );
-      if (version === "1.2.4") {
+      if (version === "3.2.4") {
         assert.equal(result.status, 0, result.stderr);
-        assert.equal(readFileSync(output, "utf8"), "version=1.2.4\n");
+        assert.equal(readFileSync(output, "utf8"), "version=3.2.4\n");
       } else {
         assert.notEqual(result.status, 0);
         assert.equal(existsSync(output), false);

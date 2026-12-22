@@ -32,6 +32,29 @@ for (const value of [
   });
 }
 
+test("deployments install the images this repository publishes", () => {
+  // CI sets the owner, so this also fails if the repository moves elsewhere.
+  const owner = process.env.GITHUB_REPOSITORY_OWNER ?? "maxim-hypemasters";
+  for (const file of [
+    "compose.yml",
+    "compose.coolify.yml",
+    "charts/kaneo/values.yaml",
+    "deploy/compose.server.yml",
+  ]) {
+    const images = readFileSync(path.join(root, file), "utf8").match(
+      /ghcr\.io\/[\w-]+/g,
+    );
+    for (const image of images) {
+      assert.equal(image, `ghcr.io/${owner.toLowerCase()}`, file);
+    }
+  }
+  // Servers find the images they no longer need by this label.
+  assert.match(
+    readFileSync(path.join(root, "deploy/deploy.sh"), "utf8"),
+    new RegExp(`image\\.source=https://github\\.com/${owner}/kaneo\\b`),
+  );
+});
+
 test("minimal Compose configuration uses matching DB defaults without a published DB port", () => {
   const dir = mkdtempSync(path.join(tmpdir(), "kaneo-compose-test-"));
   try {

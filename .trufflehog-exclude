@@ -13,3 +13,4 @@
 ^\.cursor/rules/deployment-devops\.mdc$
 ^CONTRIBUTORS\.svg$
 ^scripts/security/file-secrets\.test\.mjs$
+^apps/agent-runner/src/redact\.test\.ts$

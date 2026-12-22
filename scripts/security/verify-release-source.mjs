@@ -23,9 +23,9 @@ if (git("rev-parse", "HEAD") !== source)
 git("merge-base", "--is-ancestor", source, "refs/remotes/origin/main");
 
 let approved = source;
-if (mode === "nightly") {
+if (mode === "main") {
   if (version !== "")
-    throw new Error("Nightly builds cannot claim a release version");
+    throw new Error("Builds of main cannot claim a release version");
 } else if (mode === "planned" || mode === "released") {
   execFileSync(
     process.execPath,

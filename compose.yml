@@ -16,7 +16,7 @@ services:
       retries: 5
 
   kaneo:
-    image: ghcr.io/usekaneo/kaneo:latest
+    image: ghcr.io/maxim-hypemasters/kaneo:latest
     ports:
       - "5173:5173"
     env_file:
@@ -41,7 +41,7 @@ services:
   # in .env reaches it. It starts as root and runs Hermes as unprivileged
   # users itself, one per run at a time. See the AI agent docs.
   agent-runner:
-    image: ghcr.io/usekaneo/agent-runner:latest
+    image: ghcr.io/maxim-hypemasters/agent-runner:latest
     profiles: ["agent"]
     environment:
       KANEO_API_URL: http://kaneo:5173

@@ -7,6 +7,11 @@ against disposable PostgreSQL and MinIO services for browser, realtime and
 upgrade tests. Runtime failures retain container logs, a browser screenshot and
 a Playwright trace for seven days.
 
+Every job uses GitHub's own runners, which are free for a public repository. The
+integration tests are split over four jobs, each with its own PostgreSQL. The
+last job, **CI passed**, waits for all the others and fails if one of them
+fails, so it is the only CI check that branch rules need to require.
+
 The disposable S3 fixture pins Bitnami's archived MinIO 2025.7.23 image by its
 multi-platform digest because the upstream public registries no longer serve
 the previous image. It runs the MinIO binary directly with temporary test data.
@@ -19,6 +24,8 @@ the previous image. It runs the MinIO binary directly with temporary test data.
   image digest, seed it through public APIs, then replace it with the candidate
   image on the same database. Verify account credentials, owner membership,
   project/task fields, comments, private image bytes and subsequent writes.
+  The test is skipped, with a notice, until the first release exists.
+- `deploy-over-ssh.sh`: has a server install a version, then checks its site.
 - `require-ci.mjs`: release publication requires the latest CI run for the exact
   main SHA to succeed. It accepts push and manual CI runs, waits up to 30 minutes,
   and rejects failed, cancelled and skipped runs. If no push run exists (for
@@ -27,18 +34,33 @@ the previous image. It runs the MinIO binary directly with temporary test data.
 
 The separate PR title check uses the base branch's commitlint policy and reruns
 when the title changes. Helm validation also executes the existing secret and
-upgrade-rendering regression checks. Configure the new job checks as required in
-GitHub if they should block merging; editing workflows alone does not change
-branch protection.
+upgrade-rendering regression checks. Require **CI passed**, the PR title check
+and the browser tests in GitHub if they should block merging; editing workflows
+alone does not change branch protection.
 
-**Contribution eligibility** is a separate workflow. It posts a status on the
-head commit of every open PR. Maintainers, vouched accounts, and approved bots
-pass without an issue; everyone else has to link an open
-`ready-for-contribution` issue from this repo. The workflow always takes its
-code and policy from `main`, never from the PR. Voucher management and the
-branch-rule setup are covered in
-[the contribution guide](../../CONTRIBUTING.md#contribution-eligibility). Run
-its tests with `node --test scripts/contribution-eligibility/*.test.mjs`.
+## Releases
+
+Start **Release** by hand from `main`. A dry run only shows the version and the
+notes. A real run waits for CI on that commit, builds the images for amd64 and
+arm64, creates the tag and the GitHub release, moves `latest` to the new images
+and publishes the Helm chart. Then it requests the approval to install the version
+on the production server; see [the server guide](../../deploy/README.md).
+
+Our versions start at 3.0.0, because upstream Kaneo uses the lower ones; the
+release stops if it would pick one of those. The first release needs two things:
+
+1. Upstream's `v2.46.2` tag, the last upstream release in our history, so that
+   the version and the notes start there:
+
+   ```sh
+   git push https://github.com/maxim-hypemasters/kaneo.git v2.46.2
+   ```
+
+2. The `major` version bump.
+
+GitHub creates new packages as private. Until the images and the chart are made
+public in their package settings, servers have to log in to `ghcr.io` to pull
+them.
 
 ## Dependency security fixes
 
@@ -66,7 +88,7 @@ node scripts/ci/browser.mjs http://127.0.0.1:55173
 node scripts/ci/realtime.mjs http://127.0.0.1:55173
 KANEO_CI_REDIS_URL=redis://redis:6379 docker compose --env-file /dev/null -p kaneo-ci -f scripts/ci/compose.yml --profile realtime up -d --wait app second redis
 node scripts/ci/realtime.mjs http://127.0.0.1:55173 http://127.0.0.1:55174
-GITHUB_REPOSITORY=usekaneo/kaneo GITHUB_REPOSITORY_OWNER=usekaneo bash scripts/ci/upgrade.sh
+GITHUB_REPOSITORY=maxim-hypemasters/kaneo GITHUB_REPOSITORY_OWNER=maxim-hypemasters bash scripts/ci/upgrade.sh
 ```
 
 Install Chromium once using

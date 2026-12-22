@@ -35,6 +35,11 @@ export default {
       },
     ],
 
-    "@semantic-release/github",
+    // Without comments and labels on every released pull request, the job needs
+    // no access to issues or pull requests.
+    [
+      "@semantic-release/github",
+      { successCommentCondition: false, failCommentCondition: false },
+    ],
   ],
 };

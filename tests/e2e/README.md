@@ -88,25 +88,14 @@ videos appear in the Automate dashboard under **Kaneo**.
 
 ## GitHub Actions
 
-1. Add repository Actions secrets `BROWSERSTACK_USERNAME` and
-   `BROWSERSTACK_ACCESS_KEY`.
-2. Merge this integration into `main`.
-3. Every push to `main` now runs **BrowserStack** automatically. To rerun it,
-   open **Actions → BrowserStack → Run workflow**, selecting `main`.
+**Browser tests** runs this suite in Chromium for every pull request, including
+forks, without cloud credentials. No workflow uses BrowserStack; start those runs
+by hand, as described above.
 
-**Browser tests** runs the same suite in Chromium for every pull request, including
-forks, without cloud credentials. **BrowserStack** runs Chrome on Windows and
-WebKit on macOS after a push to `main`, or a manual dispatch on `main`. Cloud runs
-are serialized to stay within the two-session limit; obsolete PR runs are cancelled.
-
-Both workflows build the checked-out revision, use a disposable database, upload
-reports for seven days, and tear down the stack even after failure. BrowserStack
-credentials are passed only to its credential check and cloud test step. No
+The workflow builds the checked-out revision, uses a disposable database, uploads
+reports for seven days, and tears down the stack even after failure. No
 production instance is contacted. Tests use synthetic accounts; invitation setup
 uses the normal API without sending email because SMTP is not configured.
-
-Add the **Chromium smoke tests** check to branch protection when it has proven
-stable. The cloud check runs after merge and does not currently gate releases.
 
 References:
 
