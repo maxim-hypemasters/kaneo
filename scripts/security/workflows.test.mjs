@@ -226,13 +226,15 @@ test("Dependabot automation excludes human reopens and ready events", () => {
   );
 });
 
-test("workflows use GitHub's runners and pin every action to a commit", () => {
+test("workflows can start here and pin every action to a commit", () => {
   const workflows = path.join(root, ".github/workflows");
   for (const file of readdirSync(workflows)) {
     const source = readFileSync(path.join(workflows, file), "utf8");
     // Upstream's workflows ask for Blacksmith runners. This repository has none,
     // so such a job waits until GitHub cancels it a day later.
     assert.doesNotMatch(source, /blacksmith/i, file);
+    // GitHub blocks this trigger on public repositories by default.
+    assert.doesNotMatch(source, /^\s*pull_request_target:/m, file);
     for (const [, action, ref] of source.matchAll(
       /uses: ([^@\s]+)@([^\s]+)/g,
     )) {
